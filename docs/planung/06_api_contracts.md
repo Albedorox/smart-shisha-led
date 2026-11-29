@@ -44,6 +44,7 @@ Stand: 2026-10-23 · Phase A · Alle Beispielwerte in diesem Dokument sind **Bei
 | 400 | `invalid_name` | Name zu lang, ungültiges UTF-8 oder Steuerzeichen |
 | 400 | `confirmation_required` | Reset ohne `"confirm": true` |
 | 400 | `empty_patch` | keine änderbaren Felder übergeben |
+| 403 | `forbidden_host` | Host-Header ist nicht die Geräteadresse (Schutz gegen DNS-Rebinding) |
 | 404 | `not_found` | Pfad unbekannt |
 | 405 | `method_not_allowed` | falsche Methode (Header `Allow` gesetzt) |
 | 413 | `payload_too_large` | Body > 512 Byte |

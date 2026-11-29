@@ -9,6 +9,11 @@ namespace app {
 constexpr const char* FW_VERSION  = "0.3.1";
 constexpr const char* DEVICE_NAME = "Smart Shisha LED-Untersetzer";
 constexpr const char* AP_SSID     = "ShishaLed";  // offenes WLAN (Nutzer 2026-10-25, statt 06: Shisha-LED-Control)
+// Optionales WLAN-Passwort (WPA2). Leer = offenes Netz wie entschieden; sonst 8 bis 63 Zeichen,
+// dann kann nur noch verbinden, wer das Passwort kennt.
+constexpr char AP_PASSWORD[] = "";
+static_assert(sizeof(AP_PASSWORD) == 1 || (sizeof(AP_PASSWORD) >= 9 && sizeof(AP_PASSWORD) <= 64),
+              "AP_PASSWORD muss leer sein oder 8 bis 63 Zeichen haben");
 
 // Hardware (02 §2). SW-420 am echten Aufbau (2026-11-08): Ruhe LOW, Vibration HIGH → aktiv bei HIGH.
 constexpr uint8_t PIN_SENSOR        = 0;
