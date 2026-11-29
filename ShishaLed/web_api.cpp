@@ -11,8 +11,14 @@ namespace {
 
 constexpr size_t MAX_BODY = 512;
 
+// Die Seite darf nur mit dem Gerät selbst sprechen und nicht in fremde Seiten eingebettet werden.
+constexpr const char* PAGE_CSP =
+    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; "
+    "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
 WebServer   server(80);
 WebContext* ctx = nullptr;
+String      apHost;  // eigene Adresse, z. B. "192.168.4.1"
 
 // ---- Antworten ---------------------------------------------------------------
 
@@ -20,6 +26,7 @@ void sendJson(int code, JsonDocument& doc) {
   String out;
   serializeJson(doc, out);
   server.sendHeader("Cache-Control", "no-store");
+  server.sendHeader("X-Content-Type-Options", "nosniff");
   server.send(code, "application/json; charset=utf-8", out);
 }
 
@@ -68,7 +75,21 @@ void fillConfig(JsonObject o) {
 
 // ---- Prüfung der Anfrage (06 §1) ---------------------------------------------
 
+// Schutz gegen DNS-Rebinding: Eine fremde Webseite im Handy-Browser (mobile Daten parallel zum
+// Shisha-WLAN) könnte sonst über einen umgebogenen Domainnamen die API lesen und bedienen.
+// Darum nur Anfragen annehmen, die an die eigene IP-Adresse gerichtet sind.
+bool hostAllowed() {
+  String h = server.hostHeader();
+  if (h.endsWith(":80")) h.remove(h.length() - 3);
+  return h == apHost;
+}
+
+// Prüft Adresse und Methode; bei Fehler ist die Antwort bereits gesendet.
 bool requireMethod(HTTPMethod m, const char* allow) {
+  if (!hostAllowed()) {
+    sendError(403, "forbidden_host", "Bitte die Adresse 192.168.4.1 verwenden.");
+    return false;
+  }
   if (server.method() == m) return true;
   server.sendHeader("Allow", allow);
   sendError(405, "method_not_allowed", "Methode nicht erlaubt.");
@@ -133,6 +154,9 @@ void handleRoot() {
     return;
   }
   server.sendHeader("Content-Encoding", "gzip");
+  server.sendHeader("X-Content-Type-Options", "nosniff");
+  server.sendHeader("X-Frame-Options", "DENY");
+  server.sendHeader("Content-Security-Policy", PAGE_CSP);
   server.sendHeader("Cache-Control", "no-cache");
   server.sendHeader("ETag", WEB_PAGE_ETAG);
   server.send_P(200, "text/html; charset=utf-8", (const char*)WEB_PAGE_GZ, WEB_PAGE_GZ_LEN);
@@ -362,7 +386,8 @@ void handleLeaderboardReset() {
 void webBegin(WebContext* c) {
   ctx = c;
   WiFi.mode(WIFI_AP);
-  WiFi.softAP(app::AP_SSID);  // offen, ohne Passwort (01 SAF-01)
+  WiFi.softAP(app::AP_SSID, app::AP_PASSWORD);  // offen, solange AP_PASSWORD leer ist (01 SAF-01)
+  apHost = WiFi.softAPIP().toString();
   WiFi.setTxPower(static_cast<wifi_power_t>(app::WIFI_TX_POWER_QDBM));  // erst nach softAP wirksam
 
   static const char* headers[] = {"Content-Type", "If-None-Match"};
