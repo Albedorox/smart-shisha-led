@@ -75,6 +75,17 @@ def sensor():
             (box(-14.8, -6.8, -50.0, -44.0, 9.2, 10.2), "#d4af37")]           # Stiftleiste
 
 
+# LIS2DW12-Modul (Maße angenommen, ca. 15 × 12 mm), flach unter T1 geklebt an der Stelle des SW-420,
+# Rückseite auf T1, Bauteile nach unten, Lötlöcher zur Gehäusemitte (+Y)
+LIS_X0, LIS_X1, LIS_Y0, LIS_Y1 = -7.5, 7.5, -56.0, -44.0
+
+
+def lis2dw12():
+    return [(box(LIS_X0, LIS_X1, LIS_Y0, LIS_Y1, 10.2, 11.8), "#7048e8"),           # Platine
+            (box(-1.0, 1.0, -51.0, -49.0, 9.5, 10.2), "#30343b"),                   # Chip 2 × 2 mm
+            (box(-6.5, 6.5, -46.2, -44.8, 9.8, 10.2), "#d4af37")]                   # Lötlöcher
+
+
 def ring_pcb():
     a = trimesh.creation.annulus(r_min=35.9, r_max=43.0, height=1.6)
     a.apply_translation([0, 0, 16.4 + 0.8])
@@ -262,6 +273,22 @@ def bild_sensor():
     v.save("04_sensor")
 
 
+def bild_lis2dw12():
+    v = View((0, 0, -1), up=(0, 1, 0), light=(0.3, 0.4, -1), size=(9, 4.6))
+    v.draw([(T1, C_T1)], lis2dw12())
+    v.label((5, -50, 10.2), "LIS2DW12 flach aufkleben:\nRückseite auf T1, Chip nach unten", 50, 12, "#7048e8")
+    v.label((-4, -45.5, 9.8), "Lötlöcher zur Mitte:\nVCC, GND, SDA, SCL", -46, 16)
+    v.label((-5, -56, 11), "Außenkante 2–3 mm vor der Rille", -44, -12, GREY, size=10.5)
+    v.ax.annotate("", xy=v.p((0, -24, 12)), xytext=v.p((0, -32, 12)),
+                  arrowprops=dict(arrowstyle="-|>", color=GREY, lw=1.6))
+    v.ax.text(*v.p((0, -21, 12)), "zur Gehäusemitte", ha="center", va="center", fontsize=10.5, color=GREY)
+    v.ax.text(*v.p((0, -78, 12)), "T1 von unten gesehen (Ausschnitt), an der Stelle des alten SW-420",
+              ha="center", va="center", fontsize=10.5, color=GREY)
+    v.ax.set_xlim(-80, 80)
+    v.ax.set_ylim(-82, -14)
+    v.save("04a_lis2dw12")
+
+
 def bild_t2_plaetze():
     v = View((0.0, -0.6, 1))
     v.draw([(T2, C_T2)])
@@ -327,12 +354,18 @@ def bild_t2_unten():
 
 
 if __name__ == "__main__":
+    import sys
     OUT.mkdir(parents=True, exist_ok=True)
+    if len(sys.argv) > 1:  # nur einzelne Bilder, z. B. bild_lis2dw12
+        for name in sys.argv[1:]:
+            globals()[name]()
+        sys.exit(0)
     bild_uebersicht()
     bild_t1_oben()
     bild_t1_unten()
     bild_ring()
     bild_sensor()
+    bild_lis2dw12()
     bild_t2_plaetze()
     bild_supermini_detail()
     bild_breakout_detail()

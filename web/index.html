@@ -317,7 +317,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
     <p>Typische Fehlauslöser: Abstellen des Glases, Stöße gegen den Tisch. Für Tests den Diagnosemodus nutzen.</p>
   </div></details>
   <details id="tipsAcc" class="hidden"><summary>So stellst du die Schwelle ein</summary><div>
-    <p>Der LIS2DW12 misst die feinen Vibrationen des Blubberns. Nach dem Einschalten misst er 3 s die Ruhe, danach passt er sich laufend an den Tisch an.</p>
+    <p>Der LIS2DW12 misst die feinen Vibrationen des Blubberns. Nach dem Einschalten misst er etwa 4 s die Ruhe, danach passt er sich laufend an den Tisch an.</p>
     <p>1. Diagnosemodus an, Shisha ruhig stehen lassen: Der Balken bleibt bei etwa 1× Ruhe.</p>
     <p>2. Ein paar normale Züge machen und danach die „Spitze“ ablesen. Die Schwelle sollte deutlich darunter liegen, etwa bei 60–70 % davon. Die Anzeige schlägt einen Wert vor.</p>
     <p>3. Schlauch anfassen, Glas abstellen, auf den Tisch tippen: Das soll keinen Zug auslösen. Sonst Schwelle etwas erhöhen.</p>
@@ -678,7 +678,7 @@ function renderStart() {
   if (S.sensor.fault === "stuck_active") hints.push(["err", "Sensor-Dauersignal – Empfindlichkeit am Poti verringern."]);
   const acc = accelOf(S.sensor);
   if (acc && acc.state === "lost") hints.push(["err", "Sensor antwortet nicht – Litzen am LIS2DW12 prüfen (Mehr → Sensor)."]);
-  if (acc && acc.state === "calibrating") hints.push(["", "Sensor misst die Ruhe (3 s) – bitte nicht ziehen."]);
+  if (acc && acc.state === "calibrating") hints.push(["", "Sensor misst die Ruhe – ein paar Sekunden nicht ziehen."]);
   if (led.limited) hints.push(["", "Helligkeit durch Stromgrenze reduziert."]);
   const key = JSON.stringify(hints);
   const box = $("startHints");
@@ -993,7 +993,7 @@ function renderSensor() {
   let cls = "hint ok", txt = "✓ Keine Auffälligkeiten";
   if (acc) {
     if (acc.state === "lost") { cls = "hint err"; txt = "Sensor antwortet nicht. Litzen an 3V3, GND, SDA (GPIO6) und SCL (GPIO7) prüfen."; }
-    else if (acc.state === "calibrating") { cls = "hint"; txt = "Misst die Ruhe: 3 s nichts berühren, nicht ziehen."; }
+    else if (acc.state === "calibrating") { cls = "hint"; txt = "Misst die Ruhe: ein paar Sekunden nichts berühren, nicht ziehen."; }
     else if (acc.noiseMg > 0 && acc.restMg > 3 * acc.noiseMg) { cls = "hint"; txt = `Ruhepegel ${fx1(acc.restMg / acc.noiseMg)}-mal so hoch wie das Sensorrauschen: Wackelt der Tisch, läuft Musik, brummt ein Kühlschrank? Die Erkennung geht trotzdem, aber weniger empfindlich.`; }
     else if (!acc.flat) { cls = "hint"; txt = "Das Modul klebt schräg. Die Firmware gleicht das aus, flach ist trotzdem besser."; }
     else txt = `✓ LIS2DW12 an I²C 0x${acc.address.toString(16).toUpperCase()} · Ruhe ${mg(acc.restMg)}`;
