@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #include "config_manager.h"
+#include "led_effects.h"
 #include "led_logic.h"
 #include "pull_detector.h"
 #include "session_manager.h"
@@ -15,6 +16,7 @@ struct WebContext {
   PullDetector&   det;
   SessionManager& ses;
   const LedFrame& frame;
+  const LedEffects& fx;
   const Uptime&   up;
 };
 

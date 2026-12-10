@@ -38,11 +38,22 @@ void SessionManager::onPullCompleted(const PullRecord& rec, bool diagnostic) {
 
   lastPull_ = e;
   hasLastPull_ = true;
+  lastRecord_ = false;
   if (diagnostic) return;  // SEN-10: weder Rangliste noch Zähler
 
   pullCount_++;
+  totalMs_ += e.durationMs;
   insert(e);
+  lastRecord_ = entryCount_ >= 2 && entries_[0].seq == e.seq;
+  recent_[recentPos_] = e;
+  recentPos_ = (recentPos_ + 1) % app::RECENT_SIZE;
+  if (recentCount_ < app::RECENT_SIZE) recentCount_++;
   lbVersion_++;
+}
+
+const LeaderboardEntry& SessionManager::recent(uint8_t i) const {
+  const uint8_t oldest = (uint8_t)((recentPos_ + app::RECENT_SIZE - recentCount_) % app::RECENT_SIZE);
+  return recent_[(oldest + i) % app::RECENT_SIZE];
 }
 
 void SessionManager::insert(const LeaderboardEntry& e) {
@@ -59,5 +70,9 @@ void SessionManager::insert(const LeaderboardEntry& e) {
 void SessionManager::resetLeaderboard() {
   entryCount_ = 0;
   pullCount_ = 0;
+  recentCount_ = 0;
+  recentPos_ = 0;
+  totalMs_ = 0;
+  lastRecord_ = false;
   lbVersion_++;
 }

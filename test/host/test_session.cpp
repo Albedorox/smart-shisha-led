@@ -103,3 +103,52 @@ TEST("Standardname und Normalisierung") {
   CHECK(s.ses.setName("\xC0\x80", 2) == utf8::NameResult::Invalid);
   CHECK(std::string(s.ses.currentName()) == "Mia");  // ungültig ändert nichts
 }
+
+TEST("Rekord: erst wenn ein früherer Bestwert geschlagen wird, nicht im Diagnosemodus") {
+  Sim s;
+  s.pullFor(3000);
+  CHECK(!s.ses.lastPullWasRecord());  // erster Zug der Sitzung
+  s.pullFor(2000);
+  CHECK(!s.ses.lastPullWasRecord());
+  s.pullFor(3000);
+  CHECK(!s.ses.lastPullWasRecord());  // Gleichstand: der frühere bleibt vorn
+  s.pullFor(4000);
+  CHECK(s.ses.lastPullWasRecord());
+  ConfigPatch p;
+  p.hasDiagnostic = true;
+  p.diagnostic = true;
+  CHECK(s.cfg.apply(p).ok());
+  s.pullFor(9000);
+  CHECK(!s.ses.lastPullWasRecord());
+  s.ses.resetLeaderboard();
+  CHECK(!s.ses.lastPullWasRecord());
+}
+
+TEST("Verlauf: letzte 12 gewertete Züge, ältester zuerst, Summe, Reset") {
+  Sim s;
+  for (uint32_t i = 1; i <= 15; i++) s.pullFor(1000 + i * 100);
+  CHECK_EQ(s.ses.recentCount(), app::RECENT_SIZE);
+  CHECK_EQ(s.ses.recent(0).durationMs, 1400);   // Züge 4 … 15
+  CHECK_EQ(s.ses.recent(11).durationMs, 2500);
+  CHECK_EQ(s.ses.recent(11).seq, 15);
+  uint64_t sum = 0;
+  for (uint32_t i = 1; i <= 15; i++) sum += 1000 + i * 100;
+  CHECK_EQ(s.ses.totalMs(), sum);
+
+  ConfigPatch p;
+  p.hasDiagnostic = true;
+  p.diagnostic = true;
+  CHECK(s.cfg.apply(p).ok());
+  s.pullFor(5000);
+  CHECK_EQ(s.ses.recent(11).durationMs, 2500);  // Diagnosezug nicht im Verlauf
+  CHECK_EQ(s.ses.totalMs(), sum);
+
+  s.ses.resetLeaderboard();
+  CHECK_EQ(s.ses.recentCount(), 0);
+  CHECK_EQ(s.ses.totalMs(), 0);
+  p.diagnostic = false;
+  CHECK(s.cfg.apply(p).ok());
+  s.pullFor(1500);
+  CHECK_EQ(s.ses.recentCount(), 1);
+  CHECK_EQ(s.ses.recent(0).durationMs, 1500);
+}

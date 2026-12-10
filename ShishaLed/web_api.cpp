@@ -235,6 +235,7 @@ void handleStatus() {
   led["limited"] = f.limited;
   led["on"] = !(f.pixel == Rgb{0, 0, 0});
   led["glow"] = f.glow;
+  led["effect"] = effectName(ctx->fx.current(now));
 
   fillConfig(doc["config"].to<JsonObject>());
   doc["configVersion"] = ctx->cfg.version();
@@ -254,6 +255,8 @@ void handleStatus() {
     lp["endedAtMs"] = e.endedAtMs;
     lp["truncated"] = e.truncated;
     lp["diagnostic"] = e.diagnostic;
+    lp["seq"] = e.seq;
+    lp["record"] = ctx->ses.lastPullWasRecord();
   } else {
     ses["lastPull"] = nullptr;
   }
@@ -283,6 +286,17 @@ void handleLeaderboard() {
     const LeaderboardEntry& e = ctx->ses.entry(i);
     JsonObject o = arr.add<JsonObject>();
     o["rank"] = i + 1;
+    o["player"] = e.name;
+    o["durationMs"] = e.durationMs;
+    o["endedAtMs"] = e.endedAtMs;
+    o["truncated"] = e.truncated;
+  }
+  // Verlauf der letzten Züge (ältester zuerst) und Summe für den Durchschnitt
+  doc["totalMs"] = ctx->ses.totalMs();
+  JsonArray rec = doc["recent"].to<JsonArray>();
+  for (uint8_t i = 0; i < ctx->ses.recentCount(); i++) {
+    const LeaderboardEntry& e = ctx->ses.recent(i);
+    JsonObject o = rec.add<JsonObject>();
     o["player"] = e.name;
     o["durationMs"] = e.durationMs;
     o["endedAtMs"] = e.endedAtMs;
@@ -449,7 +463,8 @@ void handleLeaderboardReset() {
 void webBegin(WebContext* c) {
   ctx = c;
   WiFi.mode(WIFI_AP);
-  WiFi.softAP(app::AP_SSID, app::AP_PASSWORD);  // offen, solange AP_PASSWORD leer ist (01 SAF-01)
+  // offen, solange AP_PASSWORD leer ist (01 SAF-01); Kanal 1, sichtbar, bis zu AP_MAX_CLIENTS Geräte
+  WiFi.softAP(app::AP_SSID, app::AP_PASSWORD, 1, 0, app::AP_MAX_CLIENTS);
   apHost = WiFi.softAPIP().toString();
   WiFi.setTxPower(static_cast<wifi_power_t>(app::WIFI_TX_POWER_QDBM));  // erst nach softAP wirksam
 

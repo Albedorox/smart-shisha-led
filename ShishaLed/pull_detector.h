@@ -50,6 +50,9 @@ class PullDetector {
 
   SensorDiag diag(uint32_t now, uint64_t uptimeMs) const;
 
+  // Wegen Dauersignal verworfene Züge seit dem Start
+  uint32_t cancelledPulls() const { return cancelled_; }
+
  private:
   static constexpr uint8_t QUEUE = 4;
 
@@ -68,6 +71,7 @@ class PullDetector {
   uint32_t    activeSince_  = 0;
   uint32_t    inactiveSince_ = 0;
   SensorFault fault_        = SensorFault::None;
+  uint32_t    cancelled_    = 0;
 
   uint32_t bucketCount_[app::DIAG_WINDOW_S] = {};
   uint64_t bucketSecond_[app::DIAG_WINDOW_S] = {};
