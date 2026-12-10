@@ -100,7 +100,8 @@ input[type=color]{width:56px;height:44px;border:0;padding:0;background:none;flex
 .hist{width:100%;height:auto;display:block;margin-top:4px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center}
 .stats b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
-.stats span{font-size:.75rem;color:var(--muted)}
+.stats>div{min-width:0}
+.stats span{display:block;font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Rekord */
 .fxc{position:fixed;inset:0;z-index:55;pointer-events:none}
 .rec{position:fixed;left:50%;top:22%;z-index:56;transform:translateX(-50%);background:linear-gradient(135deg,#3b2a05,#1c1405);border:1px solid #FFD54F;color:#FFE9A8;border-radius:16px;padding:16px 22px;text-align:center;box-shadow:0 8px 40px #000c,0 0 30px #ffd54f55;animation:pop .45s cubic-bezier(.2,1.6,.4,1);max-width:calc(100% - 32px)}
@@ -674,7 +675,8 @@ function onStatus(j) {
   // Neuer Rekord: nur für Züge, die nach dem Öffnen der Seite enden
   const lp = j.session.lastPull;
   if (lp && lp.seq != null) {
-    if (seenPullSeq !== null && lp.seq !== seenPullSeq && lp.record) celebrate(lp);
+    // nur frische Rekorde: war die Seite im Hintergrund, nicht Minuten später feiern
+    if (seenPullSeq !== null && lp.seq !== seenPullSeq && lp.record && j.uptimeMs - lp.endedAtMs < 8000) celebrate(lp);
     seenPullSeq = lp.seq;
   } else if (seenPullSeq === null) seenPullSeq = 0;
   if (j.session.lbVersion !== lbVer) loadLeaderboard();
