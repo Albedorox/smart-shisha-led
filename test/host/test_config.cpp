@@ -1,3 +1,5 @@
+#include <string>
+
 #include "config_manager.h"
 #include "test.h"
 
@@ -6,7 +8,7 @@ namespace {
 bool sameConfig(const Config& a, const Config& b) {
   return a.mode == b.mode && a.yellowMs == b.yellowMs && a.redMs == b.redMs && a.tailMs == b.tailMs &&
          a.brightness == b.brightness && a.steadyColor == b.steadyColor && a.diagnostic == b.diagnostic &&
-         a.idleGlow == b.idleGlow;
+         a.idleGlow == b.idleGlow && a.thresholdPct == b.thresholdPct && a.allAxes == b.allAxes;
 }
 
 }  // namespace
@@ -148,4 +150,35 @@ TEST("Konfiguration: Reset je Bereich (06 §5.2)") {
   CHECK(m.apply(p).ok());
   m.reset(ResetScope::All);
   CHECK(sameConfig(m.get(), Config()));
+}
+
+TEST("Konfiguration: Sensorschwelle 150 … 800 % in 10er-Schritten, Achsenwahl, Reset Sensor") {
+  ConfigManager m;
+  CHECK_EQ(m.get().thresholdPct, 200);
+  CHECK(!m.get().allAxes);
+  const int32_t bad[] = {140, 810, 205, 0, -200};
+  for (int32_t v : bad) {
+    ConfigPatch p;
+    p.hasThresholdPct = true;
+    p.thresholdPct = v;
+    const ApplyResult r = m.apply(p);
+    CHECK(r.error == ConfigError::OutOfRange);
+    CHECK(r.field == ConfigField::ThresholdPct);
+  }
+  CHECK_EQ(m.version(), 0);
+  ConfigPatch p;
+  p.hasThresholdPct = true;
+  p.thresholdPct = 350;
+  p.hasAllAxes = true;
+  p.allAxes = true;
+  CHECK(m.apply(p).ok());
+  CHECK_EQ(m.get().thresholdPct, 350);
+  CHECK(m.get().allAxes);
+  CHECK(std::string(configFieldName(ConfigField::ThresholdPct)) == "thresholdPct");
+  CHECK(std::string(configFieldName(ConfigField::SensorAxes)) == "sensorAxes");
+  m.reset(ResetScope::Lighting);
+  CHECK_EQ(m.get().thresholdPct, 350);
+  m.reset(ResetScope::Sensor);
+  CHECK_EQ(m.get().thresholdPct, 200);
+  CHECK(!m.get().allAxes);
 }

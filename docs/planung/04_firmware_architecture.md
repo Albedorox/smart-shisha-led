@@ -135,6 +135,25 @@ Alle Werte werden beim Start auf die Standardwerte gesetzt. Es gibt keinen Lese-
 - Hat sich die Schleife verspätet (> 10 ms), wird **eine** Auswertung durchgeführt und der nächste Termin auf `now + 10` gesetzt (kein Nachholen mehrerer Zyklen). Das Latch stellt sicher, dass kurze Impulse dazwischen nicht verloren gehen.
 - Begründung: SW-420-Impulse können kürzer als 10 ms sein; ein reines Abtasten des Pegels würde sie bei Schleifenverzögerungen (z. B. während einer HTTP-Antwort) verpassen.
 
+### 4.1a Beschleunigungssensor LIS2DW12 (ab FW 0.4.0)
+
+Der SW-420 erkennt das Blubbern nicht zuverlässig (Bewertung in [12](12_vibrationssensor_bewertung.md)). Ab FW 0.4.0 liefert ein LIS2DW12 an I²C (SDA GPIO6, SCL GPIO7, 400 kHz) die Impulse. Wird er beim Start nicht gefunden (WHO_AM_I 0x44 an 0x19 oder 0x18), arbeitet die Firmware wie bisher mit dem SW-420 nach 4.1.
+
+| Teil | Datei | Aufgabe |
+|---|---|---|
+| Treiber + Lesetask | `accel_sensor.h/.cpp` (nur ESP32) | Chip suchen und einstellen (400 Hz High-Performance, ±2 g, Low-Noise, FIFO kontinuierlich), eigene FreeRTOS-Task (Priorität 3) leert alle 20 ms den FIFO, übergibt Messwerte an den Detektor und legt unter einem Mutex einen Schnappschuss ab. Antwortet der Chip 500 ms nicht, gilt er als verloren (`sensor_lost`) und wird jede Sekunde neu eingestellt |
+| Erkennung | `accel_detector.h/.cpp` (reine Logik, Host-Tests) | Schwerkraftrichtung aus der ersten Sekunde, Bandpass 20–150 Hz (Butterworth 2. Ordnung je Seite), Projektion auf die Senkrechte (oder Betrag aller Achsen), Fenster à 100 ms, Pegel = RMS über 0,5 s |
+
+Ablauf der Erkennung:
+
+1. **Ruhe:** nach dem Start 3 s Kalibrierung, danach laufend der Median der letzten 100 ruhigen Fenster (alle 10 Fenster neu). Untergrenze 0,05 mg.
+2. **Schwelle** = Ruhe × `thresholdPct` / 100 (Standard 200 %, einstellbar 150–800 %).
+3. **Einsatz:** 3 von 4 Fenstern über der Schwelle. Fenster über 50 × Ruhe gelten als Stoß und zählen nicht. Der Zugbeginn wird auf das erste Fenster über der Schwelle zurückdatiert (`onsetAgoMs`, höchstens 1 s), damit die Zugdauer nicht um die Einsatzprüfung zu kurz ist.
+4. **Halten:** aktiv, solange der Pegel über 75 % der Schwelle liegt. Nach dem Ende fließt 1 s lang nichts in die Ruhe ein (Nachklingen des Glases).
+5. **Selbstkorrektur:** Ist der Pegel 60 s ununterbrochen aktiv, wird der Median der letzten 3 s als neue Ruhe übernommen (z. B. Musik eingeschaltet). Die Zugbegrenzung `maxPullMs` greift unabhängig davon.
+
+Für die Zug-Zustandsmaschine (4.2) ist ein aktives 100-ms-Fenster ein Impuls, `levelActive` ist der Ausgang der Einsatz-/Halte-Logik. `SENSOR_ACTIVE_LOW`, Latch und ISR gelten nur für den SW-420.
+
 ### 4.2 Zustände und Übergänge
 
 ```
@@ -163,6 +182,7 @@ Alle Werte werden beim Start auf die Standardwerte gesetzt. Es gibt keinen Lese-
 | Zustand | Erkennung | Anzeige |
 |---|---|---|
 | Dauerhaft aktiv | Pegel ununterbrochen aktiv ≥ 5.000 ms | `fault = "stuck_active"`, Hinweis im Sensor-Screen; wird zurückgesetzt, sobald der Pegel 1 s inaktiv ist |
+| LIS2DW12 verloren | 500 ms kein I²C-Erfolg oder keine Messwerte | `fault = "sensor_lost"`, roter Hinweis; Neuverbindung jede Sekunde |
 | Kein Signal seit Start | `hasPulse = false` | nur Hinweis („Seit dem Start wurde keine Erschütterung erkannt – Empfindlichkeit/Position prüfen“), kein Fehler, da Ruhe der Normalfall ist |
 
 Ein automatischer Hardware-Selbsttest wird nicht behauptet, da der Sensor nur einen digitalen Ausgang hat.

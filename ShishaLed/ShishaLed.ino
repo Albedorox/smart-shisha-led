@@ -1,16 +1,21 @@
 // Smart Shisha LED-Untersetzer – Einstieg (übernimmt die Rolle von main.cpp, D-19)
 //
-// Sensor (ISR-Latch), LED-Ring (Adafruit NeoPixel), offenes WLAN mit Web-App und
-// HTTP-API (web_api.cpp, 06_api_contracts.md). Die Kernlogik (Zugerkennung,
+// Sensor, LED-Ring (Adafruit NeoPixel), offenes WLAN mit Web-App und HTTP-API
+// (web_api.cpp, 06_api_contracts.md). Die Kernlogik (Blubber-Erkennung, Zugerkennung,
 // Rangliste, LED-Logik) ist per Host-Tests geprüft; dieser Sketch verbindet sie
 // nur mit der Hardware. Alle Daten sind flüchtig (SYS-03): nach dem Neustart
 // gelten wieder die Standardwerte.
+//
+// Sensor: Beim Start wird an I²C (GPIO6/7) ein LIS2DW12 gesucht (accel_sensor.cpp).
+// Ist er da, erkennt er das Blubbern. Sonst arbeitet die Firmware wie bisher mit dem
+// SW-420 an GPIO0 (ISR-Latch).
 //
 // Bibliotheken: Adafruit NeoPixel, ArduinoJson (Bibliotheksverwalter); WiFi und
 // WebServer gehören zum ESP32-Arduino-Core.
 
 #include <Adafruit_NeoPixel.h>
 
+#include "accel_sensor.h"
 #include "app_config.h"
 #include "config_manager.h"
 #include "led_logic.h"
@@ -38,6 +43,10 @@ volatile uint32_t sensorEdges = 0;
 LedFrame          shown;
 bool              hasShown = false;
 
+bool     useAccel = false;          // LIS2DW12 gefunden
+uint32_t lastAboveWindows = 0;      // für die Diagnose „Impulse“
+uint32_t appliedCfgVersion = 0xFFFFFFFF;
+
 void IRAM_ATTR onSensorEdge() {
   sensorLatch = true;
   sensorEdges = sensorEdges + 1;
@@ -62,14 +71,56 @@ void showFrame(const LedFrame& f) {
   hasShown = true;
 }
 
+// SW-420: ISR-Latch und Pegel (Rückfallebene ohne LIS2DW12)
+void evalSw420(uint32_t now, uint64_t u) {
+  noInterrupts();
+  const bool latched = sensorLatch;
+  const uint32_t edges = sensorEdges;
+  sensorLatch = false;
+  sensorEdges = 0;
+  interrupts();
+  const bool level = sensorLevelActive();
+  det.addEdges(edges, u);
+  det.evaluate(now, u, latched || level, level, cfg.get().tailMs);
+}
+
+// LIS2DW12: Der Lesetask erkennt das Blubbern; hier nur Zustand übernehmen.
+// Kein Pegel für die Dauer-aktiv-Erkennung: ein langer Zug ist beim Beschleunigungssensor normal.
+void evalAccel(uint32_t now, uint64_t u) {
+  if (cfg.version() != appliedCfgVersion) {
+    appliedCfgVersion = cfg.version();
+    accel::setThresholdPct(cfg.get().thresholdPct);
+    accel::setAllAxes(cfg.get().allAxes);
+  }
+  const AccelSnapshot a = accel::snapshot();
+  const uint32_t above = a.st.aboveWindows;
+  det.addEdges(above >= lastAboveWindows ? above - lastAboveWindows : above, u);
+  lastAboveWindows = above;
+  const bool active = a.st.active && !a.lost;
+  const int32_t since = (int32_t)(now - a.atMs);  // Task kann zwischen millis() und hier aktualisiert haben
+  const uint32_t onsetAgo = active ? a.st.onsetAgoMs + (since > 0 ? (uint32_t)since : 0) : 0;
+  det.evaluate(now, u, active, false, cfg.get().tailMs, app::MAX_PULL_MS, onsetAgo);
+}
+
 }  // namespace
 
 void setup() {
   setCpuFrequencyMhz(app::CPU_FREQ_MHZ);
   Serial.begin(115200);
-  pinMode(app::PIN_SENSOR, INPUT_PULLUP);
-  attachInterrupt(digitalPinToInterrupt(app::PIN_SENSOR), onSensorEdge,
-                  app::SENSOR_ACTIVE_LOW ? FALLING : RISING);
+  const AccelProbe probe = accel::begin(cfg.get().thresholdPct, cfg.get().allAxes);
+  useAccel = probe == AccelProbe::Found;
+  if (useAccel) {
+    Serial.printf("Sensor: LIS2DW12 an I2C 0x%02X (SDA GPIO%u, SCL GPIO%u)\n", accel::address(), app::PIN_SDA,
+                  app::PIN_SCL);
+  } else {
+    if (probe == AccelProbe::WrongChip) {
+      Serial.printf("I2C 0x%02X: WHO_AM_I 0x%02X ist kein LIS2DW12 (0x44)\n", accel::address(), accel::chipId());
+    }
+    Serial.printf("Sensor: SW-420 an GPIO%u\n", app::PIN_SENSOR);
+    pinMode(app::PIN_SENSOR, INPUT_PULLUP);
+    attachInterrupt(digitalPinToInterrupt(app::PIN_SENSOR), onSensorEdge,
+                    app::SENSOR_ACTIVE_LOW ? FALLING : RISING);
+  }
   ring.begin();
   ring.clear();
   ring.show();
@@ -87,15 +138,8 @@ void loop() {
 
   if (evalTimer.due(now)) {
     const uint64_t u = up.update(now);
-    noInterrupts();
-    const bool latched = sensorLatch;
-    const uint32_t edges = sensorEdges;
-    sensorLatch = false;
-    sensorEdges = 0;
-    interrupts();
-    const bool level = sensorLevelActive();
-    det.addEdges(edges, u);
-    det.evaluate(now, u, latched || level, level, cfg.get().tailMs);
+    if (useAccel) evalAccel(now, u);
+    else evalSw420(now, u);
 
     uint32_t seq;
     if (det.takeStartedPull(&seq)) ses.onPullStarted(seq);

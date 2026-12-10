@@ -59,6 +59,8 @@ Ohne Pegelwandler funktioniert der Ring für einen kurzen Tisch-Test oft trotzde
 
 ## B0_Beschleunigung: LIS2DW12 statt SW-420
 
+> Ab Firmware 0.4.0 unterstützt die normale Firmware (`ShishaLed/`) den LIS2DW12 direkt, mit Live-Pegel und Schwelle in der Web-App (Bauanleitung Schritt 6 und 11a). Dieser Sketch bleibt für Rohmessungen über den seriellen Monitor.
+
 Prüft, ob der Beschleunigungssensor LIS2DW12 das Blubbern beim Ziehen durch Glas und Deckplatte erkennt. Hintergrund und Rechnung: `docs/planung/12_vibrationssensor_bewertung.md` (§7). Der SW-420 darf angeschlossen bleiben, er läuft zum Vergleich mit.
 
 ### Anschluss

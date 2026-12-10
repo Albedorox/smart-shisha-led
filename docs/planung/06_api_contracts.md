@@ -47,6 +47,7 @@ Stand: 2026-10-23 · Phase A · Alle Beispielwerte in diesem Dokument sind **Bei
 | 403 | `forbidden_host` | Host-Header ist nicht die Geräteadresse (Schutz gegen DNS-Rebinding) |
 | 404 | `not_found` | Pfad unbekannt |
 | 405 | `method_not_allowed` | falsche Methode (Header `Allow` gesetzt) |
+| 409 | `not_available` | Aktion braucht Hardware, die nicht verbaut ist (z. B. Ruhe messen ohne LIS2DW12) |
 | 413 | `payload_too_large` | Body > 512 Byte |
 | 415 | `unsupported_media_type` | kein `application/json` |
 | 500 | `internal_error` | unerwarteter Zustand (soll nie auftreten; wird geloggt) |
@@ -87,17 +88,36 @@ Zentrale Statusabfrage, Polling standardmäßig alle 250 ms (nur solange die Sei
     "tailMs": 1000,
     "brightness": 64,
     "steadyColor": { "r": 255, "g": 160, "b": 60 },
-    "diagnostic": false
+    "diagnostic": false,
+    "idleGlow": true,
+    "thresholdPct": 200,
+    "sensorAxes": "vertical"
   },
   "configVersion": 4,
   "sensor": {
+    "type": "lis2dw12",
     "levelActive": false,
     "hasPulse": true,
     "lastPulseAgoMs": 140,
     "pulsesInWindow": 23,
     "windowMs": 10000,
     "fault": "none",
-    "sampleIntervalMs": 10
+    "sampleIntervalMs": 10,
+    "i2cChipId": 68,
+    "accel": {
+      "state": "ready",
+      "address": 25,
+      "active": false,
+      "levelMg": 0.84,
+      "restMg": 0.81,
+      "thresholdMg": 1.62,
+      "peakMg": 3.9,
+      "noiseMg": 0.45,
+      "flat": true,
+      "rebases": 0,
+      "i2cErrors": 0,
+      "fifoOverruns": 0
+    }
   },
   "player": { "current": "Alex" },
   "session": {
@@ -132,7 +152,17 @@ Feldregeln:
 | `pull` | bei `active = false`: `elapsedMs = 0`, `player = null`, `seq` = letzte Zugnummer |
 | `led.r/g/b` | logische Farbe vor Helligkeit; bei Modus `off` oder Phase `idle` im Smart-Modus `0,0,0` und `on = false` |
 | `sensor.lastPulseAgoMs` | `null`, wenn `hasPulse = false` |
-| `sensor.fault` | `none` \| `stuck_active` |
+| `sensor.fault` | `none` \| `stuck_active` \| `sensor_lost` (LIS2DW12 antwortet seit 0,5 s nicht, die Firmware verbindet jede Sekunde neu) |
+| `sensor.type` | `lis2dw12` \| `sw420`. Die Firmware sucht den LIS2DW12 beim Einschalten an I²C 0x19/0x18 (GPIO6/7, WHO_AM_I 0x44); ohne ihn gilt der SW-420 an GPIO0 |
+| `sensor.levelActive` | LIS2DW12: Blubbern über der Schwelle (nach Einsatzprüfung 3 von 4 Fenstern); SW-420: Pegel am Eingang |
+| `sensor.hasPulse`, `lastPulseAgoMs`, `pulsesInWindow` | LIS2DW12: ein „Impuls“ ist ein 100-ms-Fenster über der Schwelle |
+| `sensor.i2cChipId` | WHO_AM_I des Chips an I²C (dezimal, 68 = 0x44 = LIS2DW12), `null` wenn keiner antwortet. Hilft beim Erkennen eines falschen Moduls (0x43 = LIS2DS12) |
+| `sensor.accel` | `null` beim SW-420 |
+| `sensor.accel.state` | `calibrating` (ca. 4 s nach dem Start, 3 s nach „Ruhe neu messen“) \| `ready` \| `lost` |
+| `sensor.accel.levelMg` … `noiseMg` | Effektivwert (RMS) im Band 20–150 Hz in mg, zwei Nachkommastellen, `null` solange unbekannt. `levelMg` über 0,5 s, `restMg` Median der ruhigen Fenster, `thresholdMg = restMg × thresholdPct / 100`, `peakMg` höchster Pegel der letzten 10 s, `noiseMg` Datenblattrauschen der gewählten Achsen |
+| `sensor.accel.flat` | `false`, wenn der Sensor stark geneigt sitzt (weniger als 85 % der Schwerkraft auf der Hochachse des Chips) |
+| `sensor.accel.rebases` | wie oft ein Dauerpegel (über 60 s) als neue Ruhe übernommen wurde |
+| `sensor.accel.i2cErrors`, `fifoOverruns` | Zähler seit dem Start, für die Fehlersuche |
 | `session.lastPull` | `null`, wenn noch kein Zug abgeschlossen |
 | `system.clients` | Anzahl verbundener WLAN-Stationen laut WLAN-Treiber; nur aufnehmen, wenn in B3 zuverlässig verfügbar, sonst Feld weglassen (WEB-08) |
 
@@ -176,7 +206,10 @@ Beliebige Teilmenge (mindestens ein Feld):
   "yellowMs": 2500,
   "redMs": 5000,
   "tailMs": 1200,
-  "diagnostic": false
+  "diagnostic": false,
+  "idleGlow": true,
+  "thresholdPct": 250,
+  "sensorAxes": "all"
 }
 ```
 
@@ -189,6 +222,9 @@ Beliebige Teilmenge (mindestens ein Feld):
 | `redMs` | Integer | 600–60.000, Vielfaches von 100 | `redMs ≥ yellowMs + 100`, geprüft mit den **resultierenden** Werten (Patch + aktueller Zustand) |
 | `tailMs` | Integer | 200–5.000, Vielfaches von 50 | – |
 | `diagnostic` | Boolean | – | – |
+| `idleGlow` | Boolean | – | Bereitschaftsglimmen im Smart-Modus |
+| `thresholdPct` | Integer | 150–800, Vielfaches von 10 | Auslöseschwelle des LIS2DW12 in Prozent der Ruhe (200 = 2,0 ×); beim SW-420 ohne Wirkung |
+| `sensorAxes` | String | `vertical`, `all` | `vertical`: nur senkrecht zur Lage (rauschärmer), `all`: Betrag aller drei Achsen. Ein Wechsel misst die Ruhe neu |
 
 Bereiche siehe D-09.
 
@@ -200,9 +236,9 @@ Bereiche siehe D-09.
 
 | `reset` | setzt zurück |
 |---|---|
-| `lighting` | `mode`, `brightness`, `steadyColor` |
+| `lighting` | `mode`, `brightness`, `steadyColor`, `idleGlow` |
 | `gradient` | `yellowMs`, `redMs` |
-| `sensor` | `tailMs`, `diagnostic` |
+| `sensor` | `tailMs`, `diagnostic`, `thresholdPct`, `sensorAxes` |
 | `all` | gesamte Konfiguration (nicht Spielername, nicht Rangliste) |
 
 `reset` darf nicht mit anderen Feldern kombiniert werden (400 `validation_failed`).
@@ -272,6 +308,24 @@ Fehlt `confirm` oder ist es nicht `true` → 400 `confirmation_required`.
 
 ```json
 { "ok": true, "lbVersion": 10, "pullCount": 0 }
+```
+
+## 7a. `POST /api/sensor/calibrate`
+
+Misst die Ruhe des LIS2DW12 neu (3 s). Ein laufender Zug endet nach der Nachlaufzeit, weil der Pegel während der Messung als ruhig gilt.
+
+### Request
+
+```json
+{}
+```
+
+Body muss ein leeres JSON-Objekt sein (Content-Type `application/json`, wie alle POSTs; schützt vor Formular-POSTs fremder Seiten). Weitere Felder → 400 `unknown_field`. Ohne LIS2DW12 → 409 `not_available`.
+
+### Response 200
+
+```json
+{ "ok": true, "calibrationMs": 3000 }
 ```
 
 ## 8. Polling-Strategie des Clients

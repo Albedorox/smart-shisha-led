@@ -6,7 +6,7 @@
 
 namespace app {
 
-constexpr const char* FW_VERSION  = "0.3.1";
+constexpr const char* FW_VERSION  = "0.4.0";
 constexpr const char* DEVICE_NAME = "Smart Shisha LED-Untersetzer";
 constexpr const char* AP_SSID     = "ShishaLed";  // offenes WLAN (Nutzer 2026-10-25, statt 06: Shisha-LED-Control)
 // Optionales WLAN-Passwort (WPA2). Leer = offenes Netz wie entschieden; sonst 8 bis 63 Zeichen,
@@ -16,9 +16,43 @@ static_assert(sizeof(AP_PASSWORD) == 1 || (sizeof(AP_PASSWORD) >= 9 && sizeof(AP
               "AP_PASSWORD muss leer sein oder 8 bis 63 Zeichen haben");
 
 // Hardware (02 §2). SW-420 am echten Aufbau (2026-11-08): Ruhe LOW, Vibration HIGH → aktiv bei HIGH.
+// Der SW-420 ist nur noch die Rückfallebene, wenn beim Start kein LIS2DW12 gefunden wird.
 constexpr uint8_t PIN_SENSOR        = 0;
 constexpr uint8_t PIN_LED           = 4;
 constexpr bool    SENSOR_ACTIVE_LOW = false;
+
+// Beschleunigungssensor LIS2DW12 an I²C (12_vibrationssensor_bewertung.md, Testsketch
+// B0_Beschleunigung). SDO offen → Adresse 0x19, an GND → 0x18; beide werden gesucht.
+constexpr uint8_t  PIN_SDA             = 6;
+constexpr uint8_t  PIN_SCL             = 7;
+constexpr uint32_t I2C_HZ              = 400000;
+constexpr uint32_t ACCEL_POLL_MS       = 20;       // FIFO fasst 32 Werte = 80 ms Reserve
+constexpr uint32_t ACCEL_LOST_MS       = 500;      // so lange keine Antwort → „Sensor weg“
+constexpr uint32_t ACCEL_RETRY_MS      = 1000;     // dann jede Sekunde neu verbinden
+constexpr float    ACCEL_FS_HZ         = 400.0f;   // High-Performance, Low-Noise, ±2 g
+constexpr float    ACCEL_MG_PER_LSB    = 0.244f;   // 14 bit bei ±2 g
+constexpr float    ACCEL_NOISE_UG_RTHZ = 90.0f;    // Datenblatt, nur zum Vergleich in der Anzeige
+
+// Blubber-Erkennung (accel_detector.h). Fenster 100 ms = 40 Werte.
+constexpr float    ACCEL_BAND_LO_HZ     = 20.0f;
+constexpr float    ACCEL_BAND_HI_HZ     = 150.0f;
+constexpr uint16_t ACCEL_WIN_SAMPLES    = 40;
+constexpr uint32_t ACCEL_WIN_MS         = 100;
+constexpr uint8_t  ACCEL_SMOOTH_WINDOWS = 5;      // Pegel gleitend über 0,5 s
+constexpr uint16_t ACCEL_SETTLE_SAMPLES = 400;    // 1 s Einschwingen der Filter
+constexpr uint8_t  ACCEL_CALIB_WINDOWS  = 30;     // 3 s Ruhemessung nach Start / auf Wunsch
+constexpr uint8_t  ACCEL_REST_WINDOWS   = 100;    // Ruhepegel = Median der letzten 100 ruhigen Fenster
+constexpr uint8_t  ACCEL_REST_UPDATE    = 10;     // Median jede Sekunde neu
+constexpr uint8_t  ACCEL_ONSET_NEED     = 3;      // Zugbeginn: 3 …
+constexpr uint8_t  ACCEL_ONSET_SPAN     = 4;      // … von 4 Fenstern über der Schwelle
+constexpr float    ACCEL_HOLD_RATIO     = 0.75f;  // Zug hält, solange Pegel > 75 % der Schwelle
+constexpr float    ACCEL_SHOCK_RATIO    = 50.0f;  // Fenster > 50 × Ruhe = Stoß, startet keinen Zug
+constexpr uint8_t  ACCEL_GUARD_WINDOWS  = 10;     // 1 s nach Zugende nicht in den Ruhepegel
+constexpr uint16_t ACCEL_REBASE_WINDOWS = 600;    // 60 s ununterbrochen aktiv → Ruhepegel neu
+constexpr uint8_t  ACCEL_REBASE_SPAN    = 30;     // … aus den letzten 3 s
+constexpr float    ACCEL_REST_MIN_MG    = 0.05f;
+constexpr float    ACCEL_GRAVITY_MIN_MG = 300.0f; // darunter keine brauchbare Lage
+constexpr float    ACCEL_FLAT_MIN       = 0.85f;  // Z-Anteil der Schwerkraft, ab dem „flach“ gilt
 
 // Wärme (Nutzer 2026-11-14: ESP-Chip im Leerlauf sehr warm). Der Zugangspunkt hält den Funk
 // dauerhaft an; weniger Sendeleistung und Takt senken die Verlustleistung. 80 MHz ist das
@@ -37,6 +71,7 @@ constexpr uint32_t FADE_MS              = 1000;  // fest (D-10)
 // Sensor (04 §4)
 constexpr uint32_t SENSOR_EVAL_MS  = 10;
 constexpr uint32_t MAX_PULL_MS     = 60000;      // D-08
+constexpr uint32_t MAX_ONSET_MS    = 1000;       // höchstens so weit wird ein Zugbeginn zurückdatiert
 constexpr uint32_t STUCK_ACTIVE_MS = 5000;
 constexpr uint32_t STUCK_CLEAR_MS  = 1000;
 constexpr uint8_t  DIAG_WINDOW_S   = 10;
@@ -56,10 +91,13 @@ constexpr uint8_t  DEFAULT_STEADY_R   = 255;     // Warmweiß (D-07)
 constexpr uint8_t  DEFAULT_STEADY_G   = 160;
 constexpr uint8_t  DEFAULT_STEADY_B   = 60;
 constexpr bool     DEFAULT_IDLE_GLOW  = true;    // D-30
+constexpr uint16_t DEFAULT_THRESHOLD_PCT = 200;  // Schwelle = 2,0 × Ruhepegel (B0: ≥ 2 reicht knapp, ≥ 3 sicher)
+constexpr bool     DEFAULT_ALL_AXES      = false; // nur senkrecht (Blasen drücken senkrecht)
 
 constexpr int32_t YELLOW_MIN = 500,  YELLOW_MAX = 30000, YELLOW_STEP = 100;
 constexpr int32_t RED_MIN    = 600,  RED_MAX    = 60000, RED_STEP    = 100;
 constexpr int32_t RED_GAP    = 100;              // redMs >= yellowMs + RED_GAP
 constexpr int32_t TAIL_MIN   = 200,  TAIL_MAX   = 5000,  TAIL_STEP   = 50;
+constexpr int32_t THRESHOLD_MIN = 150, THRESHOLD_MAX = 800, THRESHOLD_STEP = 10;  // Prozent des Ruhepegels
 
 }  // namespace app

@@ -3,7 +3,7 @@
 #include "time_util.h"
 
 void PullDetector::evaluate(uint32_t now, uint64_t uptimeMs, bool impulse, bool levelActive,
-                            uint32_t tailMs, uint32_t maxPullMs) {
+                            uint32_t tailMs, uint32_t maxPullMs, uint32_t onsetAgoMs) {
   // Dauer-aktiv-Erkennung (04 §4.3)
   if (levelActive) {
     if (!stuckRun_) {
@@ -32,8 +32,10 @@ void PullDetector::evaluate(uint32_t now, uint64_t uptimeMs, bool impulse, bool 
       return;
     }
     if (impulse) {
+      if (onsetAgoMs > app::MAX_ONSET_MS) onsetAgoMs = app::MAX_ONSET_MS;
       state_.active = true;
-      state_.startMs = state_.lastPulseMs = now;
+      state_.startMs = now - onsetAgoMs;
+      state_.lastPulseMs = now;
       state_.seq++;
       startPending_ = true;
     }
