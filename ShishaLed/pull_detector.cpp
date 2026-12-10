@@ -25,6 +25,19 @@ void PullDetector::evaluate(uint32_t now, uint64_t uptimeMs, bool impulse, bool 
     lastPulseAny_ = now;
   }
 
+  // Dauersignal ist kein Zug: Beim SW-420 heißt es Poti zu empfindlich oder Modul abgezogen
+  // (der Eingang hat einen Pull-up und meldet dann ständig „aktiv“). Ohne diese Sperre lief
+  // alle 60 s ein abgeschnittener Phantomzug in die Rangliste und der Ring glühte rot.
+  // Ein laufender Zug wird verworfen; gezählt wird erst wieder nach 1 s Ruhe.
+  if (fault_ == SensorFault::StuckActive) {
+    if (state_.active) {
+      state_.active = false;
+      cancelled_++;
+    }
+    waitQuiet_ = false;
+    return;
+  }
+
   if (!state_.active) {
     if (waitQuiet_) {
       if (impulse) state_.lastPulseMs = now;

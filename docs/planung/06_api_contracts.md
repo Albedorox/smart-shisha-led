@@ -163,7 +163,8 @@ Feldregeln:
 | `sensor.accel.flat` | `false`, wenn der Sensor stark geneigt sitzt (weniger als 85 % der Schwerkraft auf der Hochachse des Chips) |
 | `sensor.accel.rebases` | wie oft ein Dauerpegel (über 60 s) als neue Ruhe übernommen wurde |
 | `sensor.accel.i2cErrors`, `fifoOverruns` | Zähler seit dem Start, für die Fehlersuche |
-| `session.lastPull` | `null`, wenn noch kein Zug abgeschlossen |
+| `led.effect` | `none` \| `boot` \| `record` (laufender Lichteffekt, 04 §6.6; seit FW 0.5.0) |
+| `session.lastPull` | `null`, wenn noch kein Zug abgeschlossen. Seit FW 0.5.0 zusätzlich `seq` (Zugnummer) und `record` (`true`, wenn dieser Zug Platz 1 übernommen und einen früheren Bestwert geschlagen hat; der erste Zug einer Sitzung zählt nicht) |
 | `system.clients` | Anzahl verbundener WLAN-Stationen laut WLAN-Treiber; nur aufnehmen, wenn in B3 zuverlässig verfügbar, sonst Feld weglassen (WEB-08) |
 
 Freier Heap und Signalstärke werden **nicht** ausgeliefert (keine sinnvolle Interpretation für Nutzer, Lastenheft Screen 7).
@@ -188,6 +189,8 @@ Wird vom Client nur abgerufen, wenn sich `session.lbVersion` im Status ändert, 
 ```
 
 - `entries`: 0–5 Einträge, serverseitig sortiert (Dauer absteigend, bei Gleichstand früher beendet zuerst).
+- `recent` (seit FW 0.5.0): die letzten 12 gewerteten Züge, ältester zuerst, je `{player, durationMs, endedAtMs, truncated}`; Diagramm „Verlauf des Abends“. Diagnosezüge fehlen.
+- `totalMs` (seit FW 0.5.0): Summe aller gewerteten Zugdauern seit Start bzw. Reset; Durchschnitt = `totalMs / pullCount`. Reset der Rangliste leert auch `recent` und `totalMs`.
 - `uptimeMs` erlaubt dem Client, den Sitzungszeitpunkt relativ darzustellen („vor 3 min“) und optional eine ungefähre Uhrzeit aus der Uhr des Smartphones zu berechnen (D-22).
 
 ## 5. `POST /api/config`
@@ -337,4 +340,4 @@ Body muss ein leeres JSON-Objekt sein (Content-Type `application/json`, wie alle
 | Hintergrund | – | Polling pausiert, wenn `document.visibilityState = "hidden"` |
 | Timeout | – | Anfrage abbrechen nach 1.500 ms; 2 Fehlschläge in Folge → Zustand „Verbindung verloren“, Wiederholung mit Backoff 1 s → 2 s → 4 s (max. 5 s) |
 
-Lastabschätzung: 4 Clients × 4 Anfragen/s × ≈ 1 KB ≈ 16 KB/s – für den ESP32-C3 unkritisch, wird in T-LONG-01 bestätigt. Erweist sich die Last als zu hoch, wird das Standardintervall auf 500 ms erhöht.
+Lastabschätzung: 4 Clients × 4 Anfragen/s × ≈ 1 KB ≈ 16 KB/s – für den ESP32-C3 unkritisch, wird in T-LONG-01 bestätigt. Seit FW 0.5.0 lässt der Zugangspunkt bis zu 8 Geräte zu (vorher Arduino-Standard 4); meldet `system.clients` 5 oder mehr, fragt die Web-App höchstens alle 500 ms ab und zählt die Zugzeit dazwischen selbst weiter.

@@ -6,7 +6,7 @@
 
 namespace app {
 
-constexpr const char* FW_VERSION  = "0.4.0";
+constexpr const char* FW_VERSION  = "0.5.0";
 constexpr const char* DEVICE_NAME = "Smart Shisha LED-Untersetzer";
 constexpr const char* AP_SSID     = "ShishaLed";  // offenes WLAN (Nutzer 2026-10-25, statt 06: Shisha-LED-Control)
 // Optionales WLAN-Passwort (WPA2). Leer = offenes Netz wie entschieden; sonst 8 bis 63 Zeichen,
@@ -59,6 +59,9 @@ constexpr float    ACCEL_FLAT_MIN       = 0.85f;  // Z-Anteil der Schwerkraft, a
 // Minimum, mit dem das WLAN des ESP32-C3 läuft.
 constexpr uint32_t CPU_FREQ_MHZ       = 80;
 constexpr int8_t   WIFI_TX_POWER_QDBM = 34;   // 8,5 dBm in 0,25-dBm-Schritten (WIFI_POWER_8_5dBm)
+// Der Arduino-Core lässt sonst nur 4 Geräte ins WLAN; bei einer Runde mit Freunden zu wenig.
+// Der ESP32-C3 schafft bis 10, 8 lässt Reserve für Speicher und Webserver.
+constexpr uint8_t  AP_MAX_CLIENTS     = 8;
 
 // LEDs (CR-01, D-05)
 constexpr uint16_t LED_COUNT            = 24;
@@ -67,6 +70,8 @@ constexpr uint16_t LED_CURRENT_LIMIT_MA = 500;
 constexpr uint8_t  IDLE_GLOW_LEVEL      = 2;     // Bereitschaftsglimmen, eine LED (D-30)
 constexpr uint32_t LED_FRAME_MS         = 20;    // höchstens 50 Hz
 constexpr uint32_t FADE_MS              = 1000;  // fest (D-10)
+constexpr uint32_t BOOT_FX_MS           = 1600;  // Startanimation: grüner Komet, 1,5 Runden
+constexpr uint32_t RECORD_FX_MS         = 4000;  // neuer Rekord: Regenbogen mit Funkeln (nur Smart)
 
 // Sensor (04 §4)
 constexpr uint32_t SENSOR_EVAL_MS  = 10;
@@ -78,6 +83,7 @@ constexpr uint8_t  DIAG_WINDOW_S   = 10;
 
 // Sitzung (01 §6)
 constexpr uint8_t     LEADERBOARD_SIZE    = 5;
+constexpr uint8_t     RECENT_SIZE         = 12;   // Verlauf der letzten Züge (Diagramm in der Web-App)
 constexpr uint8_t     NAME_MAX_CODEPOINTS = 24;
 constexpr size_t      NAME_BUF            = NAME_MAX_CODEPOINTS * 4 + 1;
 constexpr const char* DEFAULT_NAME        = "Unbekannt";

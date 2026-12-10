@@ -86,6 +86,27 @@ input[type=color]{width:56px;height:44px;border:0;padding:0;background:none;flex
 .preview{height:72px;border-radius:10px;display:flex;align-items:flex-end;padding:8px 12px;font-size:.85rem;text-shadow:0 1px 2px #000}
 .ring{display:block;margin:8px auto;width:180px;height:180px}
 .ring.small{width:96px;height:96px;margin:0}
+/* Startanzeige: LED-Ring mit Fortschrittsbogen, Zeit in der Mitte */
+.hero{position:relative;width:min(76vw,270px);aspect-ratio:1;margin:4px auto 0}
+.hero .ring{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.hero-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.hero .big{margin:0;font-size:clamp(2.3rem,12vw,3.3rem);transition:color .3s,text-shadow .3s}
+.hero .big small{font-size:.45em;font-weight:500;margin-left:2px;color:var(--muted)}
+.hero.idle .big{color:#C9D0D8}
+.hero-l{font-size:.85rem;color:var(--muted);max-width:62%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero.pulling .big{text-shadow:0 0 18px currentColor}
+.arc{transition:stroke .3s}
+/* Verlauf des Abends */
+.hist{width:100%;height:auto;display:block;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center}
+.stats b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.stats span{font-size:.75rem;color:var(--muted)}
+/* Rekord */
+.fxc{position:fixed;inset:0;z-index:55;pointer-events:none}
+.rec{position:fixed;left:50%;top:22%;z-index:56;transform:translateX(-50%);background:linear-gradient(135deg,#3b2a05,#1c1405);border:1px solid #FFD54F;color:#FFE9A8;border-radius:16px;padding:16px 22px;text-align:center;box-shadow:0 8px 40px #000c,0 0 30px #ffd54f55;animation:pop .45s cubic-bezier(.2,1.6,.4,1);max-width:calc(100% - 32px)}
+.rec b{display:block;font-size:1.5rem;color:#FFD54F}
+.rec span{display:block;font-size:1.05rem;overflow-wrap:anywhere}
+@keyframes pop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 .bar{position:relative;height:14px;border-radius:7px;margin:20px 0 6px}
 .bar .mk{position:absolute;top:-6px;width:2px;height:26px;background:var(--text);opacity:.6}
 .bar .ptr{position:absolute;top:-8px;width:4px;height:30px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 4px #000}
@@ -96,6 +117,8 @@ input[type=color]{width:56px;height:44px;border:0;padding:0;background:none;flex
 .kv dd{margin:0;text-align:right;overflow-wrap:anywhere}
 .lb{list-style:none;margin:0;padding:0}
 .lb li{display:grid;grid-template-columns:2.2em 1fr auto;gap:4px 8px;padding:12px 0;border-top:1px solid var(--line);align-items:baseline}
+.lb .lbbar{grid-column:2/4;height:5px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.lb .lbbar i{display:block;height:100%;border-radius:3px;transition:width .6s}
 .lb li:first-child{border-top:0}
 .lb .rk{font-weight:700}
 .lb li:nth-child(1) .rk{color:#FFD54F}.lb li:nth-child(2) .rk{color:#CFD8DC}.lb li:nth-child(3) .rk{color:#E0A16B}
@@ -182,8 +205,10 @@ nav.tabs [aria-current=page]{color:var(--accent)}
   <div class="stalenote">Stand vor <span class="ageS">0</span> s</div>
   <div class="card live">
     <div class="row between"><span class="chip" id="phaseChip">Bereit</span><span class="muted small grow" style="text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="pullBy"></span></div>
-    <div class="big num" id="timer">–,– s</div>
-    <svg class="ring" id="ringStart" viewBox="0 0 100 100" aria-hidden="true"></svg>
+    <div class="hero idle" id="hero">
+      <svg class="ring" id="ringStart" viewBox="0 0 100 100" aria-hidden="true"></svg>
+      <div class="hero-c"><div class="big num" id="timer">–,–</div><div class="hero-l" id="timerLbl">Bereit</div></div>
+    </div>
     <div class="bar" id="bar"><span class="mk" id="mkY"></span><span class="mk" id="mkR"></span><span class="ptr" id="ptr"></span></div>
     <div class="barlbl"><span style="left:0;transform:none">0 s</span><span id="lblY"></span><span id="lblR"></span></div>
     <p class="small muted" id="barText" style="margin-top:6px"></p>
@@ -197,6 +222,11 @@ nav.tabs [aria-current=page]{color:var(--accent)}
     <p id="lastPull">Noch kein Zug</p>
     <p class="muted small num" id="pullCount"></p>
     <a class="link" href="#/rangliste">Zur Rangliste</a>
+  </div>
+  <div class="card live hidden" id="histCard">
+    <h2>Verlauf des Abends</h2>
+    <svg class="hist" id="hist" viewBox="0 0 320 132" role="img" aria-label="Dauer der letzten Züge"></svg>
+    <div class="stats"><div><b id="stAvg">–</b><span>Schnitt</span></div><div><b id="stBest">–</b><span id="stBestBy">Rekord</span></div><div><b id="stTotal">–</b><span>gesamt gezogen</span></div></div>
   </div>
   <div class="row"><span class="muted">Spieler:</span><a class="chip" href="#/spieler" id="playerChip" style="text-decoration:none;color:var(--text)">Unbekannt ✎</a></div>
 </section>
@@ -349,7 +379,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
   <details><summary>Farbgrenzen</summary><div><p id="helpLimits">Grün → Gelb → Rot.</p></div></details>
   <details><summary>Zugerkennung</summary><div><p>Der Sensor erkennt die Vibration des Blubberns, nicht den Luftstrom. Mit dem Beschleunigungssensor LIS2DW12 zählt ein Zug ab etwa 0,3 s gleichmäßigem Blubbern über der Schwelle; einzelne Stöße lösen nicht aus. Einstellen unter Mehr → Sensor.</p><p>Mit dem älteren SW-420 können Abstellen des Glases oder Stöße Züge auslösen.</p></div></details>
   <details><summary>Nachlaufzeit</summary><div><p>So lange gilt ein Zug nach der letzten Erschütterung noch als aktiv. Sie ist in der gemessenen Zugdauer enthalten.</p></div></details>
-  <details><summary>Rangliste</summary><div><p>Top 5 der Sitzung. Sie wird beim Neustart oder per Reset gelöscht.</p></div></details>
+  <details><summary>Rangliste</summary><div><p>Top 5 der Sitzung. Sie wird beim Neustart oder per Reset gelöscht.</p><p>Wer den bisherigen Rekord schlägt, bekommt im Modus Smart einen Regenbogen am Ring und Konfetti in der App.</p></div></details>
   <details><summary>Datenverlust nach Neustart</summary><div><p>Nach dem Ausschalten sind alle Einstellungen, der Name und die Rangliste weg. Es gelten wieder die Standardwerte.</p></div></details>
   <details><summary>Sicherheit und Pflege</summary><div><p>Nur 5-V-USB-Netzteil oder Powerbank verwenden. Kabel nicht unter Zug setzen. Untersetzer nicht in Wasser tauchen, nur feucht abwischen. Keine Kohle oder heißen Teile auf den Untersetzer legen.</p><p>Offenes WLAN: Jedes verbundene Gerät kann Einstellungen ändern.</p><p>Die LED-Vorschau zeigt die berechnete Ausgabe; die echte Farbe hängt von den LEDs ab.</p></div></details>
   <p class="small muted num" style="margin-top:16px" id="helpVer">Firmware –</p>
@@ -374,6 +404,8 @@ nav.tabs [aria-current=page]{color:var(--accent)}
   <a href="#/farbverlauf">Farbverlauf</a><a href="#/sensor">Sensor</a><a href="#/system">System</a><a href="#/hilfe">Hilfe</a>
 </div>
 <div class="dlg-bg hidden" id="dlgBg"><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgT" aria-describedby="dlgX"><h3 id="dlgT"></h3><p class="muted" id="dlgX"></p><div class="btns"><button class="btn" type="button" id="dlgNo">Abbrechen</button><button class="btn danger" type="button" id="dlgYes"></button></div></div></div>
+<canvas class="fxc hidden" id="fxc" aria-hidden="true"></canvas>
+<div class="rec hidden" id="rec" role="status"><b>🏆 Neuer Rekord!</b><span id="recTxt"></span></div>
 <div class="toast hidden" id="toast" role="status" aria-live="polite"><span id="toastTxt"></span><button class="btn hidden" type="button" id="toastRetry" style="min-height:36px">Wiederholen</button></div>
 
 <script>
@@ -387,7 +419,7 @@ const MODE_EXPL = {smart: "Leuchtet nur beim Zug, Farbe nach Zugdauer.", steady:
 const SWATCHES = [["Warmweiß", 255, 160, 60], ["Weiß", 255, 255, 255], ["Rot", 255, 0, 0], ["Orange", 255, 100, 0], ["Gelb", 255, 220, 0], ["Grün", 0, 255, 0], ["Cyan", 0, 255, 255], ["Blau", 0, 60, 255]];
 
 let S = null, statusAt = 0, fails = 0, pollMs = 250, pollTimer = 0, backoff = 0;
-let L = null, lbVer = -1, ownCfgVer = -1, lastPhase = null, newSeq = 0;
+let L = null, lbVer = -1, ownCfgVer = -1, lastPhase = null, newSeq = 0, lastPostAt = -1e9, seenPullSeq = null;
 const sensorHist = [];
 const recentNames = [];
 
@@ -425,27 +457,70 @@ function gradient(t, y, r) { // wie color_math.cpp
 function editing(el) { return document.activeElement === el || el.dataset.dirty === "1"; }
 
 // ---------- LED-Ring (24 Punkte) ----------
-function buildRing(svg) {
+const SVGNS = "http://www.w3.org/2000/svg";
+const ARC_R = 47, ARC_LEN = 2 * Math.PI * ARC_R;
+function svgEl(tag, attrs, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+// Ring mit weichem Leuchten je LED; mit arc zusätzlich ein Fortschrittsbogen außen.
+function buildRing(svg, arc) {
+  const id = "bl" + svg.id;
+  const defs = svgEl("defs", {}, svg);
+  const f = svgEl("filter", {id, x: "-50%", y: "-50%", width: "200%", height: "200%"}, defs);
+  svgEl("feGaussianBlur", {stdDeviation: "2.6"}, f);
+  if (arc) {
+    svgEl("circle", {cx: 50, cy: 50, r: ARC_R, fill: "none", stroke: "#20252b", "stroke-width": "2.6"}, svg);
+    svg._arc = svgEl("circle", {class: "arc", cx: 50, cy: 50, r: ARC_R, fill: "none", stroke: "#3DDC84", "stroke-width": "2.6", "stroke-linecap": "round", transform: "rotate(-90 50 50)", "stroke-dasharray": "0 " + ARC_LEN}, svg);
+  }
+  const halo = svgEl("g", {filter: `url(#${id})`}, svg), dots = svgEl("g", {}, svg);
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * 2 * Math.PI - Math.PI / 2;
-    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    c.setAttribute("cx", (50 + 40 * Math.cos(a)).toFixed(2));
-    c.setAttribute("cy", (50 + 40 * Math.sin(a)).toFixed(2));
-    c.setAttribute("r", "5.2");
-    c.setAttribute("stroke", "#3a4048");
-    c.setAttribute("stroke-width", "1");
-    svg.appendChild(c);
+    const cx = (50 + 38 * Math.cos(a)).toFixed(2), cy = (50 + 38 * Math.sin(a)).toFixed(2);
+    svgEl("circle", {cx, cy, r: "6.5", fill: "#000", opacity: "0"}, halo);
+    svgEl("circle", {cx, cy, r: "4.6", fill: "#15181b", stroke: "#3a4048", "stroke-width": "1"}, dots);
+  }
+  svg._halo = halo.children; svg._dots = dots.children;
+}
+function setAttr(el, k, v) { if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
+// cols: Array mit 24 Farben {r,g,b} oder null (aus); k: Sichtbarkeit 0 … 1
+function paintDots(svg, cols, k) {
+  for (let i = 0; i < 24; i++) {
+    const c = cols[i];
+    setAttr(svg._dots[i], "fill", c ? `rgba(${c.r},${c.g},${c.b},${k.toFixed(2)})` : "#15181b");
+    setAttr(svg._halo[i], "fill", c ? `rgb(${c.r},${c.g},${c.b})` : "#000");
+    setAttr(svg._halo[i], "opacity", c ? (0.75 * k).toFixed(2) : "0");
   }
 }
 function paintRing(svg, led) {
-  const dots = svg.children;
-  const k = led.effectiveBrightness / 255;
-  const vis = 0.25 + 0.75 * k;            // auf dem Display sichtbar halten
-  for (let i = 0; i < dots.length; i++) {
+  const vis = 0.3 + 0.7 * led.effectiveBrightness / 255;  // auf dem Display sichtbar halten
+  const cols = [];
+  for (let i = 0; i < 24; i++) {
     const on = led.on && (!led.glow || i === 0);
-    const fill = on ? `rgba(${led.glow ? "0,255,0" : led.r + "," + led.g + "," + led.b},${led.glow ? 0.35 : vis.toFixed(2)})` : "#15181b";
-    if (dots[i].getAttribute("fill") !== fill) dots[i].setAttribute("fill", fill);
+    cols.push(on ? (led.glow ? {r: 0, g: 255, b: 0} : led) : null);
   }
+  paintDots(svg, cols, led.glow ? 0.35 : vis);
+}
+// Regenbogen wie der Rekord-Effekt der Firmware (led_effects.cpp)
+function wheel(p) {
+  p &= 255;
+  if (p < 85) return {r: 255 - p * 3, g: p * 3, b: 0};
+  if (p < 170) { p -= 85; return {r: 0, g: 255 - p * 3, b: p * 3}; }
+  p -= 170; return {r: p * 3, g: 0, b: 255 - p * 3};
+}
+function paintRainbow(svg, t) {
+  const spin = t * 256 / 1200, cols = [];
+  for (let i = 0; i < 24; i++) cols.push(wheel(Math.floor(i * 256 / 24 + spin)));
+  paintDots(svg, cols, 1);
+}
+function paintArc(svg, frac, col, op) {
+  const a = svg._arc; if (!a) return;
+  const len = Math.max(0, Math.min(1, frac)) * ARC_LEN;
+  setAttr(a, "stroke-dasharray", `${len.toFixed(1)} ${ARC_LEN.toFixed(1)}`);
+  setAttr(a, "stroke", col);
+  setAttr(a, "opacity", String(op));
 }
 
 // ---------- Routing ----------
@@ -523,7 +598,7 @@ function post(url, body, opts) {
 }
 async function pump() {
   if (inflight || !pending) return;
-  const job = pending; pending = null; inflight = true;
+  const job = pending; pending = null; inflight = true; lastPostAt = performance.now();
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 3000);
   let res = null;
@@ -544,7 +619,7 @@ async function pump() {
     if (job.opts.onFail) job.opts.onFail();
     toast("Änderung nicht übernommen – erneut versuchen", true, () => post(job.url, job.body, job.opts));
   } finally {
-    clearTimeout(t); inflight = false;
+    clearTimeout(t); inflight = false; lastPostAt = performance.now();
     job.resolve(res);
     pump();
   }
@@ -563,9 +638,10 @@ async function poll() {
     if (fails >= 2) backoff = Math.min(backoff ? backoff * 2 : 1000, 5000);
   }
   updateConn();
-  pollTimer = setTimeout(poll, backoff || pollMs);
+  const crowd = S && S.system && S.system.clients >= 5 ? 500 : 0;
+  pollTimer = setTimeout(poll, backoff || Math.max(pollMs, crowd));
 }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") poll(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { poll(); kickAnimation(); } });
 
 function updateConn() {
   const age = performance.now() - statusAt;
@@ -590,9 +666,17 @@ setInterval(updateConn, 500);
 function onStatus(j) {
   const prev = S;
   S = j; statusAt = performance.now();
-  if (prev && j.configVersion !== prev.configVersion && j.configVersion !== ownCfgVer) {
+  // Eigene Änderung kann schon im Status stehen, bevor ihre Antwort da ist: dann nicht als fremd melden.
+  const ownBusy = inflight || pending || performance.now() - lastPostAt < 1500;
+  if (prev && j.configVersion !== prev.configVersion && j.configVersion !== ownCfgVer && !ownBusy) {
     toast("Einstellungen wurden auf einem anderen Gerät geändert");
   }
+  // Neuer Rekord: nur für Züge, die nach dem Öffnen der Seite enden
+  const lp = j.session.lastPull;
+  if (lp && lp.seq != null) {
+    if (seenPullSeq !== null && lp.seq !== seenPullSeq && lp.record) celebrate(lp);
+    seenPullSeq = lp.seq;
+  } else if (seenPullSeq === null) seenPullSeq = 0;
   if (j.session.lbVersion !== lbVer) loadLeaderboard();
   // Sensor-Historie für Mini-Balken
   sensorHist.push(j.sensor.pulsesInWindow);
@@ -604,6 +688,7 @@ function onStatus(j) {
   }
   lastPhase = j.phase;
   render();
+  kickAnimation();
 }
 
 async function loadLeaderboard() {
@@ -614,15 +699,20 @@ async function loadLeaderboard() {
     newSeq = 0;
     if (prevSeqs) { const n = j.entries.find(e => !prevSeqs.includes(e.endedAtMs)); if (n) newSeq = n.endedAtMs; }
     renderLeaderboard();
+    renderHist();
   } catch (e) { /* nächster Status versucht es erneut */ }
 }
 
 // ---------- Darstellung ----------
+// Zugdauer zwischen zwei Abfragen selbst weiterzählen; nie rückwärts springen.
+let elMono = {seq: -1, v: 0};
 function liveElapsed() {
   if (!S || !S.pull.active) return 0;
   const age = performance.now() - statusAt;
-  if (age > 2000) return S.pull.elapsedMs;           // veraltet: nicht weiterzählen
-  return S.pull.elapsedMs + Math.min(age, 500);
+  const v = age > 2000 ? S.pull.elapsedMs : S.pull.elapsedMs + Math.min(age, 1200);  // veraltet: nicht weiterzählen
+  if (elMono.seq !== S.pull.seq) elMono = {seq: S.pull.seq, v: 0};
+  if (v > elMono.v) elMono.v = v;
+  return elMono.v;
 }
 
 function render() {
@@ -637,45 +727,35 @@ function render() {
   // Modus-Schalter
   $$("[data-mode-seg]").forEach(seg => { if (!seg.classList.contains("busy")) seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === c.mode))); });
 
-  renderStart(); renderLicht(); renderSpieler(); renderSensor(); renderSystem(); renderGradientIfClean();
-  if (L) renderLbPull();
+  renderStart(); renderLicht(); renderSpieler(); renderSensor(); renderSystem(); renderGradientIfClean(); renderHist();
   set("helpVer", "Firmware " + S.system.fwVersion);
   set("helpLimits", `Grün beim Zugbeginn → Gelb ab ${sec1(c.yellowMs)} → Rot ab ${sec1(c.redMs)}.`);
 }
 
 function renderStart() {
   const c = S.config, led = S.led, chip = $("phaseChip");
-  const phaseTxt = {idle: "Bereit", pull: "Zug erkannt", fade: "Fade-out"}[S.phase] || "Unbekannter Zustand";
+  const fx = led.effect === "record";
+  const phaseTxt = fx ? "🏆 Neuer Rekord" : ({idle: "Bereit", pull: "Zug läuft", fade: "Zug beendet"}[S.phase] || "Unbekannter Zustand");
   if (!(S.phase in {idle: 1, pull: 1, fade: 1})) console.warn("Unbekannte Phase", S.phase);
   set(chip, phaseTxt);
   chip.classList.toggle("pull", S.phase === "pull");
   chip.style.background = S.phase === "pull" ? css(led) : "";
-  set("pullBy", S.pull.active && S.pull.player ? "Zug von " + S.pull.player : (S.phase === "fade" && S.session.lastPull ? "Zug beendet " + sec1(S.session.lastPull.durationMs) : ""));
-  const el = liveElapsed();
-  set("timer", S.pull.active ? sec1(el) : "–,– s");
-  paintRing($("ringStart"), led);
-  // Verlaufsbalken
+  set("pullBy", S.pull.active && S.pull.player ? "Zug von " + S.pull.player : "");
+  // Verlaufsbalken (Skala)
   const span = c.redMs * 1.25, p = v => Math.min(100, v * 100 / span).toFixed(2) + "%";
   const yP = c.yellowMs * 100 / span, rP = c.redMs * 100 / span;
   $("bar").style.background = `linear-gradient(90deg,#00C853 0%,#FFEB3B ${yP}%,#F44336 ${rP}%,#F44336 100%)`;
   $("mkY").style.left = p(c.yellowMs); $("mkR").style.left = p(c.redMs);
-  $("ptr").style.left = p(el);
-  show("ptr", S.pull.active);
   const ly = $("lblY"), lr = $("lblR");
   ly.style.left = p(c.yellowMs); lr.style.left = p(c.redMs);
   set(ly, "Gelb " + sec1(c.yellowMs).replace(" s", "")); set(lr, "Rot " + sec1(c.redMs).replace(" s", ""));
-  let bt;
-  if (!S.pull.active) bt = `Gelb ab ${sec1(c.yellowMs)} · Rot ab ${sec1(c.redMs)}`;
-  else if (el < c.yellowMs) bt = "Gelb in " + sec1(c.yellowMs - el);
-  else if (el < c.redMs) bt = "Rot in " + sec1(c.redMs - el);
-  else bt = "Rot erreicht";
-  set("barText", bt);
+  renderLive();
   // Hinweise
   const hints = [];
   if (c.mode === "steady") hints.push(["", "LEDs zeigen Dauerlicht – Züge werden weiter gemessen."]);
   if (c.mode === "off") hints.push(["", "LEDs aus – Messung läuft weiter."]);
   if (c.diagnostic) hints.push(["", "Diagnosemodus aktiv: Züge zählen nicht für die Rangliste."]);
-  if (S.sensor.fault === "stuck_active") hints.push(["err", "Sensor-Dauersignal – Empfindlichkeit am Poti verringern."]);
+  if (S.sensor.fault === "stuck_active") hints.push(["err", "Sensor meldet Dauersignal – solange zählen keine Züge. LIS2DW12-Litzen prüfen und Untersetzer neu einstecken (Mehr → Sensor)."]);
   const acc = accelOf(S.sensor);
   if (acc && acc.state === "lost") hints.push(["err", "Sensor antwortet nicht – Litzen am LIS2DW12 prüfen (Mehr → Sensor)."]);
   if (acc && acc.state === "calibrating") hints.push(["", "Sensor misst die Ruhe – ein paar Sekunden nicht ziehen."]);
@@ -695,6 +775,139 @@ function renderStart() {
   const n = S.session.pullCount;
   set("pullCount", n === 1 ? "1 Zug in dieser Sitzung" : `${n} Züge in dieser Sitzung`);
   set("playerChip", S.player.current + " ✎");
+}
+
+// Alles, was sich während eines Zuges flüssig bewegt (läuft auch per requestAnimationFrame)
+function renderLive() {
+  if (!S) return;
+  const c = S.config, led = S.led, el = liveElapsed(), active = S.pull.active;
+  const fxOn = led.effect === "record" && performance.now() - statusAt < 2000;
+  const hero = $("hero"), ring = $("ringStart"), lp = S.session.lastPull;
+  hero.classList.toggle("pulling", active);
+  hero.classList.toggle("idle", !active);
+  const gcol = css(gradient(el, c.yellowMs, c.redMs));
+  if (active) {
+    setTimer(el);
+    $("timer").style.color = gcol;
+    set("timerLbl", S.pull.player || "Zug läuft");
+    paintArc(ring, el / c.redMs, gcol, 1);
+  } else {
+    $("timer").style.color = "";
+    const acc = accelOf(S.sensor);
+    if (lp) {
+      setTimer(lp.durationMs);
+      set("timerLbl", (S.phase === "fade" || fxOn ? "Zug beendet · " : "Letzter Zug · ") + lp.player);
+      paintArc(ring, lp.durationMs / c.redMs, css(gradient(lp.durationMs, c.yellowMs, c.redMs)), S.phase === "fade" || fxOn ? 0.9 : 0.35);
+    } else {
+      set("timer", "–,–");
+      set("timerLbl", acc && acc.state === "calibrating" ? "Sensor kalibriert …" : "Bereit – zieh los");
+      paintArc(ring, 0, gcol, 0);
+    }
+  }
+  if (fxOn) { const t = performance.now(); paintRainbow(ring, t); paintRainbow($("ringLicht"), t); }
+  else { paintRing(ring, led); paintRing($("ringLicht"), led); }
+  const span = c.redMs * 1.25;
+  $("ptr").style.left = Math.min(100, el * 100 / span).toFixed(2) + "%";
+  show("ptr", active);
+  let bt;
+  if (!active) bt = `Gelb ab ${sec1(c.yellowMs)} · Rot ab ${sec1(c.redMs)}`;
+  else if (el < c.yellowMs) bt = "Gelb in " + sec1(c.yellowMs - el);
+  else if (el < c.redMs) bt = "Rot in " + sec1(c.redMs - el);
+  else bt = "Rot erreicht";
+  set("barText", bt);
+  if (L) renderLbPull();
+  if (active) set("sPull", "Zug aktiv · " + sec1(el));
+}
+function setTimer(ms) {
+  const t = $("timer"), v = (ms / 1000).toFixed(1).replace(".", ",");
+  if (t.dataset.v === v) return;
+  t.dataset.v = v; t.textContent = v;
+  const u = document.createElement("small"); u.textContent = "s"; t.appendChild(u);
+}
+// Animationsschleife nur, solange sich etwas bewegt (Zug läuft oder Rekord-Effekt)
+let rafOn = false;
+function animate() {
+  const moving = S && (S.pull.active || S.led.effect === "record") && document.visibilityState === "visible";
+  if (!moving) { rafOn = false; return; }
+  renderLive();
+  requestAnimationFrame(animate);
+}
+function kickAnimation() { if (!rafOn) { rafOn = true; requestAnimationFrame(animate); } }
+
+// ----- Verlauf des Abends -----
+function renderHist() {
+  const rec = (L && L.recent) || [];
+  show("histCard", rec.length > 0);
+  if (!rec.length || !S) return;
+  const c = S.config;
+  const key = JSON.stringify([rec.map(e => e.endedAtMs + ":" + e.durationMs), c.yellowMs, c.redMs]);
+  const svg = $("hist");
+  if (svg.dataset.key !== key) {
+    svg.dataset.key = key; svg.textContent = "";
+    const W = 320, X0 = 6, X1 = 314, Y0 = 112, Y1 = 14, n = 12;
+    const maxD = Math.max(c.redMs * 1.1, ...rec.map(e => e.durationMs));
+    const y = d => Y0 - (Y0 - Y1) * d / maxD, slot = (X1 - X0) / n, bw = slot * 0.68;
+    [[c.yellowMs, "#FFD54F", "Gelb"], [c.redMs, "#FF5252", "Rot"]].forEach(([d, col, lbl]) => {
+      svgEl("line", {x1: X0, x2: X1, y1: y(d), y2: y(d), stroke: col, "stroke-opacity": ".45", "stroke-dasharray": "3 4"}, svg);
+      const t = svgEl("text", {x: X0, y: y(d) - 3, fill: col, "fill-opacity": ".8", "font-size": "8"}, svg); t.textContent = lbl;
+    });
+    const best = Math.max(...rec.map(e => e.durationMs));
+    rec.forEach((e, i) => {
+      const x = X0 + slot * (n - rec.length + i) + (slot - bw) / 2, h = Y0 - y(e.durationMs), col = css(gradient(e.durationMs, c.yellowMs, c.redMs));
+      const last = i === rec.length - 1;
+      const r = svgEl("rect", {x: x.toFixed(1), y: (Y0 - h).toFixed(1), width: bw.toFixed(1), height: Math.max(1.5, h).toFixed(1), rx: 3, fill: col, opacity: last ? "1" : ".7"}, svg);
+      const tt = svgEl("title", {}, r); tt.textContent = `${e.player} · ${sec1(e.durationMs)}`;
+      const lb = svgEl("text", {x: (x + bw / 2).toFixed(1), y: (Y0 - h - 4).toFixed(1), fill: last ? "#ECEFF3" : "#9AA3AD", "font-size": "8.5", "text-anchor": "middle"}, svg);
+      lb.textContent = (e.durationMs === best ? "★" : "") + (e.durationMs / 1000).toFixed(1).replace(".", ",");
+      const nm = svgEl("text", {x: (x + bw / 2).toFixed(1), y: Y0 + 12, fill: "#9AA3AD", "font-size": "7.5", "text-anchor": "middle"}, svg);
+      nm.textContent = Array.from(e.player).slice(0, 4).join("");
+    });
+    svgEl("line", {x1: X0, x2: X1, y1: Y0, y2: Y0, stroke: "#3a4048"}, svg);
+  }
+  const cnt = L.pullCount || 0;
+  set("stAvg", cnt ? sec1(L.totalMs / cnt) : "–");
+  const top = L.entries[0];
+  set("stBest", top ? sec1(top.durationMs) : "–");
+  set("stBestBy", top ? "Rekord · " + top.player : "Rekord");
+  const tot = Math.round((L.totalMs || 0) / 1000);
+  set("stTotal", tot >= 60 ? `${Math.floor(tot / 60)}:${String(tot % 60).padStart(2, "0")} min` : `${tot} s`);
+}
+
+// ----- Rekord-Feier -----
+let recT = 0;
+function celebrate(lp) {
+  set("recTxt", `${lp.player} · ${sec1(lp.durationMs)}`);
+  show("rec", true);
+  clearTimeout(recT);
+  recT = setTimeout(() => show("rec", false), 4500);
+  announce(`Neuer Rekord: ${lp.player}, ${sec1(lp.durationMs)}`);
+  if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) confetti();
+}
+function confetti() {
+  const cv = $("fxc"), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = innerWidth, h = innerHeight;
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + "px"; cv.style.height = h + "px";
+  show(cv, true);
+  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const cols = ["#FFD54F", "#3DDC84", "#4FC3F7", "#FF5252", "#FF9800", "#E040FB", "#FFFFFF"];
+  const parts = [];
+  for (let i = 0; i < 140; i++) {
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.6, v = 6 + Math.random() * 9;
+    parts.push({x: w / 2 + (Math.random() - 0.5) * w * 0.3, y: h * 0.35, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.4, s: 5 + Math.random() * 6, c: cols[i % cols.length]});
+  }
+  const t0 = performance.now();
+  const step = now => {
+    const t = now - t0;
+    g.clearRect(0, 0, w, h);
+    g.globalAlpha = t > 2600 ? Math.max(0, 1 - (t - 2600) / 900) : 1;
+    for (const p of parts) {
+      p.vy += 0.28; p.vx *= 0.99; p.vy *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore();
+    }
+    if (t < 3500) requestAnimationFrame(step); else { g.clearRect(0, 0, w, h); show(cv, false); }
+  };
+  requestAnimationFrame(step);
 }
 
 // ----- Licht -----
@@ -726,7 +939,6 @@ function renderLicht() {
   show("briLimited", led.limited);
   show("briZero", +$("briR").value === 0);
   if (!editing($("glow"))) $("glow").checked = c.idleGlow;
-  paintRing($("ringLicht"), led);
   set("ledTxt", led.on ? `${hex(led.r, led.g, led.b)} · wirksam ${led.effectiveBrightness}/255` : "dunkel");
   set("limitsTxt", `Gelb ab ${sec1(c.yellowMs)} · Rot ab ${sec1(c.redMs)} – anpassen`);
 }
@@ -856,15 +1068,20 @@ function renderLeaderboard() {
   if (!L) return;
   const list = $("lbList");
   list.textContent = "";
+  const top = L.entries.length ? L.entries[0].durationMs : 1;
+  const c = S ? S.config : {yellowMs: 3000, redMs: 6000};
   L.entries.forEach(e => {
     const li = document.createElement("li");
     if (e.endedAtMs === newSeq) li.className = "new";
-    const rk = document.createElement("span"); rk.className = "rk"; rk.textContent = e.rank + ".";
+    const rk = document.createElement("span"); rk.className = "rk"; rk.textContent = ["🥇", "🥈", "🥉"][e.rank - 1] || e.rank + ".";
     const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = e.player; nm.title = e.player;
     nm.onclick = () => nm.classList.toggle("full");
     const du = document.createElement("span"); du.className = "num"; du.textContent = sec1(e.durationMs) + (e.truncated ? " max." : "");
     const meta = document.createElement("span"); meta.className = "meta num"; meta.dataset.ended = e.endedAtMs;
-    li.append(rk, nm, du, meta); list.appendChild(li);
+    const bar = document.createElement("span"); bar.className = "lbbar";
+    const fill = document.createElement("i"); fill.style.width = (e.durationMs * 100 / top).toFixed(1) + "%";
+    fill.style.background = css(gradient(e.durationMs, c.yellowMs, c.redMs)); bar.appendChild(fill);
+    li.append(rk, nm, du, bar, meta); list.appendChild(li);
   });
   show("lbEmpty", L.entries.length === 0);
   show(list, L.entries.length > 0);
@@ -877,8 +1094,10 @@ function renderLbPull() {
   const box = $("lbPull");
   if (S && S.pull.active) {
     const el = liveElapsed();
+    const best = L.entries.length ? L.entries[0].durationMs : 0;
     const fifth = L.entries.length >= 5 ? L.entries[4].durationMs : 0;
-    set(box, `Zug läuft: ${S.pull.player || "Unbekannt"} · ${sec1(el)}${el > fifth ? " – auf Rekordkurs" : ""}`);
+    const tag = best && el > best ? " – auf Rekordkurs 🔥" : fifth && el > fifth ? " – auf dem Weg in die Top 5" : "";
+    set(box, `Zug läuft: ${S.pull.player || "Unbekannt"} · ${sec1(el)}${tag}`);
     show(box, true);
   } else show(box, false);
 }
@@ -918,6 +1137,9 @@ function renderGradient() {
   }
 }
 function drawChart(d) {
+  const ck = d.y + "/" + d.r;
+  if ($("chart").dataset.key === ck) return;
+  $("chart").dataset.key = ck;
   const W = 320, X0 = 34, X1 = 312, Y0 = 120, Y1 = 10, span = Math.max(d.r, d.y + 100) * 1.25;
   const x = t => X0 + (X1 - X0) * t / span, y = v => Y0 - (Y0 - Y1) * v / 255;
   const pts = ch => { let s = ""; for (let i = 0; i <= 64; i++) { const t = span * i / 64; const c = gradient(t, d.y, Math.max(d.r, d.y + 1)); s += `${x(t).toFixed(1)},${y(c[ch]).toFixed(1)} `; } return s; };
@@ -1044,7 +1266,7 @@ function renderAccel(a, c) {
   set("calBtn", a.state === "calibrating" ? "Misst die Ruhe …" : "Ruhe neu messen (3 s)");
 }
 function initSensor() {
-  $("tR").oninput = () => { $("tR").dataset.dirty = "1"; set("tV", sec2(+$("tR").value * 50)); set("tTxt", `Zug endet nach ${sec2(+$("tR").value * 50)} ohne Impuls`); };
+  $("tR").oninput = () => { $("tR").dataset.dirty = "1"; set("tV", sec2(+$("tR").value * 50)); set("tTxt", `Zug endet nach ${sec2(+$("tR").value * 50)} ohne ${S && accelOf(S.sensor) ? "Blubbern" : "Impuls"}`); };
   $("tR").onchange = () => { delete $("tR").dataset.dirty; set("tErr", ""); postConfig({tailMs: +$("tR").value * 50}, {ok: "Nachlaufzeit gespeichert", onError: e => set("tErr", e.message)}); };
   $("diag").onchange = () => postConfig({diagnostic: $("diag").checked}, {ok: $("diag").checked ? "Diagnosemodus an" : "Diagnosemodus aus"});
   $("thR").oninput = () => { $("thR").dataset.dirty = "1"; set("thV", fx1(+$("thR").value / 10) + " × Ruhe"); };
@@ -1108,7 +1330,7 @@ function initSystem() {
 }
 
 // ---------- Start ----------
-buildRing($("ringStart")); buildRing($("ringLicht"));
+buildRing($("ringStart"), true); buildRing($("ringLicht"));
 initModeSegs(); initLicht(); initSpieler(); initGradient(); initSensor(); initSystem();
 window.addEventListener("hashchange", route);
 route();
@@ -1116,7 +1338,6 @@ route();
 $$("#timer,#lastPull,#briLine,#curName").forEach(e => e.classList.add("skel"));
 const unskel = () => { if (S) { $$(".skel").forEach(e => e.classList.remove("skel")); } else setTimeout(unskel, 100); };
 unskel();
-setInterval(() => { if (S && S.pull.active) { renderStart(); if (L) renderLbPull(); set("sPull", "Zug aktiv · " + sec1(liveElapsed())); } }, 100);
 poll();
 </script>
 </body>

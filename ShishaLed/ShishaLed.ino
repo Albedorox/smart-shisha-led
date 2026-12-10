@@ -18,6 +18,7 @@
 #include "accel_sensor.h"
 #include "app_config.h"
 #include "config_manager.h"
+#include "led_effects.h"
 #include "led_logic.h"
 #include "pull_detector.h"
 #include "session_manager.h"
@@ -33,15 +34,17 @@ PullDetector   det;
 SessionManager ses;
 LedLogic       led;
 LedFrame       frame;
+LedEffects     fx;
 Uptime         up;
 IntervalTimer  evalTimer(app::SENSOR_EVAL_MS);
 IntervalTimer  frameTimer(app::LED_FRAME_MS);
-WebContext     web{cfg, det, ses, frame, up};
+WebContext     web{cfg, det, ses, frame, fx, up};
 
 volatile bool     sensorLatch = false;
 volatile uint32_t sensorEdges = 0;
 LedFrame          shown;
 bool              hasShown = false;
+Rgb               fxPixels[app::LED_COUNT];
 
 bool     useAccel = false;          // LIS2DW12 gefunden
 uint32_t lastAboveWindows = 0;      // für die Diagnose „Impulse“
@@ -69,6 +72,13 @@ void showFrame(const LedFrame& f) {
   ring.show();
   shown = f;
   hasShown = true;
+}
+
+// Effekt: jedes Bild neu schreiben; danach zeichnet showFrame() wieder vollständig.
+void showPixels(const Rgb* px) {
+  for (uint16_t i = 0; i < app::LED_COUNT; i++) ring.setPixelColor(i, px[i].r, px[i].g, px[i].b);
+  ring.show();
+  hasShown = false;
 }
 
 // SW-420: ISR-Latch und Pegel (Rückfallebene ohne LIS2DW12)
@@ -130,6 +140,7 @@ void setup() {
   evalTimer.begin(now);
   frameTimer.begin(now);
   webBegin(&web);
+  fx.start(Effect::Boot, millis());  // nach dem WLAN-Start, damit der Komet ganz zu sehen ist
   Serial.printf("ShishaLed %s – WLAN \"%s\", http://192.168.4.1\n", app::FW_VERSION, app::AP_SSID);
 }
 
@@ -146,14 +157,19 @@ void loop() {
     PullRecord rec;
     while (det.takeCompletedPull(&rec)) {
       ses.onPullCompleted(rec, cfg.get().diagnostic);
-      Serial.printf("Zug %lu: %lu ms%s\n", (unsigned long)rec.seq, (unsigned long)rec.durationMs,
-                    rec.truncated ? " (abgeschnitten)" : "");
+      const bool record = ses.lastPullWasRecord();
+      Serial.printf("Zug %lu: %lu ms%s%s\n", (unsigned long)rec.seq, (unsigned long)rec.durationMs,
+                    rec.truncated ? " (abgeschnitten)" : "", record ? " – neuer Rekord" : "");
+      if (record && cfg.get().mode == Mode::Smart) fx.start(Effect::Record, now);
     }
   }
 
   if (frameTimer.due(now)) {
     frame = led.update(now, cfg.get(), det.state());
-    showFrame(frame);
+    // Ein neuer Zug und „Aus“ haben Vorrang vor jedem Effekt.
+    if (det.state().active || cfg.get().mode == Mode::Off) fx.stop();
+    if (fx.render(now, cfg.get().brightness, fxPixels, app::LED_COUNT)) showPixels(fxPixels);
+    else showFrame(frame);
   }
 
   webLoop();

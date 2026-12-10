@@ -71,26 +71,45 @@ TEST("T-FW-06 100 Züge, jeder genau einmal") {
   CHECK_EQ(s.ses.entry(0).durationMs, 1990);
 }
 
-TEST("T-FW-07 Dauersignal: Fehler nach 5 s, Zugende bei 60 s, danach erst Ruhe") {
+TEST("T-FW-07 Dauersignal: Fehler nach 5 s, Zug verworfen, kein Phantomzug, danach erst Ruhe") {
+  // z. B. SW-420 abgezogen: der Eingang mit Pull-up meldet dauernd „aktiv“
   Sim s;
   bool faultAt5 = false;
-  for (uint32_t t = 0; t < 70000; t += 10) {
+  for (uint32_t t = 0; t < 130000; t += 10) {
     s.eval(true, true);
-    if (t == 4990) CHECK(s.det.diag(s.now, s.up.ms()).fault == SensorFault::None);
+    if (t == 4990) {
+      CHECK(s.det.diag(s.now, s.up.ms()).fault == SensorFault::None);
+      CHECK(s.det.state().active);
+    }
     if (t == 5000) faultAt5 = s.det.diag(s.now, s.up.ms()).fault == SensorFault::StuckActive;
   }
   CHECK(faultAt5);
+  CHECK_EQ(s.done.size(), 0);  // weder 60-s-Zug noch Rangliste
+  CHECK_EQ(s.ses.entryCount(), 0);
+  CHECK(!s.det.state().active);
+  CHECK_EQ(s.starts, 1);
+  CHECK_EQ(s.det.cancelledPulls(), 1);
+  CHECK(s.frame.phase != Phase::Pull);
+
+  s.idle(500);  // Pegel inaktiv, aber kürzer als STUCK_CLEAR_MS
+  s.eval(true);
+  CHECK(!s.det.state().active);
+  s.idle(1000);  // jetzt lange genug Ruhe
+  CHECK(s.det.diag(s.now, s.up.ms()).fault == SensorFault::None);
+  s.eval(true);
+  CHECK(s.det.state().active);
+  CHECK_EQ(s.starts, 2);
+}
+
+TEST("Maximaldauer: Impulsfolge über 60 s wird abgeschnitten, danach erst Ruhe") {
+  Sim s;
+  for (uint32_t t = 0; t < 70000; t += 10) s.eval(t % 200 == 0);  // Impulse, aber kein Dauerpegel
   CHECK_EQ(s.done.size(), 1);
   CHECK(s.done[0].truncated);
   CHECK_EQ(s.done[0].durationMs, 60000);
-  CHECK(!s.det.state().active);  // kein neuer Zug trotz Dauersignal
-  CHECK_EQ(s.starts, 1);
-
-  s.idle(500);  // Pegel inaktiv, aber kürzer als tailMs
-  s.eval(true);
   CHECK(!s.det.state().active);
-  s.idle(1000);  // jetzt ≥ tailMs Ruhe
-  CHECK(s.det.diag(s.now, s.up.ms()).fault == SensorFault::None);
+  CHECK_EQ(s.starts, 1);
+  s.idle(1000);
   s.eval(true);
   CHECK(s.det.state().active);
   CHECK_EQ(s.starts, 2);

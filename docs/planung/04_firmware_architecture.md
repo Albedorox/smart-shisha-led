@@ -181,7 +181,7 @@ Für die Zug-Zustandsmaschine (4.2) ist ein aktives 100-ms-Fenster ein Impuls, `
 
 | Zustand | Erkennung | Anzeige |
 |---|---|---|
-| Dauerhaft aktiv | Pegel ununterbrochen aktiv ≥ 5.000 ms | `fault = "stuck_active"`, Hinweis im Sensor-Screen; wird zurückgesetzt, sobald der Pegel 1 s inaktiv ist |
+| Dauerhaft aktiv | Pegel ununterbrochen aktiv ≥ 5.000 ms | `fault = "stuck_active"`, Hinweis im Sensor-Screen; wird zurückgesetzt, sobald der Pegel 1 s inaktiv ist. Seit FW 0.5.0: Ein laufender Zug wird dabei verworfen (kein Eintrag), und solange der Fehler besteht, beginnt kein Zug. Grund: Ohne angeschlossenen SW-420 meldet der Eingang mit Pull-up dauernd „aktiv“, das gab alle 60 s einen Phantomzug. Betrifft nur den SW-420; der LIS2DW12 liefert keinen Pegel |
 | LIS2DW12 verloren | 500 ms kein I²C-Erfolg oder keine Messwerte | `fault = "sensor_lost"`, roter Hinweis; Neuverbindung jede Sekunde |
 | Kein Signal seit Start | `hasPulse = false` | nur Hinweis („Seit dem Start wurde keine Erschütterung erkannt – Empfindlichkeit/Position prüfen“), kein Fehler, da Ruhe der Normalfall ist |
 
@@ -268,6 +268,19 @@ Die Werte sind logische Farben vor der Helligkeitsskalierung. Eine Gammakorrektu
 - Optional (D-29/CR-02): Keep-Alive für Powerbanks als Teil des LedController (Lichtpuls) bzw. eigenes Mini-Modul `keep_alive` (Pulslast an GPIO 5); Periode und Pulsdauer als Konstanten in `app_config.h`; nicht blockierend über `millis()`.
 - Optional (D-30): Bereitschaftsglimmen im Smart-Ruhezustand (z. B. eine LED mit Helligkeit 2), abschaltbar.
 - Beim Start werden die LEDs explizit gelöscht (WS2812B können nach dem Einschalten zufällige Farben zeigen).
+
+### 6.6 Effekte (FW 0.5.0, `led_effects.cpp`)
+
+Kurze Animationen über der normalen Anzeige; jedes Bild wird dann neu geschrieben (50 Hz).
+
+| Effekt | Auslöser | Dauer | Bild |
+|---|---|---|---|
+| `boot` | Einschalten | 1,6 s | grüner Komet, 1,5 Runden, Schweif 8 LEDs |
+| `record` | Zug übernimmt Platz 1 und schlägt einen früheren Bestwert, nur im Modus Smart, nicht im Diagnosemodus | 4 s | drehender Regenbogen mit weißen Funken, ein- und ausgeblendet |
+
+- Ein neuer Zug und der Modus „Aus“ beenden jeden Effekt sofort.
+- Helligkeit = `config.brightness` mit derselben Stromgrenze wie 6.4, gerechnet für die hellste Effektfarbe.
+- Der laufende Effekt steht in `/api/status` unter `led.effect`; die Web-App spiegelt den Regenbogen und zeigt die Rekord-Meldung.
 
 ## 7. WLAN und Webserver
 

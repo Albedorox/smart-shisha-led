@@ -1,4 +1,4 @@
-// Spielername, Rangliste (Top 5, nur RAM), Zugzähler, letzter Zug (01 §6, 06 §6–7)
+// Spielername, Rangliste (Top 5, nur RAM), Zugzähler, letzter Zug, Verlauf der letzten Züge (01 §6, 06 §6–7)
 #pragma once
 
 #include <stddef.h>
@@ -40,6 +40,16 @@ class SessionManager {
   const LeaderboardEntry& lastPull() const { return lastPull_; }
   uint32_t lbVersion() const { return lbVersion_; }
 
+  // Neuer Rekord: der zuletzt beendete Zug steht auf Platz 1 und hat einen früheren
+  // Bestwert geschlagen (der allererste Zug einer Sitzung zählt nicht als Rekord).
+  bool lastPullWasRecord() const { return lastRecord_; }
+
+  // Verlauf: die letzten RECENT_SIZE gewerteten Züge, i = 0 ist der älteste.
+  uint8_t recentCount() const { return recentCount_; }
+  const LeaderboardEntry& recent(uint8_t i) const;
+  // Summe aller gewerteten Zugdauern seit Start bzw. Reset (für den Durchschnitt)
+  uint64_t totalMs() const { return totalMs_; }
+
  private:
   void insert(const LeaderboardEntry& e);
 
@@ -53,4 +63,8 @@ class SessionManager {
   bool             hasLastPull_ = false;
   LeaderboardEntry lastPull_;
   uint32_t         lbVersion_  = 0;
+  bool             lastRecord_ = false;
+  LeaderboardEntry recent_[app::RECENT_SIZE];
+  uint8_t          recentPos_ = 0, recentCount_ = 0;
+  uint64_t         totalMs_ = 0;
 };
