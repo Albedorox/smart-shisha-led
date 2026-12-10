@@ -17,6 +17,8 @@ struct Config {
   Rgb      steadyColor = {app::DEFAULT_STEADY_R, app::DEFAULT_STEADY_G, app::DEFAULT_STEADY_B};
   bool     diagnostic  = false;
   bool     idleGlow    = app::DEFAULT_IDLE_GLOW;
+  uint16_t thresholdPct = app::DEFAULT_THRESHOLD_PCT;  // nur Beschleunigungssensor
+  bool     allAxes      = app::DEFAULT_ALL_AXES;       // nur Beschleunigungssensor
 };
 
 // Teil-Update: nur Felder mit has* = true werden geändert. Zahlen kommen ungeprüft
@@ -30,17 +32,20 @@ struct ConfigPatch {
   bool    hasTailMs = false;      int32_t tailMs = 0;
   bool    hasDiagnostic = false;  bool    diagnostic = false;
   bool    hasIdleGlow = false;    bool    idleGlow = false;
+  bool    hasThresholdPct = false; int32_t thresholdPct = 0;
+  bool    hasAllAxes = false;     bool    allAxes = false;
 
   bool empty() const {
     return !(hasMode || hasBrightness || hasSteadyColor || hasYellowMs || hasRedMs || hasTailMs ||
-             hasDiagnostic || hasIdleGlow);
+             hasDiagnostic || hasIdleGlow || hasThresholdPct || hasAllAxes);
   }
 };
 
 enum class ConfigError : uint8_t { None, EmptyPatch, OutOfRange, ValidationFailed };
 
 enum class ConfigField : uint8_t {
-  None, Mode, Brightness, SteadyColor, YellowMs, RedMs, TailMs, Diagnostic, IdleGlow
+  None, Mode, Brightness, SteadyColor, YellowMs, RedMs, TailMs, Diagnostic, IdleGlow, ThresholdPct,
+  SensorAxes
 };
 
 struct ApplyResult {
@@ -52,7 +57,7 @@ struct ApplyResult {
 enum class ResetScope : uint8_t {
   Lighting,  // mode, brightness, steadyColor, idleGlow
   Gradient,  // yellowMs, redMs
-  Sensor,    // tailMs, diagnostic
+  Sensor,    // tailMs, diagnostic, thresholdPct, allAxes
   All,
 };
 

@@ -4,6 +4,7 @@
 #include <WebServer.h>
 #include <WiFi.h>
 
+#include "accel_sensor.h"
 #include "app_config.h"
 #include "web_page.h"
 
@@ -71,6 +72,48 @@ void fillConfig(JsonObject o) {
   sc["b"] = c.steadyColor.b;
   o["diagnostic"] = c.diagnostic;
   o["idleGlow"] = c.idleGlow;
+  o["thresholdPct"] = c.thresholdPct;
+  o["sensorAxes"] = c.allAxes ? "all" : "vertical";
+}
+
+// mg mit zwei Nachkommastellen als JSON-Zahl
+void putMg(JsonObject o, const char* key, float v) {
+  if (!(v > -1e6f && v < 1e6f)) v = 0;  // auch NaN: „nan“ wäre kein gültiges JSON
+  o[key] = serialized(String(v, 2));
+}
+
+void fillSensor(JsonObject s, uint32_t now, uint64_t up) {
+  const SensorDiag d = ctx->det.diag(now, up);
+  const bool acc = accel::present();
+  s["type"] = acc ? "lis2dw12" : "sw420";
+  s["levelActive"] = d.levelActive;
+  s["hasPulse"] = d.hasPulse;
+  if (d.hasPulse) s["lastPulseAgoMs"] = d.lastPulseAgoMs; else s["lastPulseAgoMs"] = nullptr;
+  s["pulsesInWindow"] = d.pulsesInWindow;
+  s["windowMs"] = (uint32_t)app::DIAG_WINDOW_S * 1000;
+  s["fault"] = d.fault == SensorFault::StuckActive ? "stuck_active" : "none";
+  s["sampleIntervalMs"] = app::SENSOR_EVAL_MS;
+  if (accel::chipId()) s["i2cChipId"] = accel::chipId(); else s["i2cChipId"] = nullptr;
+  if (!acc) {
+    s["accel"] = nullptr;
+    return;
+  }
+  const AccelSnapshot a = accel::snapshot();
+  s["levelActive"] = a.st.active && !a.lost;
+  if (a.lost) s["fault"] = "sensor_lost";
+  JsonObject o = s["accel"].to<JsonObject>();
+  o["state"] = a.lost ? "lost" : a.st.calibrating ? "calibrating" : "ready";
+  o["address"] = accel::address();
+  o["active"] = a.st.active && !a.lost;
+  putMg(o, "levelMg", a.st.levelMg);
+  putMg(o, "restMg", a.st.restMg);
+  putMg(o, "thresholdMg", a.st.thresholdMg);
+  putMg(o, "peakMg", a.st.peakMg);
+  putMg(o, "noiseMg", a.st.noiseMg);
+  o["flat"] = a.st.flat;
+  o["rebases"] = a.st.rebases;
+  o["i2cErrors"] = a.i2cErrors;
+  o["fifoOverruns"] = a.fifoOverruns;
 }
 
 // ---- Prüfung der Anfrage (06 §1) ---------------------------------------------
@@ -141,6 +184,7 @@ const char* rangeMessage(ConfigField f) {
     case ConfigField::YellowMs: return "Zeit bis Gelb: 0,5 bis 30,0 s in Schritten von 0,1 s.";
     case ConfigField::RedMs: return "Zeit bis Rot: 0,6 bis 60,0 s in Schritten von 0,1 s.";
     case ConfigField::TailMs: return "Nachlaufzeit: 0,20 bis 5,00 s in Schritten von 0,05 s.";
+    case ConfigField::ThresholdPct: return "Schwelle: 150 bis 800 % des Ruhepegels in Schritten von 10 %.";
     default: return "Wert außerhalb des Bereichs.";
   }
 }
@@ -169,7 +213,6 @@ void handleStatus() {
   const PullState& ps = ctx->det.state();
   const LedFrame& f = ctx->frame;
   const Config& c = ctx->cfg.get();
-  const SensorDiag d = ctx->det.diag(now, up);
 
   JsonDocument doc;
   doc["ok"] = true;
@@ -196,14 +239,7 @@ void handleStatus() {
   fillConfig(doc["config"].to<JsonObject>());
   doc["configVersion"] = ctx->cfg.version();
 
-  JsonObject s = doc["sensor"].to<JsonObject>();
-  s["levelActive"] = d.levelActive;
-  s["hasPulse"] = d.hasPulse;
-  if (d.hasPulse) s["lastPulseAgoMs"] = d.lastPulseAgoMs; else s["lastPulseAgoMs"] = nullptr;
-  s["pulsesInWindow"] = d.pulsesInWindow;
-  s["windowMs"] = (uint32_t)app::DIAG_WINDOW_S * 1000;
-  s["fault"] = d.fault == SensorFault::StuckActive ? "stuck_active" : "none";
-  s["sampleIntervalMs"] = app::SENSOR_EVAL_MS;
+  fillSensor(doc["sensor"].to<JsonObject>(), now, up);
 
   doc["player"]["current"] = ctx->ses.currentName();
 
@@ -321,6 +357,16 @@ void handleConfig() {
     } else if (!strcmp(k, "idleGlow")) {
       if (!readBool(v, k, &p.idleGlow)) return;
       p.hasIdleGlow = true;
+    } else if (!strcmp(k, "thresholdPct")) {
+      if (!readInt(v, k, &p.thresholdPct)) return;
+      p.hasThresholdPct = true;
+    } else if (!strcmp(k, "sensorAxes")) {
+      const char* a = v.is<const char*>() ? v.as<const char*>() : nullptr;
+      if (!a) return sendError(400, "invalid_type", "Text erwartet.", k);
+      if (!strcmp(a, "vertical")) p.allAxes = false;
+      else if (!strcmp(a, "all")) p.allAxes = true;
+      else return sendError(400, "out_of_range", "Achsen müssen vertical oder all sein.", k);
+      p.hasAllAxes = true;
     } else {
       return sendError(400, "unknown_field", "Unbekanntes Feld.", k);
     }
@@ -366,6 +412,23 @@ void handleName() {
   sendJson(200, out);
 }
 
+// Ruhe neu messen (nur LIS2DW12). Leerer JSON-Body {} wie bei den anderen POSTs, damit
+// fremde Webseiten die Aktion nicht per einfachem Formular auslösen können (06 §1).
+void handleCalibrate() {
+  JsonDocument doc;
+  if (!readBody(doc)) return;
+  JsonObject obj = doc.as<JsonObject>();
+  for (JsonPair kv : obj) return sendError(400, "unknown_field", "Unbekanntes Feld.", kv.key().c_str());
+  if (!accel::present()) {
+    return sendError(409, "not_available", "Nur mit Beschleunigungssensor LIS2DW12 möglich.");
+  }
+  accel::recalibrate();
+  JsonDocument out;
+  out["ok"] = true;
+  out["calibrationMs"] = (uint32_t)app::ACCEL_CALIB_WINDOWS * app::ACCEL_WIN_MS;
+  sendJson(200, out);
+}
+
 void handleLeaderboardReset() {
   JsonDocument doc;
   if (!readBody(doc)) return;
@@ -398,6 +461,7 @@ void webBegin(WebContext* c) {
   server.on("/api/config", HTTP_ANY, handleConfig);
   server.on("/api/name", HTTP_ANY, handleName);
   server.on("/api/leaderboard/reset", HTTP_ANY, handleLeaderboardReset);
+  server.on("/api/sensor/calibrate", HTTP_ANY, handleCalibrate);
   server.onNotFound([] { sendError(404, "not_found", "Pfad unbekannt."); });
   server.begin();
 }

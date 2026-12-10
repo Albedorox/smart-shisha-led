@@ -35,6 +35,10 @@ ApplyResult ConfigManager::apply(const ConfigPatch& p) {
   if (p.hasTailMs && !(inRange(p.tailMs, TAIL_MIN, TAIL_MAX) && onGrid(p.tailMs, TAIL_STEP))) {
     return fail(ConfigError::OutOfRange, ConfigField::TailMs);
   }
+  if (p.hasThresholdPct &&
+      !(inRange(p.thresholdPct, THRESHOLD_MIN, THRESHOLD_MAX) && onGrid(p.thresholdPct, THRESHOLD_STEP))) {
+    return fail(ConfigError::OutOfRange, ConfigField::ThresholdPct);
+  }
 
   // Kombination mit den resultierenden Werten
   const int32_t yellow = p.hasYellowMs ? p.yellowMs : cfg_.yellowMs;
@@ -52,6 +56,8 @@ ApplyResult ConfigManager::apply(const ConfigPatch& p) {
   if (p.hasTailMs) next.tailMs = (uint16_t)p.tailMs;
   if (p.hasDiagnostic) next.diagnostic = p.diagnostic;
   if (p.hasIdleGlow) next.idleGlow = p.idleGlow;
+  if (p.hasThresholdPct) next.thresholdPct = (uint16_t)p.thresholdPct;
+  if (p.hasAllAxes) next.allAxes = p.allAxes;
   cfg_ = next;
   version_++;
   return ApplyResult();
@@ -73,6 +79,8 @@ void ConfigManager::reset(ResetScope scope) {
     case ResetScope::Sensor:
       cfg_.tailMs = d.tailMs;
       cfg_.diagnostic = d.diagnostic;
+      cfg_.thresholdPct = d.thresholdPct;
+      cfg_.allAxes = d.allAxes;
       break;
     case ResetScope::All:
       cfg_ = d;
@@ -91,6 +99,8 @@ const char* configFieldName(ConfigField f) {
     case ConfigField::TailMs: return "tailMs";
     case ConfigField::Diagnostic: return "diagnostic";
     case ConfigField::IdleGlow: return "idleGlow";
+    case ConfigField::ThresholdPct: return "thresholdPct";
+    case ConfigField::SensorAxes: return "sensorAxes";
     case ConfigField::None: break;
   }
   return "";

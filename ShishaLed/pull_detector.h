@@ -33,8 +33,10 @@ struct SensorDiag {
 class PullDetector {
  public:
   // Eine Auswertung im 10-ms-Raster. impulse = Pegel aktiv ODER Latch gesetzt.
+  // onsetAgoMs: Der Sensor hat den Beginn erst bestätigt, als er schon so lange lief
+  // (Beschleunigungssensor: 3 von 4 Fenstern). Der Zug beginnt dann entsprechend früher.
   void evaluate(uint32_t now, uint64_t uptimeMs, bool impulse, bool levelActive, uint32_t tailMs,
-                uint32_t maxPullMs = app::MAX_PULL_MS);
+                uint32_t maxPullMs = app::MAX_PULL_MS, uint32_t onsetAgoMs = 0);
 
   // Flanken aus dem ISR-Zähler für das Diagnosefenster
   void addEdges(uint32_t count, uint64_t uptimeMs);

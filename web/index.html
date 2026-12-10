@@ -105,6 +105,13 @@ input[type=color]{width:56px;height:44px;border:0;padding:0;background:none;flex
 .lb li.new{animation:flash 2s}
 @keyframes flash{from{background:#1F3B4A}to{background:transparent}}
 .minibars{display:flex;align-items:flex-end;gap:2px;height:40px;margin:8px 0}
+.seg.two{grid-template-columns:repeat(2,1fr)}
+.meter{position:relative;height:18px;border-radius:9px;background:var(--surface-2);margin:16px 0 4px;overflow:hidden}
+.meter .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--green);transition:width .2s}
+.meter.over .fill{background:var(--accent)}
+.meter .thr{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--red)}
+.meter .pk{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;opacity:.7}
+#accKv dd{white-space:nowrap}
 .minibars i{flex:1;background:var(--accent);min-height:2px;border-radius:2px 2px 0 0}
 .indicator{display:flex;align-items:center;gap:12px;font-size:1.3rem;font-weight:700}
 .indicator .lamp{width:24px;height:24px;border-radius:50%;background:#444;flex:none}
@@ -271,12 +278,29 @@ nav.tabs [aria-current=page]{color:var(--accent)}
   <div class="stalenote">Stand vor <span class="ageS">0</span> s</div>
   <div id="sensorWrap">
   <div class="card live">
-    <div class="indicator" id="sInd"><span class="lamp"></span><span id="sIndTxt">Ruhe</span></div>
+    <div class="row between"><div class="indicator" id="sInd"><span class="lamp"></span><span id="sIndTxt">Ruhe</span></div><span class="chip" id="sType">Sensor</span></div>
+    <div id="accWrap" class="hidden">
+      <div class="meter" id="accMeter" aria-hidden="true"><span class="fill" id="accFill"></span><span class="pk" id="accPk"></span><span class="thr" id="accThr"></span></div>
+      <div class="barlbl"><span style="left:20%">1×</span><span style="left:40%">2×</span><span style="left:60%">4×</span><span style="left:80%">8×</span><span style="left:100%;transform:translateX(-100%)">16×</span></div>
+      <p class="muted small" style="margin:0">Balken: Pegel als Vielfaches der Ruhe · rot: Schwelle · weiß: Spitze der letzten 10 s</p>
+      <dl class="kv num" style="margin-top:8px" id="accKv"></dl>
+      <p class="small" style="margin:8px 0 0" id="accVerdict"></p>
+    </div>
     <p class="muted small" style="margin-top:8px" id="sLast"></p>
     <p class="small" id="sPull"></p>
-    <p class="muted small" style="margin:0">Kurze Impulse sind in der Anzeige evtl. nicht sichtbar, werden aber erfasst.</p>
+    <p class="muted small" style="margin:0" id="sw420Note">Kurze Impulse sind in der Anzeige evtl. nicht sichtbar, werden aber erfasst.</p>
   </div>
-  <h2>Impulse</h2>
+  <div id="accSettings" class="hidden">
+    <h2>Auslöseschwelle</h2>
+    <div class="row"><input type="range" id="thR" min="15" max="80" aria-label="Auslöseschwelle"><span class="num" id="thV" style="width:5.5em;flex:none;text-align:right"></span></div>
+    <p class="muted small" id="thTxt"></p>
+    <div class="field-err" id="thErr"></div>
+    <h2>Achsen</h2>
+    <div class="seg two" id="axSeg" role="group" aria-label="Achsen"><button type="button" data-ax="vertical">Senkrecht</button><button type="button" data-ax="all">Alle Achsen</button></div>
+    <p class="muted small" style="margin-top:8px">Senkrecht ist rauschärmer. „Alle Achsen“ ausprobieren, wenn Züge nur knapp über der Schwelle ankommen. Ein Wechsel misst die Ruhe neu.</p>
+    <div class="btns"><button class="btn" type="button" id="calBtn">Ruhe neu messen (3 s)</button></div>
+  </div>
+  <h2 id="impH">Impulse</h2>
   <p class="num live" id="sCount"></p>
   <div class="minibars live" id="sBars" aria-hidden="true"></div>
   <p class="muted small num" id="sSample"></p>
@@ -287,10 +311,17 @@ nav.tabs [aria-current=page]{color:var(--accent)}
   <label class="switch"><span>Diagnosemodus<br><span class="small muted">Züge zählen nicht für die Rangliste</span></span><input type="checkbox" id="diag"></label>
   <h2>Sensorstatus</h2>
   <div class="hint ok" id="sStatus">Keine Auffälligkeiten</div>
-  <details><summary>Tipps zu Position und Empfindlichkeit</summary><div>
+  <details id="tipsSw"><summary>Tipps zu Position und Empfindlichkeit</summary><div>
     <p>Der SW-420 erkennt Erschütterungen (Blubbern des Wassers), nicht den Luftstrom.</p>
     <p>Empfindlichkeit am blauen Poti einstellen: Dauersignal → gegen den Uhrzeigersinn drehen; keine Impulse beim Ziehen → im Uhrzeigersinn.</p>
     <p>Typische Fehlauslöser: Abstellen des Glases, Stöße gegen den Tisch. Für Tests den Diagnosemodus nutzen.</p>
+  </div></details>
+  <details id="tipsAcc" class="hidden"><summary>So stellst du die Schwelle ein</summary><div>
+    <p>Der LIS2DW12 misst die feinen Vibrationen des Blubberns. Nach dem Einschalten misst er 3 s die Ruhe, danach passt er sich laufend an den Tisch an.</p>
+    <p>1. Diagnosemodus an, Shisha ruhig stehen lassen: Der Balken bleibt bei etwa 1× Ruhe.</p>
+    <p>2. Ein paar normale Züge machen und danach die „Spitze“ ablesen. Die Schwelle sollte deutlich darunter liegen, etwa bei 60–70 % davon. Die Anzeige schlägt einen Wert vor.</p>
+    <p>3. Schlauch anfassen, Glas abstellen, auf den Tisch tippen: Das soll keinen Zug auslösen. Sonst Schwelle etwas erhöhen.</p>
+    <p>Das Modul muss hart unter der Deckplatte kleben (Folienband, Sekundenkleber, Heißkleber), nicht auf Schaumband.</p>
   </div></details>
   <div class="btns"><button class="btn danger" type="button" id="resetSensor">Sensor-Einstellungen auf Standard</button></div>
   </div>
@@ -316,7 +347,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
   <details><summary>Verbinden</summary><div><p>WLAN <b class="ssid">ShishaLed</b> wählen (offen, ohne Passwort), Browser öffnen und <b>192.168.4.1</b> eingeben.</p><p>Manche Smartphones melden „Kein Internet“. Verbindung trotzdem halten; lädt die Seite nicht, mobile Daten kurz ausschalten.</p></div></details>
   <details><summary>Lichtmodi</summary><div><p><b>Smart:</b> leuchtet nur beim Zug, Farbe wechselt mit der Zugdauer.</p><p><b>Dauerlicht:</b> feste Farbe, Züge werden weiter gemessen.</p><p><b>Aus:</b> dunkel, die Messung läuft weiter.</p></div></details>
   <details><summary>Farbgrenzen</summary><div><p id="helpLimits">Grün → Gelb → Rot.</p></div></details>
-  <details><summary>Zugerkennung</summary><div><p>Der Sensor erkennt Erschütterungen (Blubbern, Vibrationen), nicht den Luftstrom. Abstellen des Glases oder Stöße können Züge auslösen.</p></div></details>
+  <details><summary>Zugerkennung</summary><div><p>Der Sensor erkennt die Vibration des Blubberns, nicht den Luftstrom. Mit dem Beschleunigungssensor LIS2DW12 zählt ein Zug ab etwa 0,3 s gleichmäßigem Blubbern über der Schwelle; einzelne Stöße lösen nicht aus. Einstellen unter Mehr → Sensor.</p><p>Mit dem älteren SW-420 können Abstellen des Glases oder Stöße Züge auslösen.</p></div></details>
   <details><summary>Nachlaufzeit</summary><div><p>So lange gilt ein Zug nach der letzten Erschütterung noch als aktiv. Sie ist in der gemessenen Zugdauer enthalten.</p></div></details>
   <details><summary>Rangliste</summary><div><p>Top 5 der Sitzung. Sie wird beim Neustart oder per Reset gelöscht.</p></div></details>
   <details><summary>Datenverlust nach Neustart</summary><div><p>Nach dem Ausschalten sind alle Einstellungen, der Name und die Rangliste weg. Es gelten wieder die Standardwerte.</p></div></details>
@@ -645,6 +676,9 @@ function renderStart() {
   if (c.mode === "off") hints.push(["", "LEDs aus – Messung läuft weiter."]);
   if (c.diagnostic) hints.push(["", "Diagnosemodus aktiv: Züge zählen nicht für die Rangliste."]);
   if (S.sensor.fault === "stuck_active") hints.push(["err", "Sensor-Dauersignal – Empfindlichkeit am Poti verringern."]);
+  const acc = accelOf(S.sensor);
+  if (acc && acc.state === "lost") hints.push(["err", "Sensor antwortet nicht – Litzen am LIS2DW12 prüfen (Mehr → Sensor)."]);
+  if (acc && acc.state === "calibrating") hints.push(["", "Sensor misst die Ruhe (3 s) – bitte nicht ziehen."]);
   if (led.limited) hints.push(["", "Helligkeit durch Stromgrenze reduziert."]);
   const key = JSON.stringify(hints);
   const box = $("startHints");
@@ -930,32 +964,107 @@ function initGradient() {
 }
 
 // ----- Sensor -----
+const fx1 = v => v.toFixed(1).replace(".", ",");
+const mg = v => v.toFixed(2).replace(".", ",") + " mg";
+// Lage auf dem Pegelbalken: logarithmisch, 0,5× … 16× Ruhe
+const ratioPos = r => Math.max(0, Math.min(100, (Math.log2(Math.max(r, 0.5)) + 1) * 20));
+function accelOf(s) { return s.type === "lis2dw12" && s.accel ? s.accel : null; }
 function renderSensor() {
-  const s = S.sensor, c = S.config;
+  const s = S.sensor, c = S.config, acc = accelOf(s);
   $("sInd").classList.toggle("on", s.levelActive);
-  set("sIndTxt", s.levelActive ? "Erschütterung" : "Ruhe");
-  set("sLast", s.hasPulse ? "Letzter Impuls: vor " + sec1(s.lastPulseAgoMs) : "Noch kein Impuls seit dem Start");
+  set("sIndTxt", s.levelActive ? (acc ? "Blubbern" : "Erschütterung") : "Ruhe");
+  set("sType", acc ? "LIS2DW12" : "SW-420");
+  show("accWrap", !!acc); show("accSettings", !!acc); show("tipsAcc", !!acc); show("tipsSw", !acc); show("sw420Note", !acc);
+  if (acc) set("sLast", s.hasPulse ? "Zuletzt über der Schwelle: vor " + sec1(s.lastPulseAgoMs) : "Seit dem Start noch nie über der Schwelle");
+  else set("sLast", s.hasPulse ? "Letzter Impuls: vor " + sec1(s.lastPulseAgoMs) : "Noch kein Impuls seit dem Start");
   set("sPull", S.pull.active ? "Zug aktiv · " + sec1(liveElapsed()) : "Kein Zug aktiv");
-  set("sCount", `${s.pulsesInWindow} Impulse in den letzten ${Math.round(s.windowMs / 1000)} s`);
+  set("impH", acc ? "Über der Schwelle" : "Impulse");
+  const win = Math.round(s.windowMs / 1000);
+  set("sCount", acc ? `${fx1(s.pulsesInWindow / 10)} s über der Schwelle in den letzten ${win} s` : `${s.pulsesInWindow} Impulse in den letzten ${win} s`);
   const bars = $("sBars"), max = Math.max(1, ...sensorHist);
   while (bars.children.length < 20) bars.appendChild(document.createElement("i"));
   for (let i = 0; i < 20; i++) { const v = sensorHist[sensorHist.length - 20 + i]; bars.children[i].style.height = v == null ? "2px" : Math.max(2, v * 40 / max) + "px"; }
-  set("sSample", `Abtastung alle ${s.sampleIntervalMs} ms`);
+  set("sSample", acc ? "400 Messungen pro Sekunde, Auswertung alle 0,1 s" : `Abtastung alle ${s.sampleIntervalMs} ms`);
+  if (acc) renderAccel(acc, c);
   if (!editing($("tR"))) { $("tR").value = c.tailMs / 50; set("tV", sec2(c.tailMs)); }
-  set("tTxt", `Zug endet nach ${sec2(+$("tR").value * 50)} ohne Impuls`);
+  set("tTxt", `Zug endet nach ${sec2(+$("tR").value * 50)} ohne ${acc ? "Blubbern" : "Impuls"}`);
   if (!editing($("diag"))) $("diag").checked = c.diagnostic;
   $("sensorWrap").classList.toggle("diag-frame", c.diagnostic);
+  let cls = "hint ok", txt = "✓ Keine Auffälligkeiten";
+  if (acc) {
+    if (acc.state === "lost") { cls = "hint err"; txt = "Sensor antwortet nicht. Litzen an 3V3, GND, SDA (GPIO6) und SCL (GPIO7) prüfen."; }
+    else if (acc.state === "calibrating") { cls = "hint"; txt = "Misst die Ruhe: 3 s nichts berühren, nicht ziehen."; }
+    else if (acc.noiseMg > 0 && acc.restMg > 3 * acc.noiseMg) { cls = "hint"; txt = `Ruhepegel ${fx1(acc.restMg / acc.noiseMg)}-mal so hoch wie das Sensorrauschen: Wackelt der Tisch, läuft Musik, brummt ein Kühlschrank? Die Erkennung geht trotzdem, aber weniger empfindlich.`; }
+    else if (!acc.flat) { cls = "hint"; txt = "Das Modul klebt schräg. Die Firmware gleicht das aus, flach ist trotzdem besser."; }
+    else txt = `✓ LIS2DW12 an I²C 0x${acc.address.toString(16).toUpperCase()} · Ruhe ${mg(acc.restMg)}`;
+  } else if (s.fault === "stuck_active") { cls = "hint err"; txt = "Dauersignal erkannt – Empfindlichkeit am Poti verringern oder Montage prüfen."; }
+  else if (!s.hasPulse) { cls = "hint"; txt = "Noch keine Erschütterung erkannt – Empfindlichkeit erhöhen oder Verkabelung prüfen."; }
   const st = $("sStatus");
-  if (s.fault === "stuck_active") { st.className = "hint err"; set(st, "Dauersignal erkannt – Empfindlichkeit am Poti verringern oder Montage prüfen."); }
-  else if (!s.hasPulse) { st.className = "hint"; set(st, "Noch keine Erschütterung erkannt – Empfindlichkeit erhöhen oder Verkabelung prüfen."); }
-  else { st.className = "hint ok"; set(st, "✓ Keine Auffälligkeiten"); }
+  if (st.className !== cls) st.className = cls;
+  set(st, txt);
+}
+function renderAccel(a, c) {
+  const ready = a.state === "ready";
+  const rest = a.restMg > 0 ? a.restMg : 0.01;
+  const ratio = a.levelMg / rest, peakR = a.peakMg / rest, thrR = c.thresholdPct / 100;
+  $("accFill").style.width = (ready ? ratioPos(ratio) : 0) + "%";
+  $("accThr").style.left = ratioPos(thrR) + "%";
+  $("accPk").style.left = ratioPos(peakR) + "%";
+  show("accPk", ready && peakR > 1.3);
+  $("accMeter").classList.toggle("over", a.active);
+  const rows = [
+    ["Jetzt", ready ? `${mg(a.levelMg)} · ${fx1(ratio)}×` : "–"],
+    ["Ruhe", a.state === "calibrating" ? "wird gemessen …" : ready ? mg(a.restMg) : "–"],
+    ["Schwelle", ready ? `${mg(a.thresholdMg)} · ${fx1(thrR)}×` : `${fx1(thrR)}×`],
+    ["Spitze (10 s)", ready ? `${mg(a.peakMg)} · ${fx1(peakR)}×` : "–"],
+  ];
+  const kv = $("accKv");
+  if (kv.children.length !== rows.length * 2) {
+    kv.textContent = "";
+    rows.forEach(() => { kv.appendChild(document.createElement("dt")); kv.appendChild(document.createElement("dd")); });
+  }
+  rows.forEach(([k, v], i) => { set(kv.children[2 * i], k); set(kv.children[2 * i + 1], v); });
+  const sug = Math.min(8, Math.max(1.5, Math.floor(peakR * 0.65 * 10) / 10));
+  let v = "";
+  if (ready) {
+    if (peakR < 1.3) v = "In den letzten 10 s kein Blubbern. Zieh einmal normal und schau dann hier.";
+    else if (peakR >= thrR * 1.5) v = `✓ Gut: ${fx1(peakR)} × Ruhe, klar über der Schwelle (${fx1(thrR)} ×).`;
+    else if (peakR >= thrR) v = `Knapp: ${fx1(peakR)} × bei Schwelle ${fx1(thrR)} ×. Für mehr Reserve Schwelle auf ${fx1(sug)} × senken.`;
+    else v = `Zu schwach: ${fx1(peakR)} × liegt unter der Schwelle ${fx1(thrR)} ×. Schwelle auf ${fx1(sug)} × senken.`;
+    if (peakR >= 1.3 && peakR < 2.3) v += " Das Signal ist schwach: Modul fester und direkt unter den Glasrand kleben oder „Alle Achsen“ testen.";
+  }
+  set("accVerdict", v);
+  if (!editing($("thR"))) $("thR").value = c.thresholdPct / 10;
+  const t = +$("thR").value / 10;
+  set("thV", fx1(t) + " × Ruhe");
+  set("thTxt", `Zug, wenn das Blubbern ${fx1(t)}-mal so stark ist wie die Ruhe${ready ? " (" + mg(rest * t) + ")" : ""}. Kleiner = empfindlicher. Standard 2,0 ×.`);
+  const seg = $("axSeg");
+  if (!seg.classList.contains("busy")) seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ax === c.sensorAxes)));
+  $("calBtn").disabled = a.state !== "ready";
+  set("calBtn", a.state === "calibrating" ? "Misst die Ruhe …" : "Ruhe neu messen (3 s)");
 }
 function initSensor() {
   $("tR").oninput = () => { $("tR").dataset.dirty = "1"; set("tV", sec2(+$("tR").value * 50)); set("tTxt", `Zug endet nach ${sec2(+$("tR").value * 50)} ohne Impuls`); };
   $("tR").onchange = () => { delete $("tR").dataset.dirty; set("tErr", ""); postConfig({tailMs: +$("tR").value * 50}, {ok: "Nachlaufzeit gespeichert", onError: e => set("tErr", e.message)}); };
   $("diag").onchange = () => postConfig({diagnostic: $("diag").checked}, {ok: $("diag").checked ? "Diagnosemodus an" : "Diagnosemodus aus"});
+  $("thR").oninput = () => { $("thR").dataset.dirty = "1"; set("thV", fx1(+$("thR").value / 10) + " × Ruhe"); };
+  $("thR").onchange = () => { delete $("thR").dataset.dirty; set("thErr", ""); postConfig({thresholdPct: +$("thR").value * 10}, {ok: "Schwelle: " + fx1(+$("thR").value / 10) + " × Ruhe", onError: e => set("thErr", e.message)}); };
+  $$("#axSeg button").forEach(b => {
+    b.onclick = async () => {
+      const seg = $("axSeg");
+      seg.classList.add("busy");
+      seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      await postConfig({sensorAxes: b.dataset.ax}, {ok: (b.dataset.ax === "all" ? "Alle Achsen" : "Senkrecht") + " – Ruhe wird neu gemessen"});
+      seg.classList.remove("busy");
+      render();
+    };
+  });
+  $("calBtn").onclick = () => post("/api/sensor/calibrate", {}, {ok: "Ruhe wird gemessen – 3 s nicht berühren"});
   $("resetSensor").onclick = async () => {
-    if (await confirmDlg("Sensor-Einstellungen zurücksetzen?", "Nachlaufzeit und Diagnosemodus auf Standard setzen?", "Zurücksetzen")) postConfig({reset: "sensor"}, {ok: "Standardwerte wiederhergestellt"});
+    if (await confirmDlg("Sensor-Einstellungen zurücksetzen?", "Nachlaufzeit, Diagnosemodus, Schwelle und Achsen auf Standard setzen?", "Zurücksetzen")) {
+      delete $("thR").dataset.dirty;
+      postConfig({reset: "sensor"}, {ok: "Standardwerte wiederhergestellt"});
+    }
   };
 }
 
@@ -969,6 +1078,7 @@ function renderSystem() {
     ["Firmware", y.fwVersion ? `${y.fwVersion}${y.build ? " (Build " + y.build + ")" : ""}` : na],
     ["Webserver", $("conn").dataset.s === "lost" ? "nicht erreichbar" : "läuft"],
     ["LEDs", y.ledCount != null ? String(y.ledCount) : na],
+    ["Sensor", sensorLine(S.sensor)],
     ["Modus", MODE_TXT[S.config.mode] || na],
     ["Laufzeit", uptime(S.uptimeMs)],
   ];
@@ -979,6 +1089,12 @@ function renderSystem() {
     rows.forEach(() => { kv.appendChild(document.createElement("dt")); kv.appendChild(document.createElement("dd")); });
   }
   rows.forEach(([k, v], i) => { set(kv.children[2 * i], k); set(kv.children[2 * i + 1], v); });
+}
+function sensorLine(s) {
+  const acc = accelOf(s);
+  if (acc) return `LIS2DW12 (I²C 0x${acc.address.toString(16).toUpperCase()})`;
+  const id = s.i2cChipId;
+  return "SW-420 (GPIO0)" + (id != null ? ` · an I²C Chip 0x${id.toString(16).toUpperCase()}, kein LIS2DW12` : "");
 }
 function initSystem() {
   $$("#pollRadio input").forEach(r => r.onchange = () => { pollMs = +r.value; poll(); });
