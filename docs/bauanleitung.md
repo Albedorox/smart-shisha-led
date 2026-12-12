@@ -266,7 +266,7 @@ Den LIS2DW12 stellst du in der Web-App ein, das Gehäuse bleibt zu. Beim SW-420 
 1. Powerbank anschließen. Das Gerät öffnet das offene WLAN **ShishaLed**.
 2. Mit dem Handy verbinden und **http://192.168.4.1** öffnen.
 3. Die Web-App hat unten die Reiter **Start** (laufender Zug, Ring, Modus), **Licht** (Modus, Dauerlichtfarbe, Helligkeit, Bereitschaftsglimmen), **Spieler** (Name), **Rangliste** und **Mehr** mit **Farbverlauf** (Zeit bis Gelb/Rot), **Sensor** (Pegel, Auslöseschwelle, Ruhe neu messen, Nachlaufzeit, Diagnosemodus), **System** und **Hilfe**. Auf breiten Bildschirmen stehen alle Bereiche in einer Seitenleiste.
-4. Alle Einstellungen, der Name und die Rangliste gehen beim Ausschalten verloren (bewusst, Lastenheft SYS-03). Nach dem Einschalten gelten die Standardwerte, auch für die Schwelle (2,0 × Ruhe).
+4. Alle Einstellungen, der Name und die Rangliste gehen beim Ausschalten verloren (bewusst, Lastenheft SYS-03). Nach dem Einschalten gelten die Standardwerte, auch für die Schwelle (4 × Ruhe).
 5. Nach dem Einschalten misst der LIS2DW12 etwa 4 s die Ruhe: Shisha in dieser Zeit nicht anfassen und nicht ziehen. Passiert es doch, korrigiert er sich nach ein paar Sekunden Ruhe selbst.
 
 ### 11a. Schwelle mit der Shisha einstellen (LIS2DW12)
@@ -284,7 +284,9 @@ Einmal am Aufstellort mit Wasser im Glas, dauert ca. 5 Minuten:
 
 Bewertung wie im Messtest (`docs/planung/12_vibrationssensor_bewertung.md`): Spitze beim Zug ab 3× Ruhe reicht mit Reserve, 2–3× reicht knapp. Unter 2× hilft festeres Kleben direkt unter dem Glasrand oder der Schalter **Alle Achsen**.
 
-Die Schwelle gilt bis zum Ausschalten. Den besten Wert kannst du als Standard in `ShishaLed/app_config.h` (`DEFAULT_THRESHOLD_PCT`, 200 = 2,0 ×) eintragen lassen.
+Die Schwelle gilt bis zum Ausschalten. Den besten Wert kannst du als Standard in `ShishaLed/app_config.h` (`DEFAULT_THRESHOLD_PCT`, 400 = 4 ×) eintragen lassen.
+
+Richtwerte aus dem ersten Feldtest (2026-12-12, Modul CJMCU-212 unter T1): normaler Zug **9–12 ×** Ruhe, starker Zug **18–25 ×**. Der Regler reicht von 1,5 × bis 40 × in Stufen von etwa 10 %, der Balken zeigt bis 64 ×.
 
 ## 12. Fehlersuche
 
@@ -306,7 +308,7 @@ Die Schwelle gilt bis zum Ausschalten. Den besten Wert kannst du als Standard in
 
 ## Annahmen
 
-- LIS2DW12: Erkennung an synthetischen Signalen getestet (Host-Tests), noch nicht an der echten Shisha. Standardschwelle 2,0 × Ruhe nach dem Messtest-Kriterium; Einstellung am Gerät nach Schritt 11a.
+- LIS2DW12: Feldtest 2026-12-12 an der echten Shisha: Erkennung sicher, normale Züge 9–12 ×, starke 18–25 × Ruhe. Standardschwelle darum 4 × (Reserve für lautere Umgebung, in der die Ruhe steigt); Feineinstellung am Gerät nach Schritt 11a.
 - LIS2DW12-Modul mit ca. 15 × 12 mm angenommen (Bild in Schritt 4a). Bei einem größeren Modul gilt: Außenkante 2–3 mm vor der Rille, Abstand zu den zwei Sensorstiften von T2 (rechts und links der Sensorstelle) mindestens 2 mm.
 - Sensorpolarität am echten Aufbau geprüft (2026-11-08): SW-420 in Ruhe LOW (DO-LED an), bei Vibration HIGH, daher `SENSOR_ACTIVE_LOW = false`.
 - Einschmelzmuttern: Bohrungen M2 Ø 3,2 durchgehend (4,4 mm) und M3 Ø 4,0, 4,5 mm tief (Coupon nicht getestet).

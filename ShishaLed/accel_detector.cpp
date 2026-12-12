@@ -254,7 +254,7 @@ void AccelDetector::finishWindow() {
 
   const float thr = st_.thresholdMg;
   const bool over = w > thr;
-  const bool shock = w > st_.restMg * ACCEL_SHOCK_RATIO;
+  const bool shock = w > st_.restMg * ACCEL_SHOCK_RATIO && w > thr * ACCEL_SHOCK_OVER_THR;
   st_.above = over;
   if (over) st_.aboveWindows++;
   onsetBits_ = (uint8_t)(((onsetBits_ << 1) | (over && !shock ? 1 : 0)) & ((1u << ACCEL_ONSET_SPAN) - 1));

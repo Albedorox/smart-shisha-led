@@ -6,7 +6,7 @@
 
 namespace app {
 
-constexpr const char* FW_VERSION  = "0.5.0";
+constexpr const char* FW_VERSION  = "0.5.1";
 constexpr const char* DEVICE_NAME = "Smart Shisha LED-Untersetzer";
 constexpr const char* AP_SSID     = "ShishaLed";  // offenes WLAN (Nutzer 2026-10-25, statt 06: Shisha-LED-Control)
 // Optionales WLAN-Passwort (WPA2). Leer = offenes Netz wie entschieden; sonst 8 bis 63 Zeichen,
@@ -46,7 +46,8 @@ constexpr uint8_t  ACCEL_REST_UPDATE    = 10;     // Median jede Sekunde neu
 constexpr uint8_t  ACCEL_ONSET_NEED     = 3;      // Zugbeginn: 3 …
 constexpr uint8_t  ACCEL_ONSET_SPAN     = 4;      // … von 4 Fenstern über der Schwelle
 constexpr float    ACCEL_HOLD_RATIO     = 0.75f;  // Zug hält, solange Pegel > 75 % der Schwelle
-constexpr float    ACCEL_SHOCK_RATIO    = 50.0f;  // Fenster > 50 × Ruhe = Stoß, startet keinen Zug
+constexpr float    ACCEL_SHOCK_RATIO    = 50.0f;  // Stoß, startet keinen Zug: Fenster > 50 × Ruhe …
+constexpr float    ACCEL_SHOCK_OVER_THR = 25.0f;  // … und > 25 × Schwelle (Feldtest: starke Züge bis 25 × Ruhe)
 constexpr uint8_t  ACCEL_GUARD_WINDOWS  = 10;     // 1 s nach Zugende nicht in den Ruhepegel
 constexpr uint16_t ACCEL_REBASE_WINDOWS = 600;    // 60 s ununterbrochen aktiv → Ruhepegel neu
 constexpr uint8_t  ACCEL_REBASE_SPAN    = 30;     // … aus den letzten 3 s
@@ -97,13 +98,13 @@ constexpr uint8_t  DEFAULT_STEADY_R   = 255;     // Warmweiß (D-07)
 constexpr uint8_t  DEFAULT_STEADY_G   = 160;
 constexpr uint8_t  DEFAULT_STEADY_B   = 60;
 constexpr bool     DEFAULT_IDLE_GLOW  = true;    // D-30
-constexpr uint16_t DEFAULT_THRESHOLD_PCT = 200;  // Schwelle = 2,0 × Ruhepegel (B0: ≥ 2 reicht knapp, ≥ 3 sicher)
+constexpr uint16_t DEFAULT_THRESHOLD_PCT = 400;  // Schwelle = 4,0 × Ruhepegel (Feldtest 2026-12-12: normaler Zug 9–12 ×, starker 18–25 ×)
 constexpr bool     DEFAULT_ALL_AXES      = false; // nur senkrecht (Blasen drücken senkrecht)
 
 constexpr int32_t YELLOW_MIN = 500,  YELLOW_MAX = 30000, YELLOW_STEP = 100;
 constexpr int32_t RED_MIN    = 600,  RED_MAX    = 60000, RED_STEP    = 100;
 constexpr int32_t RED_GAP    = 100;              // redMs >= yellowMs + RED_GAP
 constexpr int32_t TAIL_MIN   = 200,  TAIL_MAX   = 5000,  TAIL_STEP   = 50;
-constexpr int32_t THRESHOLD_MIN = 150, THRESHOLD_MAX = 800, THRESHOLD_STEP = 10;  // Prozent des Ruhepegels
+constexpr int32_t THRESHOLD_MIN = 150, THRESHOLD_MAX = 4000, THRESHOLD_STEP = 10;  // Prozent des Ruhepegels
 
 }  // namespace app

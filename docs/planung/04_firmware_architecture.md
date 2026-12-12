@@ -147,8 +147,8 @@ Der SW-420 erkennt das Blubbern nicht zuverlässig (Bewertung in [12](12_vibrati
 Ablauf der Erkennung:
 
 1. **Ruhe:** nach dem Start 3 s Kalibrierung, danach laufend der Median der letzten 100 ruhigen Fenster (alle 10 Fenster neu). Untergrenze 0,05 mg.
-2. **Schwelle** = Ruhe × `thresholdPct` / 100 (Standard 200 %, einstellbar 150–800 %).
-3. **Einsatz:** 3 von 4 Fenstern über der Schwelle. Fenster über 50 × Ruhe gelten als Stoß und zählen nicht. Der Zugbeginn wird auf das erste Fenster über der Schwelle zurückdatiert (`onsetAgoMs`, höchstens 1 s), damit die Zugdauer nicht um die Einsatzprüfung zu kurz ist.
+2. **Schwelle** = Ruhe × `thresholdPct` / 100 (Standard 400 %, einstellbar 150–4.000 %). Feldtest 2026-12-12: normaler Zug 9–12 × Ruhe, starker 18–25 ×.
+3. **Einsatz:** 3 von 4 Fenstern über der Schwelle. Fenster über 50 × Ruhe **und** über 25 × Schwelle gelten als Stoß und zählen nicht (die zweite Bedingung seit FW 0.5.1, damit sehr starke Züge bei hoher Schwelle nicht als Stoß verworfen werden). Der Zugbeginn wird auf das erste Fenster über der Schwelle zurückdatiert (`onsetAgoMs`, höchstens 1 s), damit die Zugdauer nicht um die Einsatzprüfung zu kurz ist.
 4. **Halten:** aktiv, solange der Pegel über 75 % der Schwelle liegt. Nach dem Ende fließt 1 s lang nichts in die Ruhe ein (Nachklingen des Glases).
 5. **Selbstkorrektur:** Ist der Pegel 60 s ununterbrochen aktiv, wird der Median der letzten 3 s als neue Ruhe übernommen (z. B. Musik eingeschaltet). Die Zugbegrenzung `maxPullMs` greift unabhängig davon.
 

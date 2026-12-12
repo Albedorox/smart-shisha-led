@@ -312,7 +312,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
     <div class="row between"><div class="indicator" id="sInd"><span class="lamp"></span><span id="sIndTxt">Ruhe</span></div><span class="chip" id="sType">Sensor</span></div>
     <div id="accWrap" class="hidden">
       <div class="meter" id="accMeter" aria-hidden="true"><span class="fill" id="accFill"></span><span class="pk" id="accPk"></span><span class="thr" id="accThr"></span></div>
-      <div class="barlbl"><span style="left:20%">1×</span><span style="left:40%">2×</span><span style="left:60%">4×</span><span style="left:80%">8×</span><span style="left:100%;transform:translateX(-100%)">16×</span></div>
+      <div class="barlbl"><span style="left:14.29%">1×</span><span style="left:28.57%">2×</span><span style="left:42.86%">4×</span><span style="left:57.14%">8×</span><span style="left:71.43%">16×</span><span style="left:85.71%">32×</span><span style="left:100%;transform:translateX(-100%)">64×</span></div>
       <p class="muted small" style="margin:0">Balken: Pegel als Vielfaches der Ruhe · rot: Schwelle · weiß: Spitze der letzten 10 s</p>
       <dl class="kv num" style="margin-top:8px" id="accKv"></dl>
       <p class="small" style="margin:8px 0 0" id="accVerdict"></p>
@@ -323,7 +323,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
   </div>
   <div id="accSettings" class="hidden">
     <h2>Auslöseschwelle</h2>
-    <div class="row"><input type="range" id="thR" min="15" max="80" aria-label="Auslöseschwelle"><span class="num" id="thV" style="width:5.5em;flex:none;text-align:right"></span></div>
+    <div class="row"><input type="range" id="thR" min="0" max="29" step="1" aria-label="Auslöseschwelle"><span class="num" id="thV" style="width:5.5em;flex:none;text-align:right"></span></div>
     <p class="muted small" id="thTxt"></p>
     <div class="field-err" id="thErr"></div>
     <h2>Achsen</h2>
@@ -1190,8 +1190,12 @@ function initGradient() {
 // ----- Sensor -----
 const fx1 = v => v.toFixed(1).replace(".", ",");
 const mg = v => v.toFixed(2).replace(".", ",") + " mg";
-// Lage auf dem Pegelbalken: logarithmisch, 0,5× … 16× Ruhe
-const ratioPos = r => Math.max(0, Math.min(100, (Math.log2(Math.max(r, 0.5)) + 1) * 20));
+// Lage auf dem Pegelbalken: logarithmisch, 0,5× … 64× Ruhe (7 Oktaven)
+const ratioPos = r => Math.max(0, Math.min(100, (Math.log2(Math.max(r, 0.5)) + 1) * 100 / 7));
+// Schwellen-Stufen in Prozent der Ruhe: je ca. 10 % Abstand, unten gröber, oben feiner als lineare 0,1er-Schritte
+const TH_STEPS = [150, 160, 180, 200, 220, 250, 280, 300, 350, 400, 450, 500, 550, 600, 700, 800, 900, 1000, 1100, 1200, 1400, 1600, 1800, 2000, 2200, 2500, 2800, 3000, 3500, 4000];
+const thIdx = pct => { let b = 0; TH_STEPS.forEach((v, i) => { if (Math.abs(Math.log(v / pct)) < Math.abs(Math.log(TH_STEPS[b] / pct))) b = i; }); return b; };
+const fxR = v => v >= 10 ? String(Math.round(v)) : fx1(v);
 function accelOf(s) { return s.type === "lis2dw12" && s.accel ? s.accel : null; }
 function renderSensor() {
   const s = S.sensor, c = S.config, acc = accelOf(s);
@@ -1237,10 +1241,10 @@ function renderAccel(a, c) {
   show("accPk", ready && peakR > 1.3);
   $("accMeter").classList.toggle("over", a.active);
   const rows = [
-    ["Jetzt", ready ? `${mg(a.levelMg)} · ${fx1(ratio)}×` : "–"],
+    ["Jetzt", ready ? `${mg(a.levelMg)} · ${fxR(ratio)}×` : "–"],
     ["Ruhe", a.state === "calibrating" ? "wird gemessen …" : ready ? mg(a.restMg) : "–"],
-    ["Schwelle", ready ? `${mg(a.thresholdMg)} · ${fx1(thrR)}×` : `${fx1(thrR)}×`],
-    ["Spitze (10 s)", ready ? `${mg(a.peakMg)} · ${fx1(peakR)}×` : "–"],
+    ["Schwelle", ready ? `${mg(a.thresholdMg)} · ${fxR(thrR)}×` : `${fxR(thrR)}×`],
+    ["Spitze (10 s)", ready ? `${mg(a.peakMg)} · ${fxR(peakR)}×` : "–"],
   ];
   const kv = $("accKv");
   if (kv.children.length !== rows.length * 2) {
@@ -1248,20 +1252,23 @@ function renderAccel(a, c) {
     rows.forEach(() => { kv.appendChild(document.createElement("dt")); kv.appendChild(document.createElement("dd")); });
   }
   rows.forEach(([k, v], i) => { set(kv.children[2 * i], k); set(kv.children[2 * i + 1], v); });
-  const sug = Math.min(8, Math.max(1.5, Math.floor(peakR * 0.65 * 10) / 10));
+  // Vorschlag: größte Stufe bis 65 % der Spitze
+  const sug = TH_STEPS.filter(v => v <= peakR * 65).pop() / 100 || 1.5;
   let v = "";
   if (ready) {
     if (peakR < 1.3) v = "In den letzten 10 s kein Blubbern. Zieh einmal normal und schau dann hier.";
-    else if (peakR >= thrR * 1.5) v = `✓ Gut: ${fx1(peakR)} × Ruhe, klar über der Schwelle (${fx1(thrR)} ×).`;
-    else if (peakR >= thrR) v = `Knapp: ${fx1(peakR)} × bei Schwelle ${fx1(thrR)} ×. Für mehr Reserve Schwelle auf ${fx1(sug)} × senken.`;
-    else v = `Zu schwach: ${fx1(peakR)} × liegt unter der Schwelle ${fx1(thrR)} ×. Schwelle auf ${fx1(sug)} × senken.`;
+    else if (peakR >= thrR * 3) v = `✓ Gut: ${fxR(peakR)} × Ruhe, weit über der Schwelle (${fxR(thrR)} ×). Lösen Schlauch-Anfassen oder Antippen Züge aus: Schwelle anheben, aber höchstens auf ⅔ der Spitze deines schwächsten normalen Zugs.`;
+    else if (peakR >= thrR * 1.5) v = `✓ Gut: ${fxR(peakR)} × Ruhe, klar über der Schwelle (${fxR(thrR)} ×).`;
+    else if (peakR >= thrR) v = `Knapp: ${fxR(peakR)} × bei Schwelle ${fxR(thrR)} ×. Für mehr Reserve Schwelle auf ${fxR(sug)} × senken.`;
+    else v = `Zu schwach: ${fxR(peakR)} × liegt unter der Schwelle ${fxR(thrR)} ×. Schwelle auf ${fxR(sug)} × senken.`;
     if (peakR >= 1.3 && peakR < 2.3) v += " Das Signal ist schwach: Modul fester und direkt unter den Glasrand kleben oder „Alle Achsen“ testen.";
   }
   set("accVerdict", v);
-  if (!editing($("thR"))) $("thR").value = c.thresholdPct / 10;
-  const t = +$("thR").value / 10;
-  set("thV", fx1(t) + " × Ruhe");
-  set("thTxt", `Zug, wenn das Blubbern ${fx1(t)}-mal so stark ist wie die Ruhe${ready ? " (" + mg(rest * t) + ")" : ""}. Kleiner = empfindlicher. Standard 2,0 ×.`);
+  const ed = editing($("thR"));
+  if (!ed) $("thR").value = thIdx(c.thresholdPct);
+  const t = ed ? TH_STEPS[+$("thR").value] / 100 : thrR;
+  set("thV", fxR(t) + " × Ruhe");
+  set("thTxt", `Zug, wenn das Blubbern ${fxR(t)}-mal so stark ist wie die Ruhe${ready ? " (" + mg(rest * t) + ")" : ""}. Kleiner = empfindlicher. Standard 4 ×, normale Züge liegen bei etwa 8 bis 25 ×.`);
   const seg = $("axSeg");
   if (!seg.classList.contains("busy")) seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ax === c.sensorAxes)));
   $("calBtn").disabled = a.state !== "ready";
@@ -1271,8 +1278,8 @@ function initSensor() {
   $("tR").oninput = () => { $("tR").dataset.dirty = "1"; set("tV", sec2(+$("tR").value * 50)); set("tTxt", `Zug endet nach ${sec2(+$("tR").value * 50)} ohne ${S && accelOf(S.sensor) ? "Blubbern" : "Impuls"}`); };
   $("tR").onchange = () => { delete $("tR").dataset.dirty; set("tErr", ""); postConfig({tailMs: +$("tR").value * 50}, {ok: "Nachlaufzeit gespeichert", onError: e => set("tErr", e.message)}); };
   $("diag").onchange = () => postConfig({diagnostic: $("diag").checked}, {ok: $("diag").checked ? "Diagnosemodus an" : "Diagnosemodus aus"});
-  $("thR").oninput = () => { $("thR").dataset.dirty = "1"; set("thV", fx1(+$("thR").value / 10) + " × Ruhe"); };
-  $("thR").onchange = () => { delete $("thR").dataset.dirty; set("thErr", ""); postConfig({thresholdPct: +$("thR").value * 10}, {ok: "Schwelle: " + fx1(+$("thR").value / 10) + " × Ruhe", onError: e => set("thErr", e.message)}); };
+  $("thR").oninput = () => { $("thR").dataset.dirty = "1"; set("thV", fxR(TH_STEPS[+$("thR").value] / 100) + " × Ruhe"); };
+  $("thR").onchange = () => { delete $("thR").dataset.dirty; set("thErr", ""); const pct = TH_STEPS[+$("thR").value]; postConfig({thresholdPct: pct}, {ok: "Schwelle: " + fxR(pct / 100) + " × Ruhe", onError: e => set("thErr", e.message)}); };
   $$("#axSeg button").forEach(b => {
     b.onclick = async () => {
       const seg = $("axSeg");
