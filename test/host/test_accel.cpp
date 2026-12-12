@@ -117,6 +117,19 @@ struct AccelSim {
     const double rest = acc.status().restMg;
     bubble(sec, rest * std::sqrt(ratio * ratio - 1), dir);
   }
+
+  // Unruhiges Blubbern wie im Feldtest: Stärke springt alle 50 ms zufällig zwischen 0,3 und
+  // 1,8 × Mittel, einzelne Fenster liegen damit weit über dem geglätteten Pegel.
+  void bubbleBursty(double sec, double ratio) {
+    static const double unit = waveRms();
+    const double rest = acc.status().restMg;
+    const double k = rest * std::sqrt(ratio * ratio - 1) / unit;
+    double f = 1;
+    for (int i = 0; i < (int)(sec * FS); i++) {
+      if (i % 20 == 0) f = 0.3 + 1.5 * rng.uni();
+      sample({0, 0, f * k * wave(t())});
+    }
+  }
 };
 
 }  // namespace
@@ -375,4 +388,53 @@ TEST("Zugerkennung: Beginn wird um onsetAgoMs zurückdatiert, höchstens 1 s") {
   PullRecord r;
   CHECK(f.takeCompletedPull(&r));
   CHECK_EQ(r.durationMs, 1300);
+}
+
+TEST("Feldtest: Standardschwelle erkennt normalen Zug (9 × Ruhe), Klopfer nicht") {
+  for (uint64_t seed = 1; seed <= 3; seed++) {
+    AccelSim s(app::DEFAULT_THRESHOLD_PCT, false, seed);
+    s.quiet(10);
+    for (int i = 0; i < 6; i++) {
+      s.knock(20 + 60 * i);
+      s.quiet(1.5);
+    }
+    CHECK_EQ(s.starts, 0);
+    const uint32_t t0 = s.nowMs();
+    s.bubbleBursty(3, 9);
+    s.quiet(4);
+    CHECK_EQ(s.starts, 1);
+    CHECK_EQ(s.pulls.size(), 1);
+    CHECK(s.firstActiveMs >= t0 && s.firstActiveMs - t0 <= 600);
+  }
+}
+
+TEST("Feldtest: starker Zug (25 × Ruhe, unruhig) wird nicht als Stoß verworfen") {
+  for (uint64_t seed = 1; seed <= 3; seed++) {
+    AccelSim s(app::DEFAULT_THRESHOLD_PCT, false, seed);
+    s.quiet(10);
+    const uint32_t t0 = s.nowMs();
+    s.bubbleBursty(4, 25);
+    s.quiet(4);
+    CHECK_EQ(s.starts, 1);
+    CHECK_EQ(s.pulls.size(), 1);
+    CHECK(s.firstActiveMs >= t0 && s.firstActiveMs - t0 <= 600);
+    CHECK(s.acc.status().peakMg > 15.0f * s.acc.status().restMg);
+  }
+}
+
+TEST("Feldtest: hohe Schwelle (12 ×) und Spitzen über 40 × Ruhe") {
+  AccelSim s(1200);
+  s.quiet(10);
+  s.bubbleBursty(3, 9);  // unter der Schwelle
+  s.quiet(3);
+  CHECK_EQ(s.starts, 0);
+  for (int i = 0; i < 5; i++) {
+    const uint32_t t0 = s.nowMs();
+    s.bubbleBursty(3, 40);
+    s.quiet(4);
+    CHECK_EQ(s.starts, 1 + i);
+    CHECK(s.firstActiveMs >= t0 && s.firstActiveMs - t0 <= 600);
+    s.everActive = false;
+  }
+  CHECK_EQ(s.pulls.size(), 5);
 }

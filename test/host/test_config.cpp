@@ -152,11 +152,11 @@ TEST("Konfiguration: Reset je Bereich (06 §5.2)") {
   CHECK(sameConfig(m.get(), Config()));
 }
 
-TEST("Konfiguration: Sensorschwelle 150 … 800 % in 10er-Schritten, Achsenwahl, Reset Sensor") {
+TEST("Konfiguration: Sensorschwelle 150 … 4000 % in 10er-Schritten, Achsenwahl, Reset Sensor") {
   ConfigManager m;
-  CHECK_EQ(m.get().thresholdPct, 200);
+  CHECK_EQ(m.get().thresholdPct, 400);
   CHECK(!m.get().allAxes);
-  const int32_t bad[] = {140, 810, 205, 0, -200};
+  const int32_t bad[] = {140, 4010, 205, 0, -200, 70000};
   for (int32_t v : bad) {
     ConfigPatch p;
     p.hasThresholdPct = true;
@@ -178,7 +178,11 @@ TEST("Konfiguration: Sensorschwelle 150 … 800 % in 10er-Schritten, Achsenwahl,
   CHECK(std::string(configFieldName(ConfigField::SensorAxes)) == "sensorAxes");
   m.reset(ResetScope::Lighting);
   CHECK_EQ(m.get().thresholdPct, 350);
+  p.thresholdPct = 4000;
+  p.hasAllAxes = false;
+  CHECK(m.apply(p).ok());
+  CHECK_EQ(m.get().thresholdPct, 4000);
   m.reset(ResetScope::Sensor);
-  CHECK_EQ(m.get().thresholdPct, 200);
+  CHECK_EQ(m.get().thresholdPct, 400);
   CHECK(!m.get().allAxes);
 }

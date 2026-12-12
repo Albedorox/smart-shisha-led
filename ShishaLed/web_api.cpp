@@ -184,7 +184,7 @@ const char* rangeMessage(ConfigField f) {
     case ConfigField::YellowMs: return "Zeit bis Gelb: 0,5 bis 30,0 s in Schritten von 0,1 s.";
     case ConfigField::RedMs: return "Zeit bis Rot: 0,6 bis 60,0 s in Schritten von 0,1 s.";
     case ConfigField::TailMs: return "Nachlaufzeit: 0,20 bis 5,00 s in Schritten von 0,05 s.";
-    case ConfigField::ThresholdPct: return "Schwelle: 150 bis 800 % des Ruhepegels in Schritten von 10 %.";
+    case ConfigField::ThresholdPct: return "Schwelle: 150 bis 4000 % des Ruhepegels in Schritten von 10 %.";
     default: return "Wert außerhalb des Bereichs.";
   }
 }

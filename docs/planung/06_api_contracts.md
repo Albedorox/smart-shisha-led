@@ -90,7 +90,7 @@ Zentrale Statusabfrage, Polling standardmäßig alle 250 ms (nur solange die Sei
     "steadyColor": { "r": 255, "g": 160, "b": 60 },
     "diagnostic": false,
     "idleGlow": true,
-    "thresholdPct": 200,
+    "thresholdPct": 400,
     "sensorAxes": "vertical"
   },
   "configVersion": 4,
@@ -110,7 +110,7 @@ Zentrale Statusabfrage, Polling standardmäßig alle 250 ms (nur solange die Sei
       "active": false,
       "levelMg": 0.84,
       "restMg": 0.81,
-      "thresholdMg": 1.62,
+      "thresholdMg": 3.24,
       "peakMg": 3.9,
       "noiseMg": 0.45,
       "flat": true,
@@ -226,7 +226,7 @@ Beliebige Teilmenge (mindestens ein Feld):
 | `tailMs` | Integer | 200–5.000, Vielfaches von 50 | – |
 | `diagnostic` | Boolean | – | – |
 | `idleGlow` | Boolean | – | Bereitschaftsglimmen im Smart-Modus |
-| `thresholdPct` | Integer | 150–800, Vielfaches von 10 | Auslöseschwelle des LIS2DW12 in Prozent der Ruhe (200 = 2,0 ×); beim SW-420 ohne Wirkung |
+| `thresholdPct` | Integer | 150–4.000, Vielfaches von 10 | Auslöseschwelle des LIS2DW12 in Prozent der Ruhe (Standard 400 = 4 ×; seit FW 0.5.1, vorher 150–800, Standard 200); beim SW-420 ohne Wirkung. Die Web-App bietet 30 Stufen mit je ca. 10 % Abstand an |
 | `sensorAxes` | String | `vertical`, `all` | `vertical`: nur senkrecht zur Lage (rauschärmer), `all`: Betrag aller drei Achsen. Ein Wechsel misst die Ruhe neu |
 
 Bereiche siehe D-09.
