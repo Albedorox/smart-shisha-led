@@ -274,6 +274,32 @@ void handleStatus() {
   sendJson(200, doc);
 }
 
+// Schlanker Live-Zustand für das Minispiel: wird alle ~80 ms abgefragt, darum nur das Nötigste.
+// "active" ist der rohe Blubber-Zustand ohne Nachlaufzeit, damit der Vogel beim Aufhören sofort sinkt.
+void handleLive() {
+  if (!requireMethod(HTTP_GET, "GET")) return;
+  const uint32_t now = millis();
+  JsonDocument doc;
+  doc["ok"] = true;
+  if (accel::present()) {
+    const AccelSnapshot a = accel::snapshot();
+    doc["active"] = a.st.active && !a.lost;
+    if (!a.lost && a.st.thresholdMg > 0) {
+      float r = a.st.levelMg / a.st.thresholdMg;  // 1,0 = genau auf der Schwelle
+      if (!(r >= 0 && r < 1000)) r = 0;            // auch NaN
+      doc["level"] = serialized(String(r, 2));
+    } else {
+      doc["level"] = nullptr;
+    }
+  } else {
+    doc["active"] = ctx->det.diag(now, ctx->up.ms()).levelActive;
+    doc["level"] = nullptr;
+  }
+  doc["pull"] = ctx->det.state().active;
+  doc["seq"] = ctx->det.state().seq;
+  sendJson(200, doc);
+}
+
 void handleLeaderboard() {
   if (!requireMethod(HTTP_GET, "GET")) return;
   JsonDocument doc;
@@ -472,6 +498,7 @@ void webBegin(WebContext* c) {
   server.collectHeaders(headers, 2);
   server.on("/", HTTP_ANY, handleRoot);
   server.on("/api/status", HTTP_ANY, handleStatus);
+  server.on("/api/live", HTTP_ANY, handleLive);
   server.on("/api/leaderboard", HTTP_ANY, handleLeaderboard);
   server.on("/api/config", HTTP_ANY, handleConfig);
   server.on("/api/name", HTTP_ANY, handleName);
