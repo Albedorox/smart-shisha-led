@@ -183,6 +183,15 @@ nav.tabs [aria-current=page]{color:var(--accent)}
   .toast{bottom:24px}
   body.sub .back{display:none}
 }
+.game{position:relative;border-radius:var(--r);overflow:hidden;background:#0b1020;margin-bottom:12px;touch-action:none;user-select:none;-webkit-user-select:none}
+.game canvas{display:block;width:100%}
+.g-hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px;pointer-events:none}
+.g-score{font-size:2.2rem;font-weight:700;text-shadow:0 2px 6px #000a}
+.g-in{display:inline-flex;align-items:center;gap:6px;background:#0008;border-radius:999px;padding:4px 10px;font-size:.8rem;color:var(--muted)}
+.g-in .dot{width:10px;height:10px;border-radius:50%;background:#555}
+.g-in.on{color:var(--text)}.g-in.on .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
+.g-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#0b1020d9;border:1px solid var(--line);border-radius:12px;padding:14px 18px;text-align:center;pointer-events:none;width:max-content;max-width:86%}
+.g-msg b{display:block;font-size:1.15rem;margin-bottom:4px}.g-msg span{font-size:.85rem;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -229,6 +238,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
     <svg class="hist" id="hist" viewBox="0 0 320 132" role="img" aria-label="Dauer der letzten Züge"></svg>
     <div class="stats"><div><b id="stAvg">–</b><span>Schnitt</span></div><div><b id="stBest">–</b><span id="stBestBy">Rekord</span></div><div><b id="stTotal">–</b><span>gesamt gezogen</span></div></div>
   </div>
+  <a class="link" href="#/spiel">🐦 Minispiel Rauchvogel: mit dem Zug fliegen</a>
   <div class="row"><span class="muted">Spieler:</span><a class="chip" href="#/spieler" id="playerChip" style="text-decoration:none;color:var(--text)">Unbekannt ✎</a></div>
 </section>
 
@@ -385,6 +395,18 @@ nav.tabs [aria-current=page]{color:var(--accent)}
   <details><summary>Sicherheit und Pflege</summary><div><p>Nur 5-V-USB-Netzteil oder Powerbank verwenden. Kabel nicht unter Zug setzen. Untersetzer nicht in Wasser tauchen, nur feucht abwischen. Keine Kohle oder heißen Teile auf den Untersetzer legen.</p><p>Offenes WLAN: Jedes verbundene Gerät kann Einstellungen ändern.</p><p>Die LED-Vorschau zeigt die berechnete Ausgabe; die echte Farbe hängt von den LEDs ab.</p></div></details>
   <p class="small muted num" style="margin-top:16px" id="helpVer">Firmware –</p>
 </section>
+
+<!-- 9 Spiel -->
+<section data-route="spiel" data-title="Rauchvogel" data-sub>
+  <div class="game" id="game">
+    <canvas id="gameC" aria-label="Minispiel Rauchvogel: Ziehen lässt den Vogel steigen, Aufhören lässt ihn sinken"></canvas>
+    <div class="g-hud"><span class="g-score num" id="gScore">0</span><span class="g-in" id="gIn"><span class="dot"></span><span id="gInTxt">Kein Zug</span></span></div>
+    <div class="g-msg" id="gMsg"><b id="gMsgT">Zieh an der Shisha!</b><span id="gMsgX">Zug = Vogel steigt, aufhören = Vogel sinkt.</span></div>
+  </div>
+  <div class="stats" style="margin-bottom:12px"><div><b class="num" id="gBest">0</b><span>Bestwert</span></div><div><b class="num" id="gLast">–</b><span>Letzte Runde</span></div><div><b class="num" id="gRounds">0</b><span>Runden</span></div></div>
+  <p class="small muted">Gesteuert wird mit dem Sensor im Untersetzer: Solange es blubbert, steigt der Vogel, danach sinkt er. Ohne Untersetzer oder zum Üben: Finger auf das Spielfeld halten oder Leertaste. Der Bestwert wird nur auf diesem Handy gespeichert. Der Sensor reagiert mit etwa 0,3–0,5 s Verzögerung, darum früh ziehen und früh loslassen.</p>
+  <p class="small muted">ⓘ Jeder Zug zählt wie gewohnt auch für die Rangliste.</p>
+</section>
 </main>
 
 <nav class="tabs" aria-label="Hauptnavigation">
@@ -395,6 +417,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
     <li><a href="#/rangliste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V11M12 21V4M19 21v-7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Rangliste</a></li>
     <li class="extra"><a href="#/farbverlauf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c4 0 5-12 9-12s5 12 9 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Farbverlauf</a></li>
     <li class="extra"><a href="#/sensor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l2-6 4 12 3-9 2 3h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Sensor</a></li>
+    <li class="extra"><a href="#/spiel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13c2-4 6-5 9-3l4-3-1 5c2 2 1 6-3 7-4 1-8-1-9-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="14" cy="12" r="1" fill="currentColor"/></svg>Spiel</a></li>
     <li class="extra"><a href="#/system"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>System</a></li>
     <li class="extra"><a href="#/hilfe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Hilfe</a></li>
     <li class="more"><button type="button" id="moreBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>Mehr</button></li>
@@ -402,7 +425,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
 </nav>
 <div class="sheet-bg hidden" id="sheetBg"></div>
 <div class="sheet hidden" id="sheet" role="dialog" aria-label="Weitere Bereiche">
-  <a href="#/farbverlauf">Farbverlauf</a><a href="#/sensor">Sensor</a><a href="#/system">System</a><a href="#/hilfe">Hilfe</a>
+  <a href="#/farbverlauf">Farbverlauf</a><a href="#/sensor">Sensor</a><a href="#/spiel">Spiel</a><a href="#/system">System</a><a href="#/hilfe">Hilfe</a>
 </div>
 <div class="dlg-bg hidden" id="dlgBg"><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgT" aria-describedby="dlgX"><h3 id="dlgT"></h3><p class="muted" id="dlgX"></p><div class="btns"><button class="btn" type="button" id="dlgNo">Abbrechen</button><button class="btn danger" type="button" id="dlgYes"></button></div></div></div>
 <canvas class="fxc hidden" id="fxc" aria-hidden="true"></canvas>
@@ -413,8 +436,8 @@ nav.tabs [aria-current=page]{color:var(--accent)}
 "use strict";
 const $ = id => document.getElementById(id);
 const $$ = sel => Array.from(document.querySelectorAll(sel));
-const ROUTES = ["start", "licht", "spieler", "rangliste", "farbverlauf", "sensor", "system", "hilfe"];
-const MORE = ["farbverlauf", "sensor", "system", "hilfe"];
+const ROUTES = ["start", "licht", "spieler", "rangliste", "farbverlauf", "sensor", "system", "hilfe", "spiel"];
+const MORE = ["farbverlauf", "sensor", "system", "hilfe", "spiel"];
 const MODE_TXT = {smart: "Smart", steady: "Dauerlicht", off: "Aus"};
 const MODE_EXPL = {smart: "Leuchtet nur beim Zug, Farbe nach Zugdauer.", steady: "Feste Farbe, Messung läuft weiter.", off: "LEDs aus, Messung läuft weiter."};
 const SWATCHES = [["Warmweiß", 255, 160, 60], ["Weiß", 255, 255, 255], ["Rot", 255, 0, 0], ["Orange", 255, 100, 0], ["Gelb", 255, 220, 0], ["Grün", 0, 255, 0], ["Cyan", 0, 255, 255], ["Blau", 0, 60, 255]];
@@ -538,6 +561,7 @@ function route() {
   closeSheet();
   if (dlgCancel) dlgCancel();
   if (r === "rangliste") loadLeaderboard();
+  Game.setVisible(r === "spiel");
   window.scrollTo(0, 0);
   if (S) render();
 }
@@ -1337,6 +1361,213 @@ function initSystem() {
     }
   };
 }
+
+// ---------- Spiel „Rauchvogel“ ----------
+// Steuerung über den Sensor: GET /api/live liefert den rohen Blubber-Zustand (ohne Nachlaufzeit).
+// Zug → Vogel steigt, kein Zug → Vogel sinkt. Finger/Leertaste als Ersatz zum Üben.
+const Game = (() => {
+  const H = 480;                       // logische Höhe; Breite folgt dem Seitenverhältnis
+  const BIRD_X = 0.27, BIRD_R = 13;
+  const V_UP = -150, V_DOWN = 140;     // Zielgeschwindigkeiten px/s
+  const TAU = 0.22;                    // Annäherung an die Zielgeschwindigkeit (s)
+  const COL_W = 58, SPACING = 235;
+  const LIVE_MS = 80, LIVE_STALE_MS = 700;
+  const BEST_KEY = "shishaled.rauchvogel.best";
+  const cv = $("gameC"), ctx = cv.getContext("2d");
+  let W = 360, scale = 1, visible = false, raf = 0, last = 0, liveT = 0, liveBusy = false;
+  let sensorOn = false, sensorAt = 0, finger = false, keyDown = false;
+  let state = "ready", lockUntil = 0, wasInput = false, rounds = 0;
+  let best = 0;
+  try { best = +localStorage.getItem(BEST_KEY) || 0; } catch (e) { /* privater Modus */ }
+  let bird, cols, puffs, stars, score, speed, dist, t;
+
+  function reset() {
+    bird = {y: H * 0.45, vy: 0, wing: 0};
+    cols = []; puffs = []; score = 0; speed = 88; dist = 0; t = 0;
+    set("gScore", "0");
+  }
+  function makeStars() {
+    stars = [];
+    for (let i = 0; i < 40; i++) stars.push({x: Math.random(), y: Math.random() * 0.8, r: Math.random() * 1.3 + 0.3, p: Math.random() * 6});
+  }
+  function gapFor(n) { return Math.max(165, 215 - n * 2); }
+  function addCol(x) {
+    const prev = cols.length ? cols[cols.length - 1].gy : H * 0.45;
+    const g = gapFor(score + cols.length);
+    const lo = 40 + g / 2, hi = H - 50 - g / 2;
+    // Nicht zu weit vom vorigen Spalt, weil der Sensor träge ist
+    const gy = Math.max(lo, Math.min(hi, prev + (Math.random() * 2 - 1) * 120));
+    cols.push({x, gy, g, passed: false, hue: 190 + Math.random() * 120});
+  }
+  function resize() {
+    const box = cv.parentElement.getBoundingClientRect();
+    const cssW = Math.max(240, box.width);
+    const cssH = Math.max(320, Math.min(cssW * 4 / 3, window.innerHeight - 250));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.style.height = cssH + "px";
+    cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
+    scale = cv.height / H; W = cv.width / scale;
+    if (!stars) makeStars();
+  }
+  const input = () => finger || keyDown || (sensorOn && performance.now() - sensorAt < LIVE_STALE_MS);
+
+  async function pollLive() {
+    if (!visible || liveBusy || document.visibilityState === "hidden") return;
+    liveBusy = true;
+    try {
+      const j = await getJson("/api/live", 600);
+      sensorOn = !!j.active; sensorAt = performance.now();
+    } catch (e) { sensorOn = false; }
+    liveBusy = false;
+  }
+  function msg(title, text) {
+    if (title === null) { show("gMsg", false); return; }
+    set("gMsgT", title); set("gMsgX", text); show("gMsg", true);
+  }
+  function start() { reset(); state = "play"; msg(null); addCol(W + 40); }
+  function over() {
+    state = "over"; rounds++;
+    lockUntil = performance.now() + 1500;
+    const rec = score > best;
+    if (rec) { best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* egal */ } }
+    set("gBest", String(best)); set("gLast", String(score)); set("gRounds", String(rounds));
+    msg(rec && score > 0 ? "🏆 Neuer Bestwert: " + score : "Abgestürzt – " + score + " Punkte", "Kurz Pause, dann neu ziehen.");
+    if (navigator.vibrate) navigator.vibrate(rec ? [60, 40, 60] : 120);
+  }
+
+  function step(dt) {
+    t += dt;
+    const up = input();
+    if (state === "ready") {
+      bird.y = H * 0.45 + Math.sin(t * 2.2) * 10; bird.wing += dt * 8;
+      if (up) start();
+      wasInput = up;
+      return;
+    }
+    if (state === "over") {
+      if (bird.y < H - 30) { bird.vy = Math.min(bird.vy + 900 * dt, 420); bird.y = Math.min(H - 30, bird.y + bird.vy * dt); }
+      // Neue Runde erst nach der Sperre und mit einem neuen Zug (nicht mit dem alten weiter)
+      if (performance.now() > lockUntil) {
+        set("gMsgX", "Zieh an der Shisha (oder Finger drauf) für die nächste Runde.");
+        if (up && !wasInput) start();
+      }
+      wasInput = up;
+      return;
+    }
+    wasInput = up;
+    // Vogel: Annäherung an die Zielgeschwindigkeit, fühlt sich weich an und verzeiht die Sensorverzögerung
+    const target = up ? V_UP : V_DOWN;
+    bird.vy += (target - bird.vy) * Math.min(1, dt / TAU);
+    bird.y += bird.vy * dt;
+    bird.wing += dt * (up ? 18 : 6);
+    if (bird.y < BIRD_R + 4) { bird.y = BIRD_R + 4; bird.vy = Math.max(0, bird.vy); }
+    if (up && Math.random() < dt * 14) puffs.push({x: W * BIRD_X - 12, y: bird.y + 6, r: 4 + Math.random() * 4, a: 0.55});
+    // Säulen
+    speed = Math.min(140, 88 + score * 2);
+    const dx = speed * dt; dist += dx;
+    cols.forEach(c => c.x -= dx);
+    if (cols.length && cols[0].x < -COL_W - 10) cols.shift();
+    const lastC = cols[cols.length - 1];
+    if (!lastC || lastC.x < W - SPACING) addCol((lastC ? lastC.x : W) + SPACING);
+    const bx = W * BIRD_X, r = BIRD_R - 2;  // etwas kleinere Trefferzone, fühlt sich fairer an
+    for (const c of cols) {
+      if (!c.passed && c.x + COL_W < bx - r) { c.passed = true; score++; set("gScore", String(score)); }
+      if (bx + r > c.x && bx - r < c.x + COL_W) {
+        if (bird.y - r < c.gy - c.g / 2 || bird.y + r > c.gy + c.g / 2) { over(); break; }
+      }
+    }
+    if (state === "play" && bird.y + BIRD_R > H - 28) { bird.y = H - 28 - BIRD_R; over(); }
+  }
+
+  function draw() {
+    const c = ctx;
+    c.setTransform(scale, 0, 0, scale, 0, 0);
+    const sky = c.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#0b1020"); sky.addColorStop(1, "#22163a");
+    c.fillStyle = sky; c.fillRect(0, 0, W, H);
+    for (const s of stars) {
+      const sx = ((s.x * W - dist * 0.08) % W + W) % W;
+      c.globalAlpha = 0.45 + 0.35 * Math.sin(t * 1.5 + s.p);
+      c.fillStyle = "#fff"; c.beginPath(); c.arc(sx, s.y * H, s.r, 0, 7); c.fill();
+    }
+    c.globalAlpha = 1;
+    // Säulen als Rauchsäulen mit Glut-Kappe
+    for (const col of cols) {
+      const top = col.gy - col.g / 2, bot = col.gy + col.g / 2;
+      const gr = c.createLinearGradient(col.x, 0, col.x + COL_W, 0);
+      gr.addColorStop(0, `hsl(${col.hue} 45% 22%)`); gr.addColorStop(0.5, `hsl(${col.hue} 55% 38%)`); gr.addColorStop(1, `hsl(${col.hue} 45% 20%)`);
+      c.fillStyle = gr;
+      roundRect(c, col.x, -10, COL_W, top + 10, 10); roundRect(c, col.x, bot, COL_W, H - bot + 10, 10);
+      c.fillStyle = "#ff7a3d"; c.shadowColor = "#ff7a3d"; c.shadowBlur = 12;
+      roundRect(c, col.x - 4, top - 10, COL_W + 8, 10, 4); roundRect(c, col.x - 4, bot, COL_W + 8, 10, 4);
+      c.shadowBlur = 0;
+    }
+    // Boden
+    c.fillStyle = "#151a2a"; c.fillRect(0, H - 28, W, 28);
+    c.fillStyle = "#2a3350";
+    for (let x = -(dist % 24); x < W; x += 24) c.fillRect(x, H - 28, 12, 3);
+    // Rauchwölkchen
+    for (const p of puffs) {
+      p.x -= speed * 0.016 * 0.6; p.y -= 0.25; p.r += 0.18; p.a -= 0.012;
+      c.globalAlpha = Math.max(0, p.a); c.fillStyle = "#cfd8e6"; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill();
+    }
+    puffs = puffs.filter(p => p.a > 0); c.globalAlpha = 1;
+    drawBird(c, W * BIRD_X, bird.y);
+  }
+  function drawBird(c, x, y) {
+    const tilt = Math.max(-0.5, Math.min(0.7, bird.vy / 320));
+    const glow = input();
+    c.save(); c.translate(x, y); c.rotate(tilt);
+    if (glow) { c.shadowColor = "#4FC3F7"; c.shadowBlur = 18; }
+    c.fillStyle = "#ffd54f"; c.beginPath(); c.ellipse(0, 0, BIRD_R + 3, BIRD_R, 0, 0, 7); c.fill();
+    c.shadowBlur = 0;
+    c.fillStyle = "#ffecb3"; c.beginPath(); c.ellipse(2, 5, 8, 5, 0, 0, 7); c.fill();
+    const w = Math.sin(bird.wing) * 6;
+    c.fillStyle = "#f9a825"; c.beginPath(); c.ellipse(-5, 1 + w * 0.4, 8, 4 + Math.abs(w) * 0.5, -0.3, 0, 7); c.fill();
+    c.fillStyle = "#fff"; c.beginPath(); c.arc(7, -4, 4.5, 0, 7); c.fill();
+    c.fillStyle = "#111"; c.beginPath(); c.arc(8.5, -4, 2, 0, 7); c.fill();
+    c.fillStyle = "#ff7043"; c.beginPath(); c.moveTo(13, -1); c.lineTo(21, 2); c.lineTo(13, 5); c.closePath(); c.fill();
+    c.restore();
+  }
+  function roundRect(c, x, y, w, h, r) {
+    if (h <= 0) return;
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); c.fill();
+  }
+  function frame(now) {
+    raf = 0;
+    if (!visible || document.visibilityState === "hidden") return;
+    const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+    if (now - liveT >= LIVE_MS) { liveT = now; pollLive(); }
+    step(dt); draw();
+    const on = input();
+    $("gIn").classList.toggle("on", on);
+    set("gInTxt", on ? (finger || keyDown ? "Finger" : "Zug erkannt") : "Kein Zug");
+    raf = requestAnimationFrame(frame);
+  }
+  function setVisible(v) {
+    if (v === visible) return;
+    visible = v;
+    if (v) { resize(); last = 0; if (!raf) raf = requestAnimationFrame(frame); }
+    else {
+      finger = keyDown = false;
+      if (state === "play") { state = "ready"; reset(); msg("Zieh an der Shisha!", "Zug = Vogel steigt, aufhören = Vogel sinkt."); }
+    }
+  }
+  // Eingaben
+  const box = $("game");
+  box.addEventListener("pointerdown", e => { finger = true; box.setPointerCapture(e.pointerId); e.preventDefault(); });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => box.addEventListener(n, () => { finger = false; }));
+  box.addEventListener("contextmenu", e => e.preventDefault());
+  document.addEventListener("keydown", e => { if (visible && (e.code === "Space" || e.key === "ArrowUp")) { keyDown = true; e.preventDefault(); } });
+  document.addEventListener("keyup", e => { if (e.code === "Space" || e.key === "ArrowUp") keyDown = false; });
+  window.addEventListener("resize", () => { if (visible) resize(); });
+  document.addEventListener("visibilitychange", () => {
+    if (visible && document.visibilityState === "visible" && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+  });
+  reset(); set("gBest", String(best));
+  return {setVisible};
+})();
 
 // ---------- Start ----------
 buildRing($("ringStart"), true); buildRing($("ringLicht"));

@@ -6,7 +6,7 @@
 
 namespace app {
 
-constexpr const char* FW_VERSION  = "0.5.1";
+constexpr const char* FW_VERSION  = "0.6.0";
 constexpr const char* DEVICE_NAME = "Smart Shisha LED-Untersetzer";
 constexpr const char* AP_SSID     = "ShishaLed";  // offenes WLAN (Nutzer 2026-10-25, statt 06: Shisha-LED-Control)
 // Optionales WLAN-Passwort (WPA2). Leer = offenes Netz wie entschieden; sonst 8 bis 63 Zeichen,

@@ -331,11 +331,29 @@ Body muss ein leeres JSON-Objekt sein (Content-Type `application/json`, wie alle
 { "ok": true, "calibrationMs": 3000 }
 ```
 
+## 7b. `GET /api/live` (ab FW 0.6.0)
+
+Schlanker Live-Zustand für das Minispiel „Rauchvogel“ (Mehr → Spiel). Gleiche Host- und Methodenprüfung wie alle anderen Endpunkte.
+
+### Response 200
+
+```json
+{ "ok": true, "active": true, "level": 1.84, "pull": true, "seq": 17 }
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `active` | Blubbern liegt **jetzt** über der Schwelle (LIS2DW12: Pegel > Schwelle, hält bis 75 %; SW-420: Pegel des Eingangs). Ohne Nachlaufzeit, darum sinkt der Vogel sofort nach dem Zug. |
+| `level` | Pegel / Schwelle (1,0 = genau auf der Schwelle), `null` mit SW-420 oder ohne Sensor |
+| `pull` | Zug läuft (wie `pull.active` in `/api/status`, mit Nachlaufzeit) |
+| `seq` | Zugzähler wie `pull.seq` |
+
 ## 8. Polling-Strategie des Clients
 
 | Daten | Quelle | Intervall |
 |---|---|---|
 | Live-Status | `GET /api/status` | 250 ms (Client-Konstante, im System-Screen auf 250/500/1000 ms umschaltbar, gilt nur bis zum Neuladen der Seite) |
+| Spiel | `GET /api/live` | 80 ms, nur solange der Spiel-Screen sichtbar ist |
 | Rangliste | `GET /api/leaderboard` | bei Änderung von `lbVersion` |
 | Hintergrund | – | Polling pausiert, wenn `document.visibilityState = "hidden"` |
 | Timeout | – | Anfrage abbrechen nach 1.500 ms; 2 Fehlschläge in Folge → Zustand „Verbindung verloren“, Wiederholung mit Backoff 1 s → 2 s → 4 s (max. 5 s) |
