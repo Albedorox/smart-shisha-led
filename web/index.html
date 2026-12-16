@@ -192,6 +192,62 @@ nav.tabs [aria-current=page]{color:var(--accent)}
 .g-in.on{color:var(--text)}.g-in.on .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
 .g-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#0b1020d9;border:1px solid var(--line);border-radius:12px;padding:14px 18px;text-align:center;pointer-events:none;width:max-content;max-width:86%}
 .g-msg b{display:block;font-size:1.15rem;margin-bottom:4px}.g-msg span{font-size:.85rem;color:var(--muted)}
+/* Spiele und Shisha-Roulette */
+.gcard{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:var(--r);padding:16px;margin-bottom:12px;color:var(--text);text-decoration:none}
+.gcard::after{content:"›";color:var(--muted);font-size:1.4rem}
+.gicon{font-size:2.3rem;line-height:1;flex:none}
+.gcard b{display:block;font-size:1.1rem;margin-bottom:2px}
+.gcard .small{display:block}
+.glive{color:var(--yellow);margin-top:4px}
+.rwheel{position:relative;width:min(84vw,330px);aspect-ratio:1;margin:0 auto}
+.rwheel svg{position:absolute;inset:0;width:100%;height:100%}
+.rw-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
+.rw-t{font-size:clamp(1.35rem,7vw,1.9rem);font-weight:700;line-height:1.15;max-width:52%;overflow-wrap:anywhere;transition:color .15s}
+.rw-s{font-size:.85rem;color:var(--muted);max-width:56%;margin-top:4px}
+.rw-t.win{animation:pop2 .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop2{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.rlegend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;margin:4px 0 0;font-size:.8rem;color:var(--muted)}
+.rlegend span{display:inline-flex;align-items:center;gap:5px;max-width:9.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rlegend span.win{color:var(--text);font-weight:700}
+.rdot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 6px currentColor}
+.rbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 6px}
+.rbig{min-height:54px;font-size:1.1rem;padding:0 28px;border-radius:14px}
+.rcenter{text-align:center}
+.rtask{position:relative;background:linear-gradient(160deg,#2a2433,#1a1d22);border:1px solid var(--line);border-radius:16px;padding:16px 18px 18px;margin:6px 0 18px;box-shadow:0 8px 30px #0007;overflow:hidden}
+.rtask.mine{border-color:var(--yellow);box-shadow:0 0 0 1px #ffd54f55,0 8px 30px #0007,0 0 28px #ffd54f33}
+.rtask.pop{animation:cardIn .55s cubic-bezier(.2,1.3,.4,1)}
+@keyframes cardIn{from{transform:perspective(600px) rotateX(70deg) translateY(-12px);opacity:0}to{transform:none;opacity:1}}
+.rt-head{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--muted)}
+.rt-head span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-txt{font-size:1.22rem;line-height:1.4;font-weight:600;margin:10px 0 0;overflow-wrap:anywhere}
+.rt-cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border:0;border-radius:16px;cursor:pointer;color:var(--text);text-align:center;background:repeating-linear-gradient(135deg,#2b2438 0 14px,#251f30 14px 28px)}
+.rt-cover b{font-size:1.15rem}
+.rt-cover span{font-size:.85rem;color:var(--muted);max-width:28em}
+.rplayers{list-style:none;margin:0;padding:0}
+.rplayers li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);min-height:52px}
+.rplayers li:first-child{border-top:0}
+.rplayers li.win{background:linear-gradient(90deg,#ffd54f1a,transparent);margin:0 -16px;padding:8px 16px}
+.rp-n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-m{font-size:.78rem;color:var(--muted)}
+.rp-x{width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:1.1rem;cursor:pointer;flex:none}
+.rtag{font-size:.7rem;padding:1px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted);margin-left:6px;font-weight:500;vertical-align:1px}
+.rtag.me{background:#1d3a48;color:var(--accent)}
+.rcolors{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}
+.rcolors button{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0;box-shadow:inset 0 0 0 2px #0006}
+.rcolors button[aria-checked=true]{border-color:#fff;box-shadow:0 0 12px currentColor}
+.rcolors button:disabled{opacity:.18;cursor:not-allowed}
+.rcats{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rcats button{border:1px solid var(--line);cursor:pointer;min-height:40px}
+.rcats button[aria-pressed=true]{background:#1d3a48;border-color:var(--accent);color:var(--text)}
+.rcats button[aria-pressed=false]{opacity:.6}
+.seg.four{grid-template-columns:repeat(4,1fr);margin-top:8px}
+.rown{list-style:none;margin:0 0 10px;padding:0}
+.rown li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);color:var(--text)}
+.rown li:first-child{border-top:0}
+.rown li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.rturn{position:fixed;left:50%;top:66px;z-index:57;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#3b2a05,#1c1405);border:1px solid var(--yellow);color:#FFE9A8;border-radius:999px;padding:10px 18px;text-decoration:none;font-weight:700;box-shadow:0 6px 24px #000c,0 0 24px #ffd54f44;animation:pop .45s cubic-bezier(.2,1.6,.4,1);max-width:calc(100% - 24px);white-space:nowrap}
+.rturn span{font-weight:500;color:#FFD54F}
+@media (min-width:900px){.rturn{left:calc(50% + 110px)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -238,7 +294,8 @@ nav.tabs [aria-current=page]{color:var(--accent)}
     <svg class="hist" id="hist" viewBox="0 0 320 132" role="img" aria-label="Dauer der letzten Züge"></svg>
     <div class="stats"><div><b id="stAvg">–</b><span>Schnitt</span></div><div><b id="stBest">–</b><span id="stBestBy">Rekord</span></div><div><b id="stTotal">–</b><span>gesamt gezogen</span></div></div>
   </div>
-  <a class="link" href="#/spiel">🐦 Minispiel Rauchvogel: mit dem Zug fliegen</a>
+  <a class="card link hidden" href="#/roulette" id="rouLive" style="padding:12px 16px"><span><b>🎰 Shisha-Roulette läuft</b><br><span class="small muted" id="rouLiveTxt"></span></span></a>
+  <a class="link" href="#/spiele">🎮 Spiele: Shisha-Roulette und Rauchvogel</a>
   <div class="row"><span class="muted">Spieler:</span><a class="chip" href="#/spieler" id="playerChip" style="text-decoration:none;color:var(--text)">Unbekannt ✎</a></div>
 </section>
 
@@ -391,9 +448,89 @@ nav.tabs [aria-current=page]{color:var(--accent)}
   <details><summary>Zugerkennung</summary><div><p>Der Sensor erkennt die Vibration des Blubberns, nicht den Luftstrom. Mit dem Beschleunigungssensor LIS2DW12 zählt ein Zug ab etwa 0,3 s gleichmäßigem Blubbern über der Schwelle; einzelne Stöße lösen nicht aus. Einstellen unter Mehr → Sensor.</p><p>Mit dem älteren SW-420 können Abstellen des Glases oder Stöße Züge auslösen.</p></div></details>
   <details><summary>Nachlaufzeit</summary><div><p>So lange gilt ein Zug nach der letzten Erschütterung noch als aktiv. Sie ist in der gemessenen Zugdauer enthalten.</p></div></details>
   <details><summary>Rangliste</summary><div><p>Top 5 der Sitzung. Sie wird beim Neustart oder per Reset gelöscht.</p><p>Wer den bisherigen Rekord schlägt, bekommt im Modus Smart einen Regenbogen am Ring und Konfetti in der App.</p></div></details>
+  <details><summary>Spiele</summary><div><p><b>Shisha-Roulette:</b> Alle treten am eigenen Handy bei (Mehr → Spiele). Ein Zug oder „Drehen“ startet das Lichtrad am Ring, wer dran ist, bekommt eine Karte aufs Handy. Solange ein Spiel läuft, zeigt der Ring das Rad statt des Zuglichts; im Modus „Aus“ bleibt er dunkel. Nach 15 Minuten ohne Runde macht das Spiel Pause.</p><p><b>Rauchvogel:</b> Solange es blubbert, steigt der Vogel.</p></div></details>
   <details><summary>Datenverlust nach Neustart</summary><div><p>Nach dem Ausschalten sind alle Einstellungen, der Name und die Rangliste weg. Es gelten wieder die Standardwerte.</p></div></details>
   <details><summary>Sicherheit und Pflege</summary><div><p>Nur 5-V-USB-Netzteil oder Powerbank verwenden. Kabel nicht unter Zug setzen. Untersetzer nicht in Wasser tauchen, nur feucht abwischen. Keine Kohle oder heißen Teile auf den Untersetzer legen.</p><p>Offenes WLAN: Jedes verbundene Gerät kann Einstellungen ändern.</p><p>Die LED-Vorschau zeigt die berechnete Ausgabe; die echte Farbe hängt von den LEDs ab.</p></div></details>
   <p class="small muted num" style="margin-top:16px" id="helpVer">Firmware –</p>
+</section>
+
+<!-- 10 Spiele -->
+<section data-route="spiele" data-title="Spiele" data-sub>
+  <a class="gcard" href="#/roulette"><span class="gicon" aria-hidden="true">🎰</span><span class="grow"><b>Shisha-Roulette</b><span class="small muted">Das Lichtrad am Untersetzer wählt, wer dran ist. Aufgaben und Fragen kommen aufs Handy. Für 2 bis 8 Leute, auch ohne eigenes Handy.</span><span class="small glive hidden" id="gRouState"></span></span></a>
+  <a class="gcard" href="#/spiel"><span class="gicon" aria-hidden="true">🐦</span><span class="grow"><b>Rauchvogel</b><span class="small muted">Solange du ziehst, steigt der Vogel. Allein gegen den eigenen Bestwert.</span></span></a>
+  <p class="small muted">ⓘ Züge zählen bei allen Spielen wie gewohnt für die Rangliste.</p>
+</section>
+
+<!-- 11 Shisha-Roulette -->
+<section data-route="roulette" data-title="Shisha-Roulette" data-sub>
+  <div class="stalenote">Stand vor <span class="ageS">0</span> s</div>
+  <div class="hint hidden" id="rSleep"><span id="rSleepTxt"></span><div class="btns" style="margin-top:8px"><button class="btn primary" type="button" id="rWake">Weiterspielen</button></div></div>
+  <div class="rwheel" id="rWheel">
+    <svg id="rSvg" viewBox="0 0 100 100" aria-hidden="true"></svg>
+    <div class="rw-c"><div class="rw-t" id="rwT">Shisha-Roulette</div><div class="rw-s" id="rwS"></div></div>
+  </div>
+  <div class="rlegend" id="rLegend" aria-hidden="true"></div>
+  <div class="rbtns">
+    <button class="btn primary rbig" type="button" id="rSpin">🎰 Drehen</button>
+    <button class="btn primary rbig hidden" type="button" id="rDone">✓ Erledigt</button>
+    <button class="btn rbig hidden" type="button" id="rJoker">🃏 Joker</button>
+  </div>
+  <p class="small muted rcenter" id="rHint"></p>
+  <div class="rtask hidden" id="rTask">
+    <div class="rt-head"><span id="rtCat"></span><span id="rtFor"></span></div>
+    <p class="rt-txt" id="rtTxt"></p>
+    <button type="button" class="rt-cover hidden" id="rtCover"><b>🤫 Geheimauftrag</b><span id="rtCoverTxt"></span></button>
+  </div>
+
+  <div class="card" id="rMeCard">
+    <div id="rJoinForm">
+      <h2 id="rJoinH">Mitspielen</h2>
+      <input type="text" id="rName" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Dein Name" aria-label="Dein Name" aria-describedby="rJoinErr">
+      <div class="rcolors" id="rColors" role="radiogroup" aria-label="Deine Farbe"></div>
+      <p class="small muted" style="margin:0" id="rColorTxt">Farbe: automatisch</p>
+      <div class="field-err" id="rJoinErr"></div>
+      <div class="btns"><button class="btn primary" type="button" id="rJoinBtn">Mitspielen</button><button class="btn hidden" type="button" id="rJoinCancel">Abbrechen</button></div>
+    </div>
+    <div class="row between hidden" id="rMe"><span class="row" style="gap:10px"><span class="rdot" id="rMeDot"></span><span class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Du spielst als <b id="rMeName"></b></span></span><button class="btn" type="button" id="rEdit">Ändern</button></div>
+  </div>
+
+  <h2>Spieler <span class="num" id="rCount"></span></h2>
+  <div class="card">
+    <ul class="rplayers" id="rPlayers"></ul>
+    <p class="muted small hidden" id="rNoPlayers" style="margin:0">Noch niemand dabei. Tritt als Erstes bei, dann leuchtet dein Segment am Ring.</p>
+    <div class="hidden" id="rGuestRow" style="margin-top:12px">
+      <div class="row"><input type="text" id="rGuestName" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Name" aria-label="Name des Spielers ohne Handy"><button class="btn primary" type="button" id="rGuestAdd" style="flex:none">Dazu</button></div>
+      <div class="field-err" id="rGuestErr"></div>
+    </div>
+    <div class="btns"><button class="btn" type="button" id="rGuestBtn">+ Spieler ohne Handy</button></div>
+  </div>
+
+  <details id="rSet"><summary>Einstellungen</summary><div class="stack" style="color:var(--text)">
+    <label class="switch"><span>Ziehen dreht das Rad<br><span class="small muted">Ein Zug an der Shisha startet die nächste Runde</span></span><input type="checkbox" id="rPull"></label>
+    <label class="switch"><span>Fair drehen<br><span class="small muted">Wer lange nicht dran war, kommt eher dran</span></span><input type="checkbox" id="rFair"></label>
+    <div><span>Joker je Spieler</span><span class="small muted"> (neue Karte statt Aufgabe)</span><div class="seg four" id="rJokSeg" role="group" aria-label="Joker je Spieler"><button type="button" data-j="0">0</button><button type="button" data-j="1">1</button><button type="button" data-j="2">2</button><button type="button" data-j="3">3</button></div></div>
+    <div><span>Kartenarten</span><div class="rcats" id="rCats"></div></div>
+    <label class="switch"><span>Ton auf diesem Handy<br><span class="small muted">Klicken beim Drehen, Gong beim Ergebnis</span></span><input type="checkbox" id="rSound" data-lockable="0"></label>
+  </div></details>
+
+  <details id="rOwn"><summary>Eigene Karten&nbsp;<span class="muted num" id="rOwnN"></span></summary><div style="color:var(--text)">
+    <p class="small muted">Eure Insider-Aufgaben für die Runde. Sie liegen im Untersetzer und gelten für alle Handys, bis er ausgeschaltet wird.</p>
+    <ul class="rown" id="rOwnList"></ul>
+    <input type="text" id="rOwnIn" autocomplete="off" enterkeyhint="done" placeholder="z. B. Erzähl, wie ihr euch kennengelernt habt" aria-label="Neue Karte" aria-describedby="rOwnErr">
+    <div class="counter num" id="rOwnCnt">0/100</div>
+    <div class="field-err" id="rOwnErr"></div>
+    <div class="btns"><button class="btn" type="button" id="rOwnAdd" disabled>Karte hinzufügen</button></div>
+  </div></details>
+
+  <details><summary>So geht's</summary><div>
+    <p>1. Jeder tritt am eigenen Handy bei und bekommt eine Farbe. Wer kein Handy dabeihat, wird mit „+ Spieler ohne Handy“ eingetragen.</p>
+    <p>2. Zieht jemand an der Shisha oder tippt auf „Drehen“, läuft ein Lichtpunkt über den Ring und bleibt im Segment einer Person stehen.</p>
+    <p>3. Wer dran ist, bekommt eine Karte: eine Aufgabe, eine Frage oder einen Geheimauftrag. Mit „Erledigt“ ist die Runde vorbei. Wer nicht mag, nimmt einen Joker und bekommt eine neue Karte.</p>
+    <p>Fair drehen: Wer gerade dran war, hat beim nächsten Mal eine kleinere Chance. Belohnt wird nie langes oder vieles Ziehen, der Zug ist nur der Startknopf.</p>
+    <p>Nach 15 Minuten ohne Runde macht das Spiel Pause und der Ring zeigt wieder das normale Licht.</p>
+  </div></details>
+
+  <div class="btns"><button class="btn hidden" type="button" id="rLeave">Runde verlassen</button><button class="btn danger hidden" type="button" id="rEnd">Spiel beenden</button></div>
 </section>
 
 <!-- 9 Spiel -->
@@ -417,7 +554,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
     <li><a href="#/rangliste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V11M12 21V4M19 21v-7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Rangliste</a></li>
     <li class="extra"><a href="#/farbverlauf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c4 0 5-12 9-12s5 12 9 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Farbverlauf</a></li>
     <li class="extra"><a href="#/sensor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l2-6 4 12 3-9 2 3h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Sensor</a></li>
-    <li class="extra"><a href="#/spiel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13c2-4 6-5 9-3l4-3-1 5c2 2 1 6-3 7-4 1-8-1-9-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="14" cy="12" r="1" fill="currentColor"/></svg>Spiel</a></li>
+    <li class="extra"><a href="#/spiele"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 10.5v4M5 12.5h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="11.5" r="1.2" fill="currentColor"/><circle cx="18" cy="14" r="1.2" fill="currentColor"/></svg>Spiele</a></li>
     <li class="extra"><a href="#/system"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>System</a></li>
     <li class="extra"><a href="#/hilfe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Hilfe</a></li>
     <li class="more"><button type="button" id="moreBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>Mehr</button></li>
@@ -425,19 +562,21 @@ nav.tabs [aria-current=page]{color:var(--accent)}
 </nav>
 <div class="sheet-bg hidden" id="sheetBg"></div>
 <div class="sheet hidden" id="sheet" role="dialog" aria-label="Weitere Bereiche">
-  <a href="#/farbverlauf">Farbverlauf</a><a href="#/sensor">Sensor</a><a href="#/spiel">Spiel</a><a href="#/system">System</a><a href="#/hilfe">Hilfe</a>
+  <a href="#/farbverlauf">Farbverlauf</a><a href="#/sensor">Sensor</a><a href="#/spiele">Spiele</a><a href="#/system">System</a><a href="#/hilfe">Hilfe</a>
 </div>
 <div class="dlg-bg hidden" id="dlgBg"><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgT" aria-describedby="dlgX"><h3 id="dlgT"></h3><p class="muted" id="dlgX"></p><div class="btns"><button class="btn" type="button" id="dlgNo">Abbrechen</button><button class="btn danger" type="button" id="dlgYes"></button></div></div></div>
 <canvas class="fxc hidden" id="fxc" aria-hidden="true"></canvas>
 <div class="rec hidden" id="rec" role="status"><b>🏆 Neuer Rekord!</b><span id="recTxt"></span></div>
+<a class="rturn hidden" id="rTurn" href="#/roulette" role="status">🎰 Du bist dran! <span>Zur Aufgabe ›</span></a>
 <div class="toast hidden" id="toast" role="status" aria-live="polite"><span id="toastTxt"></span><button class="btn hidden" type="button" id="toastRetry" style="min-height:36px">Wiederholen</button></div>
 
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
 const $$ = sel => Array.from(document.querySelectorAll(sel));
-const ROUTES = ["start", "licht", "spieler", "rangliste", "farbverlauf", "sensor", "system", "hilfe", "spiel"];
-const MORE = ["farbverlauf", "sensor", "system", "hilfe", "spiel"];
+const ROUTES = ["start", "licht", "spieler", "rangliste", "farbverlauf", "sensor", "system", "hilfe", "spiel", "spiele", "roulette"];
+const MORE = ["farbverlauf", "sensor", "system", "hilfe", "spiel", "spiele", "roulette"];
+const NAV_OF = {spiel: "spiele", roulette: "spiele"};  // Unterseiten markieren ihren Eintrag in der Seitenleiste
 const MODE_TXT = {smart: "Smart", steady: "Dauerlicht", off: "Aus"};
 const MODE_EXPL = {smart: "Leuchtet nur beim Zug, Farbe nach Zugdauer.", steady: "Feste Farbe, Messung läuft weiter.", off: "LEDs aus, Messung läuft weiter."};
 const SWATCHES = [["Warmweiß", 255, 160, 60], ["Weiß", 255, 255, 255], ["Rot", 255, 0, 0], ["Orange", 255, 100, 0], ["Gelb", 255, 220, 0], ["Grün", 0, 255, 0], ["Cyan", 0, 255, 255], ["Blau", 0, 60, 255]];
@@ -556,12 +695,14 @@ function route() {
   set("title", sec.dataset.title);
   document.body.classList.toggle("sub", sec.hasAttribute("data-sub"));
   const tabRoute = MORE.includes(r) ? "more" : r;
-  $$("nav.tabs a").forEach(a => { if (a.getAttribute("href") === "#/" + r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  const navR = NAV_OF[r] || r;
+  $$("nav.tabs a").forEach(a => { if (a.getAttribute("href") === "#/" + navR) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (tabRoute === "more") $("moreBtn").setAttribute("aria-current", "page"); else $("moreBtn").removeAttribute("aria-current");
   closeSheet();
   if (dlgCancel) dlgCancel();
   if (r === "rangliste") loadLeaderboard();
   Game.setVisible(r === "spiel");
+  Rou.setVisible(r === "roulette");
   window.scrollTo(0, 0);
   if (S) render();
 }
@@ -635,7 +776,7 @@ async function pump() {
       if (j.configVersion != null) ownCfgVer = j.configVersion;
       if (j.config && S) { S.config = j.config; S.configVersion = j.configVersion; S.mode = j.config.mode; render(); }
       if (job.opts.ok) toast(job.opts.ok);
-    } else if (r.status === 400 && j && j.error) {
+    } else if ((r.status === 400 || r.status === 409) && j && j.error) {
       res = {error: j.error};
       if (job.opts.onError) job.opts.onError(j.error); else toast(j.error.message, true);
     } else throw new Error("http");
@@ -704,6 +845,7 @@ function onStatus(j) {
     seenPullSeq = lp.seq;
   } else if (seenPullSeq === null) seenPullSeq = 0;
   if (j.session.lbVersion !== lbVer) loadLeaderboard();
+  Rou.onStatus(j.roulette);
   // Sensor-Historie für Mini-Balken
   sensorHist.push(j.sensor.pulsesInWindow);
   if (sensorHist.length > 20) sensorHist.shift();
@@ -801,6 +943,9 @@ function renderStart() {
   const n = S.session.pullCount;
   set("pullCount", n === 1 ? "1 Zug in dieser Sitzung" : `${n} Züge in dieser Sitzung`);
   set("playerChip", S.player.current + " ✎");
+  const rl = Rou.summary();
+  show("rouLive", !!rl);
+  if (rl) set("rouLiveTxt", rl);
 }
 
 // Alles, was sich während eines Zuges flüssig bewegt (läuft auch per requestAnimationFrame)
@@ -831,6 +976,7 @@ function renderLive() {
     }
   }
   if (fxOn) { const t = performance.now(); paintRainbow(ring, t); paintRainbow($("ringLicht"), t); }
+  else if (led.effect === "roulette" && Rou.paint(ring)) Rou.paint($("ringLicht"));
   else { paintRing(ring, led); paintRing($("ringLicht"), led); }
   const span = c.redMs * 1.25;
   $("ptr").style.left = Math.min(100, el * 100 / span).toFixed(2) + "%";
@@ -853,7 +999,7 @@ function setTimer(ms) {
 // Animationsschleife nur, solange sich etwas bewegt (Zug läuft oder Rekord-Effekt)
 let rafOn = false;
 function animate() {
-  const moving = S && (S.pull.active || S.led.effect === "record") && document.visibilityState === "visible";
+  const moving = S && (S.pull.active || S.led.effect === "record" || (S.led.effect === "roulette" && Rou.moving())) && document.visibilityState === "visible";
   if (!moving) { rafOn = false; return; }
   renderLive();
   requestAnimationFrame(animate);
@@ -1567,6 +1713,695 @@ const Game = (() => {
   });
   reset(); set("gBest", String(best));
   return {setVisible};
+})();
+
+// ---------- Shisha-Roulette ----------
+// Der Zustand liegt im Untersetzer (GET /api/roulette). /api/status meldet nur die Version rv;
+// ändert sie sich, lädt die Seite den vollen Zustand. Das Drehen läuft hier lokal mit denselben
+// Formeln wie roulette.cpp, damit Ring und Handys dasselbe zeigen. Die Karte ergibt sich aus
+// Kartennummer und Mischwert des Spiels, darum sehen alle Handys dieselbe.
+const ROU_COLORS = [["Rot", 255, 0, 0], ["Orange", 255, 110, 0], ["Gelb", 255, 220, 0], ["Grün", 0, 255, 40], ["Türkis", 0, 210, 255], ["Blau", 0, 40, 255], ["Lila", 160, 0, 255], ["Pink", 255, 0, 150]];  // wie PALETTE in roulette.cpp
+const ROU_CATS = [["😂", "Lustig"], ["💬", "Gespräch"], ["🎵", "Musik"], ["🤝", "Alle zusammen"], ["🤫", "Geheimauftrag"], ["💨", "Shisha"], ["✍️", "Eigene Karten"]];
+const ROU_SECRET = 4, ROU_OWN = 6;
+// Karten: [Kategorie, Text]. Nichts, was langes oder vieles Ziehen belohnt, kein Alkohol.
+const ROU_CARDS = [
+  [0, "Erzähl deinen schlechtesten Witz – so trocken wie möglich."],
+  [0, "Mach 10 Sekunden lang ein Tiergeräusch. Die anderen raten, welches Tier."],
+  [0, "Erfinde einen Spitznamen für die Person rechts von dir. Er gilt für den Rest des Abends."],
+  [0, "Stell dein Hobby pantomimisch dar. Die anderen raten."],
+  [0, "Erzähl eine harmlose Peinlichkeit aus deiner Schulzeit."],
+  [0, "Beschreib dein Lieblingsessen, ohne seinen Namen zu sagen. Die anderen raten."],
+  [0, "Erfinde einen Werbeslogan für diese Shisha und trag ihn feierlich vor."],
+  [0, "Imitiere freundlich jemanden aus der Runde. Die anderen raten, wen."],
+  [0, "Erzähl die Handlung deines Lieblingsfilms in drei Sätzen – absichtlich völlig falsch."],
+  [0, "Sag eine Wettervorhersage für den Rest des Abends an, ganz im Stil der Nachrichten."],
+  [0, "Erfinde ein neues Wort und erklär, was es bedeutet. Wer es heute noch benutzt, bekommt Applaus."],
+  [0, "Die anderen haben 20 Sekunden, dich zum Lachen zu bringen. Bleib ernst!"],
+  [0, "Bis zu deiner nächsten Runde sprichst du alle mit „Eure Hoheit“ an."],
+  [0, "Erklär einem Außerirdischen, was eine Shisha ist."],
+  [0, "Fordere jemanden zum Daumencatchen heraus."],
+  [0, "Zeig das lustigste Foto auf deinem Handy, das du zeigen magst, und erzähl die Geschichte dazu."],
+  [0, "Halte eine kurze Dankesrede, als hättest du gerade einen Oscar gewonnen."],
+  [0, "Verkauf der Runde einen Gegenstand vom Tisch wie im Teleshopping."],
+  [1, "Was war der beste Moment deiner Woche?"],
+  [1, "Welche Fähigkeit hättest du gern sofort, ohne zu üben?"],
+  [1, "Wohin würdest du morgen reisen, wenn Geld und Zeit egal wären?"],
+  [1, "Was macht dir zuverlässig gute Laune?"],
+  [1, "Welchen Rat würdest du deinem 15-jährigen Ich geben?"],
+  [1, "Was war die beste Entscheidung, die du je getroffen hast?"],
+  [1, "Erzähl, wie du jemanden aus dieser Runde kennengelernt hast."],
+  [1, "Welches Essen könntest du jeden Tag essen?"],
+  [1, "Was willst du unbedingt einmal im Leben machen?"],
+  [1, "Was hast du zuletzt zum ersten Mal gemacht?"],
+  [1, "Was ist deine unbeliebteste harmlose Meinung?"],
+  [1, "Welche Serie oder welches Buch sollte hier jeder kennen – und warum?"],
+  [1, "Lieber in die Vergangenheit oder in die Zukunft reisen? Warum?"],
+  [1, "Was würdest du tun, wenn du einen Tag lang unsichtbar wärst?"],
+  [1, "Zwei Wahrheiten, eine Lüge: Erzähl drei Dinge über dich. Die anderen raten die Lüge."],
+  [1, "Welches Talent hast du, von dem hier kaum jemand weiß?"],
+  [1, "Welcher Modetrend von dir war im Nachhinein ein Fehler?"],
+  [1, "Lieber nie wieder Musik oder nie wieder Serien?"],
+  [1, "Wofür bist du gerade dankbar?"],
+  [1, "Was war dein erster Job – und was hast du dabei gelernt?"],
+  [2, "Du wählst den nächsten Song."],
+  [2, "Summ einen Song. Wer ihn zuerst errät, wählt den nächsten."],
+  [2, "Welcher Song erinnert dich an einen besonderen Sommer? Spiel ihn kurz an."],
+  [2, "Nenn deinen Lieblingssong, für den du dich ein bisschen schämst – und steh dazu."],
+  [2, "Sing den Refrain eines Kinderlieds im Stil von Heavy Metal."],
+  [2, "Stell eine Mini-Playlist mit drei Songs für den Rest des Abends zusammen."],
+  [2, "Welcher Song wäre der Soundtrack deines Lebens?"],
+  [2, "Spiel einen Song an, den hier bestimmt noch keiner kennt."],
+  [2, "Gib einen Takt vor: Alle klatschen mit, bis du „Stopp“ sagst."],
+  [2, "Tanz 10 Sekunden zur aktuellen Musik. Läuft keine, dann eben ohne."],
+  [3, "Auf drei zeigen alle auf die Person, die am ehesten zu spät kommt. Wer die meisten Stimmen hat, erzählt seine beste Ausrede."],
+  [3, "Du sagst ein Wort. Reihum ergänzt jeder ein Wort, bis ein Satz fertig ist."],
+  [3, "Du nennst ein Thema, zum Beispiel Obstsorten. Reihum nennt jeder etwas dazu. Wer zögert, ist raus."],
+  [3, "Du bestimmst ein Wort, das bis zu deiner nächsten Runde niemand sagen darf."],
+  [3, "Ihr habt 60 Sekunden: Findet etwas, das alle in der Runde gemeinsam haben."],
+  [3, "Abstimmung: Pizza oder Döner? Die Minderheit wählt den nächsten Song."],
+  [3, "Stell eine Wer-würde-eher-Frage. Auf drei zeigen alle auf eine Person."],
+  [3, "Gruppenfoto! Du bestimmst die Pose."],
+  [3, "Reihum nennt jeder einen Film mit einem Tier im Titel. Wer zögert, ist raus."],
+  [3, "Gebt eurer Runde einen Namen. Du hast das letzte Wort."],
+  [3, "Komplimente-Runde: Sag der Person links von dir etwas Nettes. Dann geht es reihum weiter."],
+  [3, "Du machst eine Geste vor. Wer sie zuletzt nachmacht, erzählt einen Fun-Fact über sich."],
+  [3, "Alle denken sich eine Zahl von 1 bis 10. Auf drei sagen alle ihre Zahl. Gleiche Zahlen geben sich ein High Five."],
+  [3, "Stille Post: Du flüsterst einen Satz ins Ohr deines Nachbarn. Was kommt am Ende heraus?"],
+  [4, "Bau in den nächsten 5 Minuten unauffällig das Wort „Pinguin“ in ein Gespräch ein. Gelingt es, verrätst du es danach stolz."],
+  [4, "Bring in den nächsten Minuten jemanden dazu, „Ja, genau“ zu sagen. Dann löst du auf."],
+  [4, "Stell bis zu deiner nächsten Runde jede Frage mit „Mal ehrlich, …“. Wer es merkt, darf es laut sagen."],
+  [4, "Mach unauffällig die Bewegungen der Person links von dir nach. Wie lange dauert es, bis sie es merkt?"],
+  [4, "Lob in den nächsten Minuten dreimal das Wetter, egal wie es ist. Danach löst du auf."],
+  [4, "Erzähl gleich eine erfundene Geschichte, als wäre sie wahr. Wer sie durchschaut, bekommt Applaus."],
+  [4, "Sag bis zu deiner nächsten Runde bei jeder Gelegenheit „Spannend!“. Fragt jemand nach, löst du auf."],
+  [4, "Bring die Runde dazu, über Urlaub zu reden, ohne selbst das Wort „Urlaub“ zu sagen."],
+  [4, "Summ unauffällig eine bekannte Melodie. Wer sie erkennt, wählt den nächsten Song."],
+  [4, "Bring jemanden dazu, dir ein Glas Wasser zu holen, ohne direkt danach zu fragen."],
+  [5, "Du bist Kohle-Chef: Schau nach der Kohle und kümmere dich, wenn nötig."],
+  [5, "Schlag den Tabak für den nächsten Kopf vor, mit kurzer Begründung."],
+  [5, "Gib den Schlauch mit einer kleinen feierlichen Rede an die nächste Person weiter."],
+  [5, "Bewerte den aktuellen Kopf in genau drei Worten."],
+  [5, "Erfinde eine neue Tabaksorte mit Namen und Werbetext."],
+  [5, "Erzähl von der besten Shisha-Runde deines Lebens."],
+  [5, "Wo war der ungewöhnlichste Ort, an dem du je Shisha geraucht hast?"],
+  [5, "Wähl am Handy unter Licht eine neue Farbe für das Dauerlicht des Untersetzers."],
+  [5, "Du bist Produktfotograf: Mach ein Foto der Shisha im besten Licht."],
+  [5, "Du bist Wasser-Wächter: Ist das Wasser noch frisch genug? Du entscheidest."],
+  [5, "Erklär jemandem, der nie Shisha geraucht hat, wie man einen guten Kopf baut."],
+  [5, "Pause-Karte: Lehn dich zurück, jemand bringt dir ein Glas Wasser."],
+];
+
+const Rou = (() => {
+  const N = 24;
+  const ID_KEY = "shishaled.roulette.id", NAME_KEY = "shishaled.roulette.name", SOUND_KEY = "shishaled.roulette.sound";
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* privater Modus */ } },
+  };
+  // Spieler-ID dieses Browsers: 8 Zeichen 0-9 a-z, bleibt über Neuladen und Neustart des Untersetzers
+  function newId() {
+    const a = new Uint8Array(8);
+    crypto.getRandomValues(a);
+    return Array.from(a, b => "0123456789abcdefghijklmnopqrstuvwxyz"[b % 36]).join("");
+  }
+  let me = store.get(ID_KEY);
+  if (!/^[0-9a-z]{8}$/.test(me || "")) { me = newId(); store.set(ID_KEY, me); }
+  let sound = store.get(SOUND_KEY) !== "0";
+
+  let R = null, lastRo = null;                 // voller Zustand bzw. Kurzfassung aus /api/status
+  let rvSeen = -1, loading = false, again = false;
+  let own = {cv: -1, cards: [], max: 20}, ownLoading = false;
+  let visible = false, raf = 0, lastPaint = 0, lastPh = "";
+  let spinSeq = -1, spinT0 = 0;                // lokaler Start des Drehens (performance.now)
+  let resSeq = -1, resT0 = 0;                  // lokaler Beginn des Ergebnisses
+  let revealedSeq = -1, notifiedSeq = -1;
+  let lastLed = -1, lastTick = 0;
+  let editing = false, pickColor = -1, uncovered = "";
+  let flash = {id: "", t: 0};
+  let actx = null;
+
+  const col = i => { const c = ROU_COLORS[i % 8]; return {r: c[1], g: c[2], b: c[3]}; };
+  const cssCol = i => css(col(i));
+  // Schrift auf dunklem Grund: etwas aufgehellt, damit Blau und Lila lesbar bleiben
+  const txtCol = i => { const c = col(i), up = v => Math.round(v + (255 - v) * 0.35); return css({r: up(c.r), g: up(c.g), b: up(c.b)}); };
+  const player = id => (R && R.players.find(p => p.id === id)) || null;
+  const mine = () => player(me);
+  const nameOf = p => (p.id === me ? "Du" : p.name);
+  function ownerOf(led) {
+    if (!R) return null;
+    for (const p of R.players) if (led >= p.first && led < p.first + p.count) return p;
+    return null;
+  }
+
+  // ----- Zeitachse: Drehen und Ergebnis lokal, abgeglichen mit dem Untersetzer -----
+  function syncLocal(now) {
+    if (!R || !R.spin) return;
+    const s = R.spin;
+    if (R.state === "spinning" && now - spinT0 >= s.durationMs && resSeq !== s.seq) { resSeq = s.seq; resT0 = spinT0 + s.durationMs; }
+  }
+  function phase(now) {
+    if (!R || R.state === "off") return "off";
+    if (R.asleep) return "asleep";
+    if (R.state === "spinning") return now - spinT0 >= R.spin.durationMs ? "result" : "spinning";
+    return R.state;
+  }
+  function winner() { return R && R.spin ? player(R.spin.winner) : null; }
+  function ballPos(now) {
+    const s = R.spin, x = Math.min(1, Math.max(0, now - spinT0) / s.durationMs), inv = 1 - x;
+    const dist = s.turns * N + ((s.toLed - s.fromLed + N) % N);
+    return {pos: s.fromLed + dist * (1 - inv * inv * inv), speed: 3 * dist * inv * inv / s.durationMs * 1000};
+  }
+
+  // ----- Bild des Rings wie roulette.cpp: Farbe, Pegel 0 … 1, Weißanteil -----
+  function frame(now) {
+    syncLocal(now);
+    const cols = new Array(N).fill(null), lv = new Array(N).fill(0), wh = new Array(N).fill(0);
+    if (!R || !R.players.length) return {cols, lv, wh};
+    for (let i = 0; i < N; i++) { const o = ownerOf(i); cols[i] = o ? col(o.color) : null; }
+    const ph = phase(now);
+    if (ph === "off" || ph === "asleep") { lv.fill(0.1); return {cols, lv, wh}; }
+    if (ph === "ready") {
+      const glint = R.settings.pullSpin && R.players.length >= 2, g = (now % 4000) * N / 4000;
+      const fp = now - flash.t < 1500 ? player(flash.id) : null, ft = now - flash.t;
+      for (let i = 0; i < N; i++) {
+        lv[i] = 0.28;
+        if (glint) { let d = Math.abs(i - g); if (d > N / 2) d = N - d; if (d < 2) lv[i] += 0.5 * (1 - d / 2); }
+        if (fp && i >= fp.first && i < fp.first + fp.count) { const on = Math.floor(ft / 250) % 2 === 0; lv[i] = on ? 1 : 0.12; wh[i] = on ? 0.45 : 0; }
+      }
+    } else if (ph === "spinning") {
+      const {pos, speed} = ballPos(now), tail = Math.min(4, speed / 12);
+      for (let i = 0; i < N; i++) {
+        const d = (((pos - i) % N) + N) % N;  // so weit ist der Lichtpunkt voraus
+        const head = d < 1 ? 1 - d : d > N - 1 ? d - (N - 1) : 0;
+        const t = tail > 0.2 && d >= 1 && d < 1 + tail ? 0.55 * (1 - (d - 1) / tail) : 0;
+        lv[i] = Math.max(0.12, head, t);
+        wh[i] = 0.35 * head;
+      }
+    } else {
+      const w = winner();
+      if (!w) return {cols, lv, wh};
+      const t = now - resT0, wc = col(w.color);
+      for (let i = 0; i < N; i++) {
+        const rel = (i - w.first + N) % N, d = rel < w.count ? 0 : Math.min(rel - w.count + 1, N - rel);
+        cols[i] = wc;
+        if (t < 1500) { const on = t % 500 < 300; lv[i] = d === 0 ? (on ? 1 : 0.1) : 0; wh[i] = d === 0 && on ? 0.25 : 0; }
+        else if (t < 2300) lv[i] = d <= (t - 1500) * (N / 2 + 1) / 800 ? 1 : 0;
+        else { const k = 0.5 + 0.5 * Math.cos(2 * Math.PI * ((t - 2300) % 2400) / 2400); lv[i] = d === 0 ? 1 : 0.35 + 0.5 * k; }
+      }
+    }
+    return {cols, lv, wh};
+  }
+  function paintSvg(svg, f) {
+    for (let i = 0; i < N; i++) {
+      const c = f.cols[i], l = Math.min(1, f.lv[i]), w = Math.min(1, f.wh[i]) * 255;
+      if (!c || l <= 0) {
+        setAttr(svg._dots[i], "fill", "#15181b"); setAttr(svg._halo[i], "opacity", "0");
+        continue;
+      }
+      const k = 0.35 + 0.65 * l, ch = v => Math.min(255, Math.round(v * k + w));
+      const rgb = `${ch(c.r)},${ch(c.g)},${ch(c.b)}`;
+      setAttr(svg._dots[i], "fill", `rgba(${rgb},${(0.3 + 0.7 * l).toFixed(2)})`);
+      setAttr(svg._halo[i], "fill", `rgb(${rgb})`);
+      setAttr(svg._halo[i], "opacity", (0.85 * l).toFixed(2));
+    }
+  }
+
+  // ----- Ton (nur nach einer Berührung möglich, Browser-Regel) -----
+  function unlockAudio() {
+    if (!sound) return;
+    try {
+      if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; actx = new AC(); }
+      if (actx.state === "suspended") actx.resume();
+    } catch (e) { actx = null; }
+  }
+  function beep(freq, dur, vol, type, delay) {
+    if (!sound || !actx || actx.state !== "running") return;
+    const t = actx.currentTime + (delay || 0), o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  const tick = () => beep(1900, 0.03, 0.05, "square");
+  const gong = isMe => [523, 659, 784, isMe ? 1047 : 0].forEach((f, i) => { if (f) beep(f, 0.55, 0.12, "triangle", i * 0.09); });
+
+  // ----- Karten: gleiche Reihenfolge auf allen Handys -----
+  function mulberry32(a) {
+    return () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function deck() {
+    const m = R.settings.cats, d = [];
+    ROU_CARDS.forEach(([c, t]) => { if (m & (1 << c)) d.push({c, t}); });
+    if (m & (1 << ROU_OWN)) own.cards.forEach(k => d.push({c: ROU_OWN, t: k.text}));
+    return d;
+  }
+  // Karte Nummer no (ab 1): gemischt mit dem Mischwert des Spiels, ohne Wiederholung, bis alle dran waren
+  function cardFor(no) {
+    const d = deck();
+    if (!d.length || no < 1) return null;
+    const n = no - 1, cycle = Math.floor(n / d.length);
+    const rnd = mulberry32((R.card.seed ^ Math.imul(cycle + 1, 0x9E3779B1) ^ Math.imul(R.settings.cats, 0x85EBCA6B)) >>> 0);
+    const p = d.map((_, i) => i);
+    for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const x = p[i]; p[i] = p[j]; p[j] = x; }
+    return d[p[n % d.length]];
+  }
+
+  // ----- Laden -----
+  async function load() {
+    if (loading) { again = true; return; }
+    loading = true;
+    try { apply(await getJson("/api/roulette", 1500)); } catch (e) { /* der nächste Status versucht es erneut */ }
+    finally { loading = false; if (again) { again = false; load(); } }
+  }
+  function apply(j) {
+    const prevIds = R ? R.players.map(p => p.id) : null;
+    R = j; rvSeen = j.rv;
+    const now = performance.now();
+    if (R.spin) {
+      const s = R.spin, est = now - s.elapsedMs;
+      if (s.seq !== spinSeq) { spinSeq = s.seq; spinT0 = est; lastLed = -1; }
+      else if (R.state === "spinning") spinT0 = Math.min(spinT0, est);  // spätere Antworten kommen später an
+      if (R.state === "result") {
+        const e2 = now - R.resultMs;
+        if (resSeq !== s.seq) { resSeq = s.seq; resT0 = e2; } else resT0 = Math.min(resT0, e2);
+      }
+    }
+    if (prevIds) { const nw = R.players.find(p => !prevIds.includes(p.id)); if (nw) flash = {id: nw.id, t: now}; }
+    if (R.cv !== own.cv) loadOwn();
+    render();
+    kick();
+  }
+  async function loadOwn() {
+    if (ownLoading) return;
+    ownLoading = true;
+    try { applyOwn(await getJson("/api/roulette/cards", 1500)); } catch (e) { /* später erneut */ }
+    finally { ownLoading = false; }
+  }
+  function applyOwn(j) {
+    own = {cv: j.cv, cards: j.cards, max: j.max};
+    renderOwn();
+    if (R) render();
+  }
+
+  // Schreibende Anfragen nacheinander; Antwort ist der neue Zustand (bzw. die Kartenliste)
+  let chain = Promise.resolve();
+  function rpost(path, body, opts) {
+    opts = opts || {};
+    const run = async () => {
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 3000);
+      try {
+        const r = await fetch("/api/roulette/" + path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body), signal: ctl.signal});
+        const j = await r.json().catch(() => null);
+        if (r.ok && j && j.ok) {
+          if (j.rv != null) apply(j); else if (j.cards) applyOwn(j);
+          return j;
+        }
+        const err = (j && j.error) || {code: "http", message: "Fehler " + r.status};
+        if ((opts.quiet || []).includes(err.code)) load();
+        else if (opts.onError) opts.onError(err);
+        else toast(err.message, true);
+        return {error: err};
+      } catch (e) {
+        toast("Keine Verbindung zum Untersetzer", true, () => rpost(path, body, opts));
+        return {error: {code: "send_failed"}};
+      } finally { clearTimeout(to); }
+    };
+    const p = chain.then(run);
+    chain = p.catch(() => {});
+    return p;
+  }
+
+  // ----- Status-Kurzfassung (alle Seiten) -----
+  function onStatus(ro) {
+    if (!ro) return;
+    lastRo = ro;
+    if (ro.rv !== rvSeen) load();
+    const myTurn = ro.state === "result" && ro.winner === me && !ro.asleep;
+    if (myTurn && !visible && notifiedSeq !== ro.seq) {
+      notifiedSeq = ro.seq;
+      show("rTurn", true);
+      if (navigator.vibrate) navigator.vibrate([80, 60, 80, 60, 160]);
+      announce("Shisha-Roulette: Du bist dran!");
+    }
+    if (!myTurn || visible) show("rTurn", false);
+    const sm = summary();
+    set("gRouState", sm); show("gRouState", !!sm);
+  }
+  function summary() {
+    const ro = lastRo;
+    if (!ro || ro.state === "off") return "";
+    let t = ro.players === 1 ? "1 Spieler" : `${ro.players} Spieler`;
+    const w = ro.winner ? player(ro.winner) : null;
+    if (ro.asleep) t += " · Pause";
+    else if (ro.state === "spinning") t += " · Das Rad dreht sich …";
+    else if (ro.state === "result" && w) t += w.id === me ? " · Du bist dran!" : ` · ${w.name} ist dran`;
+    else if (ro.state === "ready") t += ro.players >= 2 ? " · Bereit zum Drehen" : " · Warte auf Mitspieler";
+    return t;
+  }
+
+  // ----- Darstellung -----
+  function render() {
+    if (!R) return;
+    const now = performance.now();
+    syncLocal(now);
+    const ph = phase(now), w = winner(), meP = mine(), n = R.players.length;
+    if (ph === "spinning" && lastPh !== ph && visible && now - spinT0 < 3000) wheelIntoView();
+    lastPh = ph;
+    // Pause
+    show("rSleep", ph === "asleep");
+    set("rSleepTxt", "Pause: 15 Minuten ohne Runde. Der Ring zeigt wieder das normale Licht, Ziehen dreht nicht.");
+    // Mitte des Rads
+    const T = $("rwT");
+    let tt = "Shisha-Roulette", ts = "Wer ist dran?", tc = "";
+    if (ph === "asleep") { tt = "Pause"; ts = "Weiterspielen tippen"; }
+    else if (ph === "ready") { tt = n >= 2 ? "Bereit" : "Warte …"; ts = n >= 2 ? (R.settings.pullSpin ? "Zieh an der Shisha!" : "Tippe auf Drehen") : `${n} von mindestens 2 Spielern`; }
+    else if (ph === "spinning") { ts = R.spin.by === "pull" ? "💨 Zug erkannt …" : "…"; }
+    else if (ph === "result" && w) { tt = w.name; tc = txtCol(w.color); ts = w.id === me ? "Du bist dran!" : "ist dran!"; }
+    else if (ph === "result") { tt = "Weg"; ts = "Der Gewinner hat die Runde verlassen"; }
+    if (ph !== "spinning") { set(T, tt); T.style.color = tc; }
+    set("rwS", ts);
+    // Knöpfe
+    const ready = ph === "ready" || ph === "off" || ph === "asleep";
+    show("rSpin", ready);
+    $("rSpin").disabled = n < 2;
+    show("rDone", ph === "result" && !!w);
+    const left = w ? R.settings.jokers - w.jokersUsed : 0;
+    show("rJoker", ph === "result" && !!w && left > 0 && (w.id === me || w.guest));
+    set("rJoker", `🃏 Joker (${left})`);
+    let hint = "";
+    if (ph === "off") hint = "Tritt unten bei. Sobald zwei dabei sind, kann es losgehen.";
+    else if (ph === "ready") hint = n < 2 ? "Mindestens 2 Spieler: die anderen einladen oder Spieler ohne Handy eintragen." : R.settings.pullSpin ? "Wer als Nächstes an der Shisha zieht, dreht das Rad. Oder auf Drehen tippen." : "Auf Drehen tippen.";
+    else if (ph === "spinning") hint = "Das Rad dreht sich …";
+    else if (ph === "result" && w) hint = (w.id === me ? "Du bist dran: " : w.name + " ist dran: ") + (left > 0 ? "Aufgabe erledigen oder Joker nehmen." : "Aufgabe erledigen, dann auf Erledigt tippen.");
+    set("rHint", hint);
+    renderTask(ph, w);
+    renderArcs(ph, w);
+    renderMe(meP, n);
+    renderPlayers(ph, w);
+    renderSettings();
+    renderOwnCount();
+    show("rLeave", !!meP);
+    show("rEnd", n > 0);
+    $$("#rPlayers .rp-x").forEach(b => { b.disabled = ph === "spinning"; });
+    if (S) renderStart();
+  }
+  function renderTask(ph, w) {
+    const box = $("rTask");
+    if (ph !== "result" || !w) { show(box, false); box.dataset.key = ""; return; }
+    const synced = !(R.settings.cats & (1 << ROU_OWN)) || own.cv === R.cv;
+    const c = synced ? cardFor(R.card.no) : null;
+    const isMe = w.id === me;
+    box.classList.toggle("mine", isMe);
+    set("rtFor", isMe ? "für dich" : "für " + w.name);
+    show(box, true);
+    if (!c) {
+      set("rtCat", ""); show("rtCover", false); $("rtTxt").style.visibility = "";
+      set("rtTxt", synced ? "Keine Karten aktiv. In den Einstellungen Kartenarten wählen." : "Karte wird geladen …");
+      return;
+    }
+    const tag = R.spin.seq + ":" + R.card.no;
+    set("rtCat", ROU_CATS[c.c][0] + " " + ROU_CATS[c.c][1]);
+    set("rtTxt", c.t);
+    const covered = c.c === ROU_SECRET && uncovered !== tag;
+    show("rtCover", covered);
+    $("rtTxt").style.visibility = covered ? "hidden" : "";
+    set("rtCoverTxt", isMe ? "Nur für dich. Antippen zum Aufdecken, die anderen schauen weg." : w.guest ? `Nur für ${w.name}. Antippen und das Handy kurz rübergeben.` : `Nur für ${w.name}. Nicht spicken!`);
+    if (box.dataset.key !== tag + c.t) {
+      box.dataset.key = tag + c.t;
+      box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop");
+      if (!covered) announce(`${isMe ? "Du bist" : w.name + " ist"} dran: ${c.t}`);
+    }
+  }
+  function renderArcs(ph, w) {
+    const svg = $("rSvg"), g = svg._seg;
+    const key = JSON.stringify([R.players.map(p => [p.first, p.count, p.color]), ph === "result" && w ? w.id : ""]);
+    if (g.dataset.key === key) return;
+    g.dataset.key = key; g.textContent = "";
+    const R2 = 47, gap = 0.035;
+    R.players.forEach(p => {
+      const a0 = (p.first - 0.5) / N * 2 * Math.PI - Math.PI / 2 + gap, a1 = (p.first + p.count - 0.5) / N * 2 * Math.PI - Math.PI / 2 - gap;
+      const x0 = 50 + R2 * Math.cos(a0), y0 = 50 + R2 * Math.sin(a0), x1 = 50 + R2 * Math.cos(a1), y1 = 50 + R2 * Math.sin(a1);
+      const op = ph === "result" && w ? (p.id === w.id ? "1" : ".15") : ".6";
+      svgEl("path", {d: `M${x0.toFixed(2)} ${y0.toFixed(2)}A${R2} ${R2} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`, fill: "none", stroke: cssCol(p.color), "stroke-width": "2.6", "stroke-linecap": "round", opacity: op}, g);
+    });
+    // Legende unter dem Rad
+    const lg = $("rLegend");
+    lg.textContent = "";
+    R.players.forEach(p => {
+      const s = document.createElement("span");
+      if (ph === "result" && w && p.id === w.id) s.className = "win";
+      const d = document.createElement("i"); d.className = "rdot"; d.style.background = d.style.color = cssCol(p.color);
+      s.append(d, document.createTextNode(nameOf(p)));
+      lg.appendChild(s);
+    });
+  }
+  function renderMe(p, n) {
+    const full = n >= R.maxPlayers;
+    const form = !p || editing;
+    show("rJoinForm", form);
+    show("rMe", !!p && !editing);
+    if (p) { $("rMeDot").style.background = $("rMeDot").style.color = cssCol(p.color); set("rMeName", p.name); }
+    if (!p) editing = false;
+    set("rJoinH", p ? "Name oder Farbe ändern" : "Mitspielen");
+    set("rJoinBtn", p ? "Speichern" : "Mitspielen");
+    show("rJoinCancel", !!p);
+    $("rJoinBtn").disabled = !p && full;
+    if (!p && full) set("rJoinErr", "Schon 8 Spieler – mehr Farben hat der Ring nicht.");
+    const inp = $("rName");
+    if (form && !inp.value && document.activeElement !== inp && !inp.dataset.touched) {
+      inp.value = p ? p.name : store.get(NAME_KEY) || (S && S.player.current !== "Unbekannt" ? S.player.current : "");
+    }
+    if (p && !editing) pickColor = p.color;
+    const taken = new Map(R.players.filter(q => q.id !== me).map(q => [q.color, q.name]));
+    $$("#rColors button").forEach(b => {
+      const i = +b.dataset.c, by = taken.get(i);
+      b.disabled = by != null;
+      b.title = by != null ? `${ROU_COLORS[i][0]}: vergeben an ${by}` : ROU_COLORS[i][0];
+      b.setAttribute("aria-checked", String(i === pickColor));
+    });
+    set("rColorTxt", pickColor >= 0 ? "Farbe: " + ROU_COLORS[pickColor][0] : "Farbe: automatisch");
+  }
+  function renderPlayers(ph, w) {
+    const list = $("rPlayers"), n = R.players.length;
+    set("rCount", n ? `(${n}/${R.maxPlayers})` : "");
+    show("rNoPlayers", n === 0);
+    show("rGuestBtn", n < R.maxPlayers);
+    const key = JSON.stringify([R.players, ph === "result" && w ? w.id : "", R.settings.jokers]);
+    if (list.dataset.key === key) return;
+    list.dataset.key = key; list.textContent = "";
+    R.players.forEach(p => {
+      const li = document.createElement("li");
+      if (ph === "result" && w && p.id === w.id) li.className = "win";
+      const dot = document.createElement("span"); dot.className = "rdot"; dot.style.background = dot.style.color = cssCol(p.color);
+      const mid = document.createElement("div"); mid.className = "grow";
+      const nm = document.createElement("div"); nm.className = "rp-n";
+      nm.appendChild(document.createTextNode(p.name));
+      if (p.id === me) { const t = document.createElement("span"); t.className = "rtag me"; t.textContent = "du"; nm.appendChild(t); }
+      if (p.guest) { const t = document.createElement("span"); t.className = "rtag"; t.textContent = "ohne Handy"; nm.appendChild(t); }
+      const meta = document.createElement("div"); meta.className = "rp-m num";
+      meta.textContent = `${p.picks}× dran · ${p.done} erledigt` + (R.settings.jokers ? ` · 🃏 ${Math.max(0, R.settings.jokers - p.jokersUsed)}` : "");
+      mid.append(nm, meta);
+      const x = document.createElement("button"); x.type = "button"; x.className = "rp-x"; x.textContent = "✕";
+      x.setAttribute("aria-label", p.id === me ? "Runde verlassen" : p.name + " entfernen");
+      x.onclick = () => removePlayer(p);
+      li.append(dot, mid, x);
+      list.appendChild(li);
+    });
+  }
+  function renderSettings() {
+    const st = R.settings;
+    if (document.activeElement !== $("rPull")) $("rPull").checked = st.pullSpin;
+    if (document.activeElement !== $("rFair")) $("rFair").checked = st.fair;
+    $$("#rJokSeg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.j === st.jokers)));
+    $$("#rCats button").forEach(b => b.setAttribute("aria-pressed", String(!!(st.cats & (1 << +b.dataset.c)))));
+    $("rSound").checked = sound;
+  }
+  function renderOwnCount() {
+    const n = R ? R.cardCount : own.cards.length;
+    set("rOwnN", n ? `(${n})` : "");
+    const b = document.querySelector(`#rCats button[data-c="${ROU_OWN}"]`);
+    if (b) set(b, `${ROU_CATS[ROU_OWN][0]} ${ROU_CATS[ROU_OWN][1]} (${n})`);
+  }
+  function renderOwn() {
+    const ul = $("rOwnList");
+    ul.textContent = "";
+    own.cards.forEach(k => {
+      const li = document.createElement("li");
+      const t = document.createElement("span"); t.textContent = k.text;
+      const x = document.createElement("button"); x.type = "button"; x.className = "rp-x"; x.textContent = "✕";
+      x.setAttribute("aria-label", "Karte löschen");
+      x.onclick = () => rpost("cards", {remove: k.id});
+      li.append(t, x); ul.appendChild(li);
+    });
+    validateOwn();
+    renderOwnCount();
+  }
+  function validateOwn() {
+    const v = $("rOwnIn").value.replace(/[\u0000-\u001F\u007F]/g, " "), n = Array.from(v.trim()).length;
+    set("rOwnCnt", `${n}/100`);
+    const full = own.cards.length >= own.max;
+    $("rOwnAdd").disabled = n < 3 || n > 100 || full;
+    set("rOwnErr", full ? `Schon ${own.max} eigene Karten. Erst eine löschen.` : n > 100 ? "Höchstens 100 Zeichen." : "");
+  }
+
+  // Rad zum Drehen der Mitte: Name des Segments unter dem Lichtpunkt, Klick beim LED-Wechsel
+  function spinFx(now) {
+    const {pos} = ballPos(now), led = Math.floor(pos) % N;
+    if (led !== lastLed) {
+      if (lastLed >= 0 && now - lastTick > 40) { tick(); lastTick = now; }
+      lastLed = led;
+      const o = ownerOf(Math.round(pos) % N), T = $("rwT");
+      if (o) { set(T, o.name); T.style.color = txtCol(o.color); }
+    }
+  }
+  function reveal(now) {
+    const w = winner();
+    if (!R.spin || revealedSeq === R.spin.seq || !w) return;
+    revealedSeq = notifiedSeq = R.spin.seq;
+    if (now - resT0 < 3000) {
+      gong(w.id === me);
+      if (w.id === me && navigator.vibrate) navigator.vibrate([80, 60, 80, 60, 160]);
+      const T = $("rwT"); T.classList.remove("win"); void T.offsetWidth; T.classList.add("win");
+    }
+  }
+  // Rad ins Bild holen, wenn eine Runde startet – aber nie mitten im Tippen.
+  function wheelIntoView() {
+    const a = document.activeElement;
+    if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) return;
+    const r = $("rWheel").getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) window.scrollTo({top: 0, behavior: "smooth"});
+  }
+  function loop(now) {
+    raf = 0;
+    if (!visible || document.visibilityState === "hidden" || !R) return;
+    syncLocal(now);
+    const ph = phase(now);
+    if (ph !== lastPh) render();
+    if (ph === "result") reveal(now);
+    if (now - lastPaint >= 30) {
+      lastPaint = now;
+      paintSvg($("rSvg"), frame(now));
+      if (ph === "spinning") spinFx(now);
+    }
+    raf = requestAnimationFrame(loop);
+  }
+  function kick() {
+    if (visible && !raf) raf = requestAnimationFrame(loop);
+    if (S && S.led.effect === "roulette") kickAnimation();
+  }
+  function setVisible(v) {
+    visible = v;
+    if (v) { show("rTurn", false); if (R) render(); else load(); kick(); }
+  }
+
+  // ----- Aktionen -----
+  async function join() {
+    const inp = $("rName"), name = inp.value.replace(/[\u0000-\u001F\u007F]/g, "").trim();
+    if (!name) { set("rJoinErr", "Bitte einen Namen eingeben."); inp.focus(); return; }
+    if (Array.from(name).length > 24) { set("rJoinErr", "Höchstens 24 Zeichen."); return; }
+    set("rJoinErr", "");
+    unlockAudio();
+    const was = mine(), body = {id: me, name};
+    if (pickColor >= 0) body.color = pickColor;
+    const r = await rpost("join", body, {onError: e => set("rJoinErr", e.message)});
+    if (r && r.ok) {
+      store.set(NAME_KEY, name);
+      editing = false; delete inp.dataset.touched;
+      toast(was ? "Gespeichert" : "Du bist dabei – schau auf den Ring!");
+      if (navigator.vibrate) navigator.vibrate(40);
+      render();
+      inp.blur();
+      if (!was) window.scrollTo({top: 0, behavior: "smooth"});
+    }
+  }
+  async function addGuest() {
+    const inp = $("rGuestName"), name = inp.value.replace(/[\u0000-\u001F\u007F]/g, "").trim();
+    if (!name) { set("rGuestErr", "Bitte einen Namen eingeben."); return; }
+    set("rGuestErr", "");
+    const r = await rpost("join", {id: newId(), name, guest: true}, {onError: e => set("rGuestErr", e.message)});
+    if (r && r.ok) { inp.value = ""; show("rGuestRow", false); toast(name + " ist dabei"); }
+  }
+  async function removePlayer(p) {
+    const self = p.id === me;
+    const ok = await confirmDlg(self ? "Runde verlassen?" : p.name + " entfernen?", self ? "Dein Segment verschwindet vom Ring. Du kannst jederzeit wieder beitreten." : `${p.name} wird aus der Runde genommen. Die anderen Segmente werden größer.`, self ? "Verlassen" : "Entfernen");
+    if (ok) rpost("leave", {id: p.id}, {quiet: []});
+  }
+
+  function init() {
+    const svg = $("rSvg");
+    buildRing(svg);
+    svg._seg = svgEl("g", {}, null);
+    svg.insertBefore(svg._seg, svg.children[1]);  // Bögen hinter die LEDs
+    ROU_COLORS.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.c = i; b.setAttribute("role", "radio"); b.setAttribute("aria-label", c[0]);
+      b.style.background = b.style.color = `rgb(${c[1]},${c[2]},${c[3]})`;
+      b.onclick = () => { pickColor = pickColor === i ? -1 : i; if (R) renderMe(mine(), R.players.length); };
+      $("rColors").appendChild(b);
+    });
+    ROU_CATS.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.dataset.c = i; b.textContent = c[0] + " " + c[1];
+      b.onclick = () => {
+        if (!R) return;
+        const m = R.settings.cats ^ (1 << i);
+        if (!(m & 0x7F)) { toast("Mindestens eine Kartenart", true); return; }
+        rpost("settings", {cats: m});
+      };
+      $("rCats").appendChild(b);
+    });
+    $$("#rJokSeg button").forEach(b => { b.onclick = () => rpost("settings", {jokers: +b.dataset.j}); });
+    $("rPull").onchange = () => rpost("settings", {pullSpin: $("rPull").checked});
+    $("rFair").onchange = () => rpost("settings", {fair: $("rFair").checked});
+    $("rSound").onchange = () => { sound = $("rSound").checked; store.set(SOUND_KEY, sound ? "1" : "0"); if (sound) { unlockAudio(); setTimeout(() => gong(false), 60); } };
+    $("rSpin").onclick = () => { unlockAudio(); rpost("action", {action: "spin"}, {quiet: ["busy", "round_open"]}); };
+    $("rDone").onclick = () => { if (R && R.spin) rpost("action", {action: "done", seq: R.spin.seq}, {quiet: ["stale"]}); };
+    $("rJoker").onclick = () => { if (R && R.spin) rpost("action", {action: "joker", seq: R.spin.seq}, {quiet: ["stale"]}); };
+    $("rWake").onclick = () => rpost("action", {action: "wake"});
+    $("rEnd").onclick = async () => {
+      if (await confirmDlg("Spiel beenden?", "Alle Spieler und Statistiken werden gelöscht, der Ring zeigt wieder das normale Licht. Eigene Karten bleiben.", "Beenden")) {
+        rpost("action", {action: "end", confirm: true});
+      }
+    };
+    $("rLeave").onclick = () => { const p = mine(); if (p) removePlayer(p); };
+    $("rJoinBtn").onclick = join;
+    $("rName").onkeydown = e => { if (e.key === "Enter") join(); };
+    $("rName").oninput = () => { $("rName").dataset.touched = "1"; set("rJoinErr", ""); };
+    $("rEdit").onclick = () => { editing = true; const p = mine(); $("rName").value = p ? p.name : ""; pickColor = p ? p.color : -1; render(); $("rName").focus(); };
+    $("rJoinCancel").onclick = () => { editing = false; set("rJoinErr", ""); render(); };
+    $("rGuestBtn").onclick = () => { const o = $("rGuestRow").classList.contains("hidden"); show("rGuestRow", o); if (o) $("rGuestName").focus(); };
+    $("rGuestAdd").onclick = addGuest;
+    $("rGuestName").onkeydown = e => { if (e.key === "Enter") addGuest(); };
+    $("rtCover").onclick = () => { if (R && R.spin) { uncovered = R.spin.seq + ":" + R.card.no; render(); const c = cardFor(R.card.no); if (c) announce(c.t); } };
+    $("rOwnIn").oninput = validateOwn;
+    const addOwn = async () => {
+      const v = $("rOwnIn").value.replace(/[\u0000-\u001F\u007F]/g, " ").trim();
+      if (Array.from(v).length < 3) return;
+      const r = await rpost("cards", {add: v}, {onError: e => set("rOwnErr", e.message)});
+      if (r && r.ok) { $("rOwnIn").value = ""; validateOwn(); toast("Karte hinzugefügt"); }
+    };
+    $("rOwnAdd").onclick = addOwn;
+    $("rOwnIn").onkeydown = e => { if (e.key === "Enter" && !$("rOwnAdd").disabled) addOwn(); };
+    $("rTurn").onclick = () => show("rTurn", false);
+    $("rWheel").closest("section").addEventListener("pointerdown", unlockAudio);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") kick(); });
+    validateOwn();
+  }
+  init();
+
+  return {
+    onStatus, setVisible, summary,
+    // Start- und Licht-Ring spiegeln das Rad, solange es den echten Ring belegt
+    paint(svg) { if (!R || !R.players.length) return false; paintSvg(svg, frame(performance.now())); return true; },
+    moving() { const ph = phase(performance.now()); return ph === "spinning" || ph === "result"; },
+  };
 })();
 
 // ---------- Start ----------

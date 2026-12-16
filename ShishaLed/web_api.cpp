@@ -140,8 +140,8 @@ bool requireMethod(HTTPMethod m, const char* allow) {
 }
 
 // Liest den JSON-Body in doc; bei Fehler ist die Antwort bereits gesendet.
-bool readBody(JsonDocument& doc) {
-  if (!requireMethod(HTTP_POST, "POST")) return false;
+bool readBody(JsonDocument& doc, const char* allow = "POST") {
+  if (!requireMethod(HTTP_POST, allow)) return false;
   const String ct = server.header("Content-Type");
   if (!ct.startsWith("application/json")) {
     sendError(415, "unsupported_media_type", "Content-Type muss application/json sein.");
@@ -235,7 +235,8 @@ void handleStatus() {
   led["limited"] = f.limited;
   led["on"] = !(f.pixel == Rgb{0, 0, 0});
   led["glow"] = f.glow;
-  led["effect"] = effectName(ctx->fx.current(now));
+  const Effect fxNow = ctx->fx.current(now);
+  led["effect"] = fxNow == Effect::None && ctx->rouOnRing ? "roulette" : effectName(fxNow);
 
   fillConfig(doc["config"].to<JsonObject>());
   doc["configVersion"] = ctx->cfg.version();
@@ -243,6 +244,16 @@ void handleStatus() {
   fillSensor(doc["sensor"].to<JsonObject>(), now, up);
 
   doc["player"]["current"] = ctx->ses.currentName();
+
+  // Kurzfassung des Roulettes; die Web-App lädt /api/roulette, wenn sich rv ändert
+  const Roulette& rou = ctx->rou;
+  JsonObject ro = doc["roulette"].to<JsonObject>();
+  ro["rv"] = rou.version();
+  ro["state"] = rouStateName(rou.state());
+  ro["asleep"] = rou.asleep();
+  ro["players"] = rou.playerCount();
+  ro["seq"] = rou.lastSpin().seq;
+  if (rou.winnerIndex() >= 0) ro["winner"] = rou.lastSpin().winner; else ro["winner"] = nullptr;
 
   JsonObject ses = doc["session"].to<JsonObject>();
   ses["pullCount"] = ctx->ses.pullCount();
@@ -484,6 +495,276 @@ void handleLeaderboardReset() {
   sendJson(200, out);
 }
 
+// ---- Shisha-Roulette (ab FW 0.7.0) --------------------------------------------
+
+void sendRouError(RouErr e, const char* field = nullptr) {
+  switch (e) {
+    case RouErr::InvalidId: return sendError(400, "invalid_id", "Ungültige Spieler-ID.", "id");
+    case RouErr::InvalidName:
+      return sendError(400, "invalid_name", "Bitte einen Namen mit 1 bis 24 Zeichen eingeben, ohne Steuerzeichen.",
+                       "name");
+    case RouErr::NameTaken: return sendError(409, "name_taken", "Diesen Namen hat schon jemand in der Runde.", "name");
+    case RouErr::Full: return sendError(409, "full", "Schon 8 Spieler – mehr Farben hat der Ring nicht.");
+    case RouErr::ColorTaken: return sendError(409, "color_taken", "Die Farbe hat schon jemand.", "color");
+    case RouErr::OutOfRange: return sendError(400, "out_of_range", "Wert außerhalb des Bereichs.", field);
+    case RouErr::Busy: return sendError(409, "busy", "Das Rad dreht gerade – gleich noch mal versuchen.");
+    case RouErr::TooFew: return sendError(409, "too_few_players", "Zum Drehen braucht es mindestens 2 Spieler.");
+    case RouErr::RoundOpen: return sendError(409, "round_open", "Erst die Aufgabe abschließen: Erledigt oder Joker.");
+    case RouErr::Stale: return sendError(409, "stale", "Die Runde ist schon weiter.");
+    case RouErr::NoJokers: return sendError(409, "no_jokers", "Keine Joker mehr übrig.");
+    case RouErr::InvalidCard:
+      return sendError(400, "invalid_card", "Karte: 3 bis 100 Zeichen, ohne Zeilenumbrüche.", "add");
+    case RouErr::CardsFull: return sendError(409, "cards_full", "Schon 20 eigene Karten. Erst eine löschen.");
+    case RouErr::EmptyPatch: return sendError(400, "empty_patch", "Keine änderbaren Felder übergeben.");
+    case RouErr::None: break;
+  }
+  sendError(500, "internal_error", "Unerwarteter Zustand.");
+}
+
+// Liest einen Text; bei Fehler ist die Antwort bereits gesendet.
+bool readStr(JsonVariant v, const char* field, const char** out, size_t* len) {
+  if (!v.is<const char*>()) {
+    sendError(400, "invalid_type", "Text erwartet.", field);
+    return false;
+  }
+  JsonString js = v.as<JsonString>();
+  *out = js.c_str();
+  *len = js.size();
+  return true;
+}
+
+void fillRoulette(JsonObject o, uint32_t now) {
+  const Roulette& r = ctx->rou;
+  o["rv"] = r.version();
+  o["state"] = rouStateName(r.state());
+  o["asleep"] = r.asleep();
+  o["sleepInMs"] = r.sleepInMs(now);
+  o["maxPlayers"] = app::ROU_MAX_PLAYERS;
+  JsonArray ps = o["players"].to<JsonArray>();
+  for (uint8_t i = 0; i < r.playerCount(); i++) {
+    const RouPlayer& p = r.player(i);
+    uint8_t first, count;
+    r.segment(i, &first, &count);
+    JsonObject j = ps.add<JsonObject>();
+    j["id"] = p.id;
+    j["name"] = p.name;
+    j["color"] = p.color;
+    j["guest"] = p.guest;
+    j["picks"] = p.picks;
+    j["done"] = p.done;
+    j["jokersUsed"] = p.jokersUsed;
+    j["first"] = first;
+    j["count"] = count;
+  }
+  const RouSpin& s = r.lastSpin();
+  if (s.seq) {
+    JsonObject sp = o["spin"].to<JsonObject>();
+    sp["seq"] = s.seq;
+    sp["by"] = s.by == RouBy::Pull ? "pull" : "button";
+    sp["elapsedMs"] = r.spinElapsed(now);
+    sp["durationMs"] = s.durationMs;
+    sp["fromLed"] = s.fromLed;
+    sp["toLed"] = s.toLed;
+    sp["turns"] = s.turns;
+    sp["winner"] = s.winner;
+  } else {
+    o["spin"] = nullptr;
+  }
+  o["resultMs"] = r.resultElapsed(now);
+  o["ballLed"] = r.ballLed();
+  JsonObject cd = o["card"].to<JsonObject>();
+  cd["no"] = r.cardNo();
+  cd["seed"] = r.deckSeed();
+  JsonObject st = o["settings"].to<JsonObject>();
+  st["pullSpin"] = r.settings().pullSpin;
+  st["fair"] = r.settings().fair;
+  st["jokers"] = r.settings().jokers;
+  st["cats"] = r.settings().cats;
+  o["cv"] = r.cardsVersion();
+  o["cardCount"] = r.cardCount();
+}
+
+void sendRoulette() {
+  JsonDocument doc;
+  doc["ok"] = true;
+  fillRoulette(doc.as<JsonObject>(), millis());
+  sendJson(200, doc);
+}
+
+void sendRouletteCards() {
+  const Roulette& r = ctx->rou;
+  JsonDocument doc;
+  doc["ok"] = true;
+  doc["cv"] = r.cardsVersion();
+  doc["max"] = app::ROU_MAX_CARDS;
+  JsonArray arr = doc["cards"].to<JsonArray>();
+  for (uint8_t i = 0; i < r.cardCount(); i++) {
+    JsonObject c = arr.add<JsonObject>();
+    c["id"] = r.card(i).id;
+    c["text"] = r.card(i).text;
+  }
+  sendJson(200, doc);
+}
+
+void handleRoulette() {
+  if (!requireMethod(HTTP_GET, "GET")) return;
+  sendRoulette();
+}
+
+// Beitreten oder eigenen Namen/Farbe ändern: {"id": "k3j9x0ab", "name": "Mia", "guest": false, "color": 5}
+void handleRouletteJoin() {
+  JsonDocument doc;
+  if (!readBody(doc)) return;
+  const char* id = nullptr;
+  const char* name = nullptr;
+  size_t idLen = 0, nameLen = 0;
+  bool guest = false;
+  int32_t color = -1;
+  for (JsonPair kv : doc.as<JsonObject>()) {
+    const char* k = kv.key().c_str();
+    JsonVariant v = kv.value();
+    if (!strcmp(k, "id")) {
+      if (!readStr(v, k, &id, &idLen)) return;
+    } else if (!strcmp(k, "name")) {
+      if (!readStr(v, k, &name, &nameLen)) return;
+    } else if (!strcmp(k, "guest")) {
+      if (!readBool(v, k, &guest)) return;
+    } else if (!strcmp(k, "color")) {
+      if (!readInt(v, k, &color)) return;
+    } else {
+      return sendError(400, "unknown_field", "Unbekanntes Feld.", k);
+    }
+  }
+  if (!id) return sendError(400, "invalid_id", "Spieler-ID fehlt.", "id");
+  if (!name) return sendError(400, "invalid_name", "Name fehlt.", "name");
+  const RouErr e = ctx->rou.join(millis(), id, idLen, name, nameLen, guest, color);
+  if (e != RouErr::None) return sendRouError(e, "color");
+  sendRoulette();
+}
+
+// Spieler entfernen (sich selbst oder jemand anderen): {"id": "k3j9x0ab"}
+void handleRouletteLeave() {
+  JsonDocument doc;
+  if (!readBody(doc)) return;
+  const char* id = nullptr;
+  size_t idLen = 0;
+  for (JsonPair kv : doc.as<JsonObject>()) {
+    const char* k = kv.key().c_str();
+    if (strcmp(k, "id")) return sendError(400, "unknown_field", "Unbekanntes Feld.", k);
+    if (!readStr(kv.value(), k, &id, &idLen)) return;
+  }
+  if (!id) return sendError(400, "invalid_id", "Spieler-ID fehlt.", "id");
+  const RouErr e = ctx->rou.leave(millis(), id, idLen);
+  if (e != RouErr::None) return sendRouError(e);
+  sendRoulette();
+}
+
+// {"action": "spin" | "done" | "joker" | "wake" | "end", "seq": 5, "confirm": true}
+void handleRouletteAction() {
+  JsonDocument doc;
+  if (!readBody(doc)) return;
+  const char* action = nullptr;
+  size_t actionLen = 0;
+  bool hasSeq = false, confirm = false;
+  uint32_t seq = 0;
+  for (JsonPair kv : doc.as<JsonObject>()) {
+    const char* k = kv.key().c_str();
+    JsonVariant v = kv.value();
+    if (!strcmp(k, "action")) {
+      if (!readStr(v, k, &action, &actionLen)) return;
+    } else if (!strcmp(k, "seq")) {
+      if (!v.is<uint32_t>()) return sendError(400, "invalid_type", "Ganze Zahl ≥ 0 erwartet.", k);
+      seq = v.as<uint32_t>();
+      hasSeq = true;
+    } else if (!strcmp(k, "confirm")) {
+      if (!readBool(v, k, &confirm)) return;
+    } else {
+      return sendError(400, "unknown_field", "Unbekanntes Feld.", k);
+    }
+  }
+  if (!action) return sendError(400, "invalid_type", "Aktion fehlt.", "action");
+  const uint32_t now = millis();
+  Roulette& r = ctx->rou;
+  RouErr e = RouErr::None;
+  if (!strcmp(action, "spin")) {
+    e = r.spin(now, RouBy::Button);
+  } else if (!strcmp(action, "done") || !strcmp(action, "joker")) {
+    if (!hasSeq) return sendError(400, "invalid_type", "Rundennummer „seq“ fehlt.", "seq");
+    e = action[0] == 'd' ? r.done(now, seq) : r.joker(now, seq);
+  } else if (!strcmp(action, "wake")) {
+    r.wake(now);
+  } else if (!strcmp(action, "end")) {
+    if (!confirm) return sendError(400, "confirmation_required", "Bestätigung fehlt ({\"confirm\": true}).", "confirm");
+    r.end();
+  } else {
+    return sendError(400, "out_of_range", "Unbekannte Aktion.", "action");
+  }
+  if (e != RouErr::None) return sendRouError(e);
+  sendRoulette();
+}
+
+// Teil-Update: {"pullSpin": true, "fair": true, "jokers": 1, "cats": 127}
+void handleRouletteSettings() {
+  JsonDocument doc;
+  if (!readBody(doc)) return;
+  RouSettingsPatch p;
+  for (JsonPair kv : doc.as<JsonObject>()) {
+    const char* k = kv.key().c_str();
+    JsonVariant v = kv.value();
+    if (!strcmp(k, "pullSpin")) {
+      if (!readBool(v, k, &p.pullSpin)) return;
+      p.hasPullSpin = true;
+    } else if (!strcmp(k, "fair")) {
+      if (!readBool(v, k, &p.fair)) return;
+      p.hasFair = true;
+    } else if (!strcmp(k, "jokers")) {
+      if (!readInt(v, k, &p.jokers)) return;
+      p.hasJokers = true;
+    } else if (!strcmp(k, "cats")) {
+      if (!readInt(v, k, &p.cats)) return;
+      p.hasCats = true;
+    } else {
+      return sendError(400, "unknown_field", "Unbekanntes Feld.", k);
+    }
+  }
+  const RouErr e = ctx->rou.applySettings(millis(), p);
+  if (e == RouErr::OutOfRange) {
+    const bool jokerBad = p.hasJokers && (p.jokers < 0 || p.jokers > app::ROU_MAX_JOKERS);
+    return sendError(400, "out_of_range", jokerBad ? "Joker: 0 bis 3." : "Mindestens eine Kartenkategorie.",
+                     jokerBad ? "jokers" : "cats");
+  }
+  if (e != RouErr::None) return sendRouError(e);
+  sendRoulette();
+}
+
+// GET: Liste der eigenen Karten. POST {"add": "Text"} oder {"remove": 3}.
+void handleRouletteCards() {
+  if (server.method() == HTTP_GET) {
+    if (!requireMethod(HTTP_GET, "GET, POST")) return;
+    return sendRouletteCards();
+  }
+  JsonDocument doc;
+  if (!readBody(doc, "GET, POST")) return;
+  JsonObject obj = doc.as<JsonObject>();
+  if (obj.size() != 1) return sendError(400, "validation_failed", "Genau eines von „add“ oder „remove“ angeben.");
+  JsonPair kv = *obj.begin();
+  const char* k = kv.key().c_str();
+  JsonVariant v = kv.value();
+  if (!strcmp(k, "add")) {
+    const char* text = nullptr;
+    size_t len = 0;
+    if (!readStr(v, k, &text, &len)) return;
+    const RouErr e = ctx->rou.addCard(millis(), text, len);
+    if (e != RouErr::None) return sendRouError(e);
+  } else if (!strcmp(k, "remove")) {
+    if (!v.is<uint16_t>()) return sendError(400, "invalid_type", "Karten-ID erwartet.", k);
+    ctx->rou.removeCard(millis(), v.as<uint16_t>());
+  } else {
+    return sendError(400, "unknown_field", "Unbekanntes Feld.", k);
+  }
+  sendRouletteCards();
+}
+
 }  // namespace
 
 void webBegin(WebContext* c) {
@@ -504,6 +785,12 @@ void webBegin(WebContext* c) {
   server.on("/api/name", HTTP_ANY, handleName);
   server.on("/api/leaderboard/reset", HTTP_ANY, handleLeaderboardReset);
   server.on("/api/sensor/calibrate", HTTP_ANY, handleCalibrate);
+  server.on("/api/roulette", HTTP_ANY, handleRoulette);
+  server.on("/api/roulette/join", HTTP_ANY, handleRouletteJoin);
+  server.on("/api/roulette/leave", HTTP_ANY, handleRouletteLeave);
+  server.on("/api/roulette/action", HTTP_ANY, handleRouletteAction);
+  server.on("/api/roulette/settings", HTTP_ANY, handleRouletteSettings);
+  server.on("/api/roulette/cards", HTTP_ANY, handleRouletteCards);
   server.onNotFound([] { sendError(404, "not_found", "Pfad unbekannt."); });
   server.begin();
 }

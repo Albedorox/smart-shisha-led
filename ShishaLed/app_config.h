@@ -6,7 +6,7 @@
 
 namespace app {
 
-constexpr const char* FW_VERSION  = "0.6.0";
+constexpr const char* FW_VERSION  = "0.7.0";
 constexpr const char* DEVICE_NAME = "Smart Shisha LED-Untersetzer";
 constexpr const char* AP_SSID     = "ShishaLed";  // offenes WLAN (Nutzer 2026-10-25, statt 06: Shisha-LED-Control)
 // Optionales WLAN-Passwort (WPA2). Leer = offenes Netz wie entschieden; sonst 8 bis 63 Zeichen,
@@ -88,6 +88,22 @@ constexpr uint8_t     RECENT_SIZE         = 12;   // Verlauf der letzten Züge (
 constexpr uint8_t     NAME_MAX_CODEPOINTS = 24;
 constexpr size_t      NAME_BUF            = NAME_MAX_CODEPOINTS * 4 + 1;
 constexpr const char* DEFAULT_NAME        = "Unbekannt";
+
+// Shisha-Roulette (FW 0.7.0, roulette.h): Glücksrad auf dem Ring, Aufgaben-Karten auf den Handys
+constexpr uint8_t  ROU_MAX_PLAYERS        = 8;     // eine Farbe je Spieler, mindestens 3 LEDs je Segment
+constexpr uint8_t  ROU_ID_LEN             = 8;     // Spieler-ID, im Browser erzeugt: 8 Zeichen 0-9 a-z
+constexpr uint32_t ROU_SPIN_MIN_MS        = 4800;  // Drehdauer 4,8 … 6,3 s, zufällig
+constexpr uint32_t ROU_SPIN_VAR_MS        = 1500;
+constexpr uint8_t  ROU_SPIN_MIN_TURNS     = 3;     // volle Runden vor dem Auslaufen (3 oder 4)
+constexpr uint32_t ROU_JOIN_FX_MS         = 1500;  // neues Segment blinkt („das bist du“)
+constexpr uint32_t ROU_SLEEP_MS           = 15UL * 60UL * 1000UL;  // ohne Aktion: Ring wieder normal
+constexpr uint8_t  ROU_MAX_JOKERS         = 3;     // Joker je Spieler einstellbar 0 … 3
+constexpr uint8_t  ROU_DEFAULT_JOKERS     = 1;
+constexpr uint16_t ROU_DEFAULT_CATS       = 0x007F;  // Kartenkategorien (Bits, Bedeutung in der Web-App): alle 7
+constexpr uint8_t  ROU_MAX_CARDS          = 20;    // eigene Aufgaben-Karten
+constexpr uint8_t  ROU_CARD_MIN_CODEPOINTS = 3;
+constexpr uint8_t  ROU_CARD_MAX_CODEPOINTS = 100;
+constexpr size_t   ROU_CARD_BUF           = ROU_CARD_MAX_CODEPOINTS * 4 + 1;
 
 // Konfiguration: Standardwerte und Bereiche (01 §9, D-09)
 constexpr uint16_t DEFAULT_YELLOW_MS  = 3000;

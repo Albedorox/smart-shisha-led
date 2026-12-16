@@ -48,6 +48,7 @@ Stand: 2026-10-23 · Phase A · Alle Beispielwerte in diesem Dokument sind **Bei
 | 404 | `not_found` | Pfad unbekannt |
 | 405 | `method_not_allowed` | falsche Methode (Header `Allow` gesetzt) |
 | 409 | `not_available` | Aktion braucht Hardware, die nicht verbaut ist (z. B. Ruhe messen ohne LIS2DW12) |
+| 400/409 | `invalid_id`, `name_taken`, `full`, `color_taken`, `busy`, `too_few_players`, `round_open`, `stale`, `no_jokers`, `invalid_card`, `cards_full` | nur Shisha-Roulette, siehe §7c.6 |
 | 413 | `payload_too_large` | Body > 512 Byte |
 | 415 | `unsupported_media_type` | kein `application/json` |
 | 500 | `internal_error` | unerwarteter Zustand (soll nie auftreten; wird geloggt) |
@@ -120,6 +121,7 @@ Zentrale Statusabfrage, Polling standardmäßig alle 250 ms (nur solange die Sei
     }
   },
   "player": { "current": "Alex" },
+  "roulette": { "rv": 41, "state": "ready", "asleep": false, "players": 3, "seq": 6, "winner": null },
   "session": {
     "pullCount": 12,
     "lbVersion": 9,
@@ -163,7 +165,8 @@ Feldregeln:
 | `sensor.accel.flat` | `false`, wenn der Sensor stark geneigt sitzt (weniger als 85 % der Schwerkraft auf der Hochachse des Chips) |
 | `sensor.accel.rebases` | wie oft ein Dauerpegel (über 60 s) als neue Ruhe übernommen wurde |
 | `sensor.accel.i2cErrors`, `fifoOverruns` | Zähler seit dem Start, für die Fehlersuche |
-| `led.effect` | `none` \| `boot` \| `record` (laufender Lichteffekt, 04 §6.6; seit FW 0.5.0) |
+| `led.effect` | `none` \| `boot` \| `record` (laufender Lichteffekt, 04 §6.6; seit FW 0.5.0) \| `roulette` (seit FW 0.7.0: der Ring zeigt gerade das Shisha-Roulette, §7c) |
+| `roulette` | Kurzfassung des Shisha-Roulettes (seit FW 0.7.0, §7c): `rv` Änderungszähler, `state` `off` \| `ready` \| `spinning` \| `result`, `asleep`, `players` (Anzahl), `seq` letzte Runde, `winner` Spieler-ID während `spinning`/`result`, sonst `null`. Ändert sich `rv`, lädt der Client `GET /api/roulette` |
 | `session.lastPull` | `null`, wenn noch kein Zug abgeschlossen. Seit FW 0.5.0 zusätzlich `seq` (Zugnummer) und `record` (`true`, wenn dieser Zug Platz 1 übernommen und einen früheren Bestwert geschlagen hat; der erste Zug einer Sitzung zählt nicht) |
 | `system.clients` | Anzahl verbundener WLAN-Stationen laut WLAN-Treiber; nur aufnehmen, wenn in B3 zuverlässig verfügbar, sonst Feld weglassen (WEB-08) |
 
@@ -348,6 +351,125 @@ Schlanker Live-Zustand für das Minispiel „Rauchvogel“ (Mehr → Spiel). Gle
 | `pull` | Zug läuft (wie `pull.active` in `/api/status`, mit Nachlaufzeit) |
 | `seq` | Zugzähler wie `pull.seq` |
 
+## 7c. Shisha-Roulette (ab FW 0.7.0)
+
+Geselliges Minispiel für bis zu 8 Leute (Web-App: Mehr → Spiele → Shisha-Roulette). Der LED-Ring wird zum Glücksrad: jede Person bekommt ein farbiges Segment, ein Lichtpunkt läuft herum und bleibt bei der Person stehen, die eine Aufgabe von der Karte auf den Handys macht. Das Rad startet per **Zug an der Shisha** (egal an welchem Schlauch) oder per **Drehen** in der App. Gleiche Host- und Methodenprüfung wie alle anderen Endpunkte; Bodys wie in §1 (JSON, max. 512 Byte, unbekannte Felder → 400).
+
+### 7c.1 Ablauf und Zustände
+
+| `state` | Bedeutung | Ring |
+|---|---|---|
+| `off` | kein Spiel (keine Spieler) | normales Licht |
+| `ready` | ≥ 1 Spieler, wartet aufs Drehen | Segmente gedimmt, ein Lichtschein kreist (ab 2 Spielern mit `pullSpin`), neue Spieler blinken 1,5 s; ein laufender Zug hat Vorrang (Ampel/Smart-Licht) |
+| `spinning` | Lichtpunkt läuft 4,8–6,3 s, 3–4 Runden, bremst kubisch ab | Lichtpunkt über den Segmenten |
+| `result` | Gewinner steht fest, Karte offen bis `done`/`joker` | Segment blinkt 1,5 s, dann Lauflicht und Atmen in der Gewinnerfarbe |
+
+- Der Gewinner wird **beim Start** gezogen. Mit `fair = true` zählt jede Person mit Gewicht `1 + min(Runden seit dem letzten Mal, 4)`, sonst alle gleich. Wer gerade dran war, hat damit die kleinste Chance, ist aber nicht ausgeschlossen.
+- Ein Zug startet das Rad nur im Zustand `ready`, mit `pullSpin = true`, ≥ 2 Spielern und nicht im Schlaf. Der Zug selbst zählt normal für Rangliste und Ampel.
+- **Schlaf:** 15 min ohne Aktion → `asleep = true`, der Ring zeigt wieder das normale Licht, Züge drehen nicht. Jede Aktion vom Handy (auch `wake`) weckt.
+- `seq` zählt die Runden; `done` und `joker` müssen die aktuelle `seq` nennen, sonst 409 `stale` (zwei Handys tippen gleichzeitig).
+- Der Lichteffekt beim Rekord (§3 `led.effect = record`) entfällt, solange das Roulette den Ring hat.
+- Spieler, Statistik und Einstellungen liegen nur im RAM. Ein Neustart beendet das Spiel. Die eigenen Karten bleiben bis zum Neustart erhalten, auch nach `end`.
+
+### 7c.2 `GET /api/roulette`
+
+```json
+{
+  "ok": true,
+  "rv": 41,
+  "state": "result",
+  "asleep": false,
+  "sleepInMs": 897000,
+  "maxPlayers": 8,
+  "players": [
+    { "id": "k3j9x0ab", "name": "Mia", "color": 7, "guest": false, "picks": 2, "done": 1, "jokersUsed": 0, "first": 0, "count": 8 },
+    { "id": "p0q1r2s3", "name": "Tom", "color": 3, "guest": false, "picks": 1, "done": 1, "jokersUsed": 1, "first": 8, "count": 8 },
+    { "id": "z9y8x7w6", "name": "Jonas", "color": 0, "guest": true, "picks": 3, "done": 2, "jokersUsed": 0, "first": 16, "count": 8 }
+  ],
+  "spin": { "seq": 6, "by": "pull", "elapsedMs": 7400, "durationMs": 5210, "fromLed": 13, "toLed": 19, "turns": 3, "winner": "z9y8x7w6" },
+  "resultMs": 2190,
+  "ballLed": 19,
+  "card": { "no": 7, "seed": 2864019377 },
+  "settings": { "pullSpin": true, "fair": true, "jokers": 1, "cats": 127 },
+  "cv": 3,
+  "cardCount": 2
+}
+```
+
+| Feld | Regel |
+|---|---|
+| `players[].id` | 8 Zeichen `[0-9a-z]`, vom Handy erzeugt und dort gespeichert (localStorage). Gäste ohne Handy bekommen eine eigene ID vom Handy, das sie anlegt |
+| `players[].color` | Palette 0–7: Rot, Orange, Gelb, Grün, Türkis, Blau, Lila, Pink. Ohne Wunsch vergibt die Firmware in der Reihenfolge 0, 5, 3, 2, 6, 4, 1, 7 |
+| `players[].first`, `count` | Segment auf dem Ring: LEDs `first … first+count−1`, Segment *i* = `[i·24/n, (i+1)·24/n)` in Beitrittsreihenfolge |
+| `players[].picks`, `done`, `jokersUsed` | wie oft dran, wie oft „Erledigt“, verbrauchte Joker |
+| `spin` | letzte Runde, `null` vor der ersten. Position des Lichtpunkts bei `x = elapsedMs / durationMs`: `fromLed + (turns·24 + (toLed − fromLed) mod 24) · (1 − (1 − x)³)`; damit zeichnen alle Handys dasselbe Bild wie der Ring |
+| `resultMs` | Zeit seit Ende der Drehung (nur `result`, sonst 0) |
+| `ballLed` | wo der Lichtpunkt zuletzt stand (Start der nächsten Drehung) |
+| `card.no`, `card.seed` | Kartenwahl auf den Handys: alle Handys mischen den gefilterten Stapel mit demselben `seed` und nehmen Karte Nummer `no`. `no` steigt bei jeder Drehung und jedem Joker. Die Kartentexte liegen in der Web-App, nicht in der Firmware |
+| `settings.cats` | Bitmaske der Kartenarten: Bit 0 Lustig, 1 Gespräch, 2 Musik, 3 Alle zusammen, 4 Geheimauftrag, 5 Shisha, 6 eigene Karten |
+| `cv`, `cardCount` | Version und Anzahl der eigenen Karten (§7c.5) |
+
+### 7c.3 `POST /api/roulette/join`
+
+Beitreten, oder mit derselben `id` Namen/Farbe ändern. Antwort: der volle Zustand wie §7c.2.
+
+```json
+{ "id": "k3j9x0ab", "name": "Mia", "guest": false, "color": 7 }
+```
+
+| Feld | Regel |
+|---|---|
+| `id` | Pflicht, 8 Zeichen `[0-9a-z]` → sonst 400 `invalid_id` |
+| `name` | Pflicht, 1–24 Zeichen, gültiges UTF-8, keine Steuerzeichen → sonst 400 `invalid_name`. Innerhalb der Runde eindeutig (Groß-/Kleinschreibung egal) → sonst 409 `name_taken` |
+| `guest` | optional, `true` für Mitspieler ohne Handy (Joker-Knopf dann auf allen Handys) |
+| `color` | optional, 0–7 (400 `out_of_range`); belegt → 409 `color_taken`. Fehlt sie, behält ein bestehender Spieler seine Farbe |
+
+Weitere Fehler: 409 `full` (schon 8 Spieler), 409 `busy` (neue Spieler nicht, solange das Rad dreht; Umbenennen geht).
+
+### 7c.4 `POST /api/roulette/leave` und `POST /api/roulette/action`
+
+`leave`: `{ "id": "k3j9x0ab" }` entfernt den Spieler (auch andere, z. B. Gäste). Unbekannte ID → 200 ohne Wirkung. Während der Drehung 409 `busy`. Geht die Person, die gerade dran ist, endet die Runde (`ready`). Geht der letzte Spieler, ist das Spiel aus (`off`).
+
+`action`: `{ "action": "spin" | "done" | "joker" | "wake" | "end", "seq": 6, "confirm": true }`
+
+| Aktion | Wirkung | Fehler |
+|---|---|---|
+| `spin` | Rad drehen (wie ein Zug, aber auch mit `pullSpin = false` und im Schlaf) | 409 `too_few_players` (< 2), `busy` (dreht schon), `round_open` (Karte noch offen) |
+| `done` | Aufgabe erledigt, zurück zu `ready`; braucht `seq` | 409 `stale` (auch wenn keine Karte offen ist) |
+| `joker` | neue Karte für dieselbe Person (`card.no + 1`), höchstens `settings.jokers` pro Person und Spiel; braucht `seq` | 409 `stale`, `no_jokers` |
+| `wake` | Schlaf beenden, Zähler neu starten | – |
+| `end` | Spiel beenden: alle Spieler und Statistiken weg, Ring normal. Braucht `"confirm": true` | 400 `confirmation_required` |
+
+Unbekannte Aktion → 400 `out_of_range`, fehlende `seq` → 400 `invalid_type`. Antwort jeweils der volle Zustand (§7c.2).
+
+### 7c.5 `POST /api/roulette/settings` und `/api/roulette/cards`
+
+`settings` ist ein Teil-Update: `{ "pullSpin": true, "fair": true, "jokers": 1, "cats": 127 }`. `jokers` 0–3, `cats` 1–65535 (mindestens eine Kartenart), sonst 400 `out_of_range`. Leeres Objekt → 400 `empty_patch`. Gilt sofort für alle Handys.
+
+`cards` verwaltet eigene Karten (für alle in der Runde sichtbar, Kategorie „Eigene Karten“):
+
+- `GET` → `{ "ok": true, "cv": 3, "max": 20, "cards": [ { "id": 2, "text": "…" } ] }`
+- `POST { "add": "Text" }` → 3–100 Zeichen, keine Steuerzeichen (400 `invalid_card`), höchstens 20 (409 `cards_full`)
+- `POST { "remove": 2 }` → unbekannte ID ohne Wirkung
+
+Genau ein Feld pro POST (sonst 400 `validation_failed`). Antwort jeweils die Liste wie bei `GET`.
+
+### 7c.6 Fehlercodes des Roulettes
+
+| HTTP | `code` | Bedeutung |
+|---|---|---|
+| 400 | `invalid_id` | Spieler-ID fehlt oder nicht 8 Zeichen `[0-9a-z]` |
+| 400 | `invalid_card` | eigene Karte zu kurz, zu lang oder mit Steuerzeichen |
+| 409 | `name_taken` | Name schon in der Runde |
+| 409 | `full` | 8 Spieler |
+| 409 | `color_taken` | Farbe belegt |
+| 409 | `busy` | Rad dreht gerade |
+| 409 | `too_few_players` | weniger als 2 Spieler |
+| 409 | `round_open` | Karte noch offen (erst `done` oder `joker`) |
+| 409 | `stale` | `seq` ist nicht die aktuelle Runde |
+| 409 | `no_jokers` | Joker aufgebraucht |
+| 409 | `cards_full` | 20 eigene Karten |
+
 ## 8. Polling-Strategie des Clients
 
 | Daten | Quelle | Intervall |
@@ -355,6 +477,8 @@ Schlanker Live-Zustand für das Minispiel „Rauchvogel“ (Mehr → Spiel). Gle
 | Live-Status | `GET /api/status` | 250 ms (Client-Konstante, im System-Screen auf 250/500/1000 ms umschaltbar, gilt nur bis zum Neuladen der Seite) |
 | Spiel | `GET /api/live` | 80 ms, nur solange der Spiel-Screen sichtbar ist |
 | Rangliste | `GET /api/leaderboard` | bei Änderung von `lbVersion` |
+| Shisha-Roulette | `GET /api/roulette` | bei Änderung von `roulette.rv` in `/api/status`; die Animation rechnet das Handy selbst (§7c.2 `spin`) |
+| Eigene Karten | `GET /api/roulette/cards` | bei Änderung von `cv` in `/api/roulette` |
 | Hintergrund | – | Polling pausiert, wenn `document.visibilityState = "hidden"` |
 | Timeout | – | Anfrage abbrechen nach 1.500 ms; 2 Fehlschläge in Folge → Zustand „Verbindung verloren“, Wiederholung mit Backoff 1 s → 2 s → 4 s (max. 5 s) |
 

@@ -285,6 +285,13 @@ Hinweis zur Abweichung vom Wortlaut „unmittelbare Anwendung“: Zwei voneinand
 
 ---
 
+### Screen 7a – Spiele (`#/spiele`, ab FW 0.7.0)
+
+Erreichbar über Mehr → Spiele und eine Karte auf dem Start-Screen. Zwei Minispiele:
+
+- **Shisha-Roulette** (`#/roulette`, API 06 §7c): Jede Person tritt mit Name und Farbe bei (ID im localStorage des Handys), Gäste ohne Handy lassen sich dazunehmen. Das Rad auf dem Screen spiegelt den Ring. Ein Zug an der Shisha oder „Drehen“ startet es; danach zeigen alle Handys dieselbe Aufgaben-Karte (gleicher Mischschlüssel `card.seed`, Karte Nummer `card.no`). Knöpfe „Erledigt“ und „Joker“ (neue Karte). „Geheimauftrag“-Karten sind zunächst auf allen Handys verdeckt und werden nur auf dem Handy aufgedeckt, auf dem man sie antippt (Hinweis „Nicht spicken!“ für die anderen). Einstellungen: Zug dreht das Rad, faire Verteilung, Joker 0–3, Kartenarten, Ton (nur dieses Handy). Eigene Karten (max. 20) gelten für alle Handys. Auf anderen Screens erscheint ein Banner, wenn man dran ist. Kartenregel: nichts, was langes oder vieles Ziehen belohnt, kein Alkohol.
+- **Rauchvogel** (`#/spiel`, FW 0.6.0, API 06 §7b).
+
 ### Screen 8 – Hilfe / Informationen (`#/hilfe`)
 
 **Zweck:** Erklärung der Bedienung und Einschränkungen. Statisch, ohne Serverdaten (außer Anzeige der IP-Adresse aus der Konstante).
@@ -314,7 +321,7 @@ Der Screen funktioniert auch bei verlorener Verbindung (bereits geladen).
 
 | Größe | Ziel |
 |---|---|
-| HTML+CSS+JS gzip | ≤ 30 KB |
+| HTML+CSS+JS gzip | ≤ 30 KB für die Grundfunktionen; mit den Minispielen (FW 0.7.0: ca. 45 KB, davon ca. 85 Roulette-Karten) ≤ 60 KB. Der Flash hat dafür reichlich Platz; über den AP lädt die Seite in deutlich unter 1 s |
 | Erstes Laden über AP | < 2 s |
 | DOM-Aktualisierung pro Statusantwort | nur geänderte Werte; keine komplette Neuzeichnung |
 | Speicher im Browser | Status-Historie für Mini-Balken max. 20 Einträge |
