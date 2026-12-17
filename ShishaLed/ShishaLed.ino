@@ -10,10 +10,14 @@
 // Ist er da, erkennt er das Blubbern. Sonst arbeitet die Firmware wie bisher mit dem
 // SW-420 an GPIO0 (ISR-Latch).
 //
+// Shisha-Roulette (roulette.cpp, ab FW 0.7.0): Läuft ein Spiel, gehört der Ring dem Glücksrad.
+// Ein Zugbeginn dreht es, solange es auf den nächsten Dreh wartet.
+//
 // Bibliotheken: Adafruit NeoPixel, ArduinoJson (Bibliotheksverwalter); WiFi und
 // WebServer gehören zum ESP32-Arduino-Core.
 
 #include <Adafruit_NeoPixel.h>
+#include <string.h>
 
 #include "accel_sensor.h"
 #include "app_config.h"
@@ -21,6 +25,7 @@
 #include "led_effects.h"
 #include "led_logic.h"
 #include "pull_detector.h"
+#include "roulette.h"
 #include "session_manager.h"
 #include "time_util.h"
 #include "web_api.h"
@@ -35,16 +40,20 @@ SessionManager ses;
 LedLogic       led;
 LedFrame       frame;
 LedEffects     fx;
+Roulette       rou;
+bool           rouOnRing = false;
 Uptime         up;
 IntervalTimer  evalTimer(app::SENSOR_EVAL_MS);
 IntervalTimer  frameTimer(app::LED_FRAME_MS);
-WebContext     web{cfg, det, ses, frame, fx, up};
+WebContext     web{cfg, det, ses, frame, fx, up, rou, rouOnRing};
 
 volatile bool     sensorLatch = false;
 volatile uint32_t sensorEdges = 0;
 LedFrame          shown;
 bool              hasShown = false;
 Rgb               fxPixels[app::LED_COUNT];
+Rgb               shownPixels[app::LED_COUNT];
+bool              hasShownPixels = false;
 
 bool     useAccel = false;          // LIS2DW12 gefunden
 uint32_t lastAboveWindows = 0;      // für die Diagnose „Impulse“
@@ -72,12 +81,17 @@ void showFrame(const LedFrame& f) {
   ring.show();
   shown = f;
   hasShown = true;
+  hasShownPixels = false;
 }
 
-// Effekt: jedes Bild neu schreiben; danach zeichnet showFrame() wieder vollständig.
+// Effekt oder Roulette: Bild schreiben, wenn es sich geändert hat; danach zeichnet showFrame() wieder
+// vollständig.
 void showPixels(const Rgb* px) {
+  if (hasShownPixels && !memcmp(px, shownPixels, sizeof(shownPixels))) return;
   for (uint16_t i = 0; i < app::LED_COUNT; i++) ring.setPixelColor(i, px[i].r, px[i].g, px[i].b);
   ring.show();
+  memcpy(shownPixels, px, sizeof(shownPixels));
+  hasShownPixels = true;
   hasShown = false;
 }
 
@@ -140,6 +154,7 @@ void setup() {
   evalTimer.begin(now);
   frameTimer.begin(now);
   webBegin(&web);
+  rou.seed((uint32_t)random(0x7FFFFFFF) ^ micros());  // Hardware-Zufall, mit laufendem Funk echt zufällig
   fx.start(Effect::Boot, millis());  // nach dem WLAN-Start, damit der Komet ganz zu sehen ist
   Serial.printf("ShishaLed %s – WLAN \"%s\", http://192.168.4.1\n", app::FW_VERSION, app::AP_SSID);
 }
@@ -153,14 +168,18 @@ void loop() {
     else evalSw420(now, u);
 
     uint32_t seq;
-    if (det.takeStartedPull(&seq)) ses.onPullStarted(seq);
+    if (det.takeStartedPull(&seq)) {
+      ses.onPullStarted(seq);
+      if (rou.onPullStarted(now)) Serial.printf("Roulette: Zug dreht das Rad (Runde %lu)\n", (unsigned long)rou.lastSpin().seq);
+    }
     PullRecord rec;
     while (det.takeCompletedPull(&rec)) {
       ses.onPullCompleted(rec, cfg.get().diagnostic);
       const bool record = ses.lastPullWasRecord();
       Serial.printf("Zug %lu: %lu ms%s%s\n", (unsigned long)rec.seq, (unsigned long)rec.durationMs,
                     rec.truncated ? " (abgeschnitten)" : "", record ? " – neuer Rekord" : "");
-      if (record && cfg.get().mode == Mode::Smart) fx.start(Effect::Record, now);
+      // Während eines Roulette-Spiels gehört der Ring dem Glücksrad; die Web-App feiert trotzdem.
+      if (record && cfg.get().mode == Mode::Smart && !rou.ownsRing()) fx.start(Effect::Record, now);
     }
   }
 
@@ -168,8 +187,20 @@ void loop() {
     frame = led.update(now, cfg.get(), det.state());
     // Ein neuer Zug und „Aus“ haben Vorrang vor jedem Effekt.
     if (det.state().active || cfg.get().mode == Mode::Off) fx.stop();
-    if (fx.render(now, cfg.get().brightness, fxPixels, app::LED_COUNT)) showPixels(fxPixels);
-    else showFrame(frame);
+    rou.tick(now);
+    const uint8_t bri = cfg.get().brightness;
+    // Vorrang: Effekt (Start-Komet) > Roulette (nicht im Modus „Aus“) > normale Anzeige.
+    // Wartet das Rad auf den nächsten Dreh, zeigt ein Zug, der es nicht dreht, sein normales Licht.
+    if (fx.render(now, bri, fxPixels, app::LED_COUNT)) {
+      showPixels(fxPixels);
+      rouOnRing = false;
+    } else if (cfg.get().mode != Mode::Off && rou.render(now, bri, frame.phase != Phase::Idle, fxPixels)) {
+      showPixels(fxPixels);
+      rouOnRing = true;
+    } else {
+      showFrame(frame);
+      rouOnRing = false;
+    }
   }
 
   webLoop();

@@ -282,6 +282,21 @@ Kurze Animationen über der normalen Anzeige; jedes Bild wird dann neu geschrieb
 - Helligkeit = `config.brightness` mit derselben Stromgrenze wie 6.4, gerechnet für die hellste Effektfarbe.
 - Der laufende Effekt steht in `/api/status` unter `led.effect`; die Web-App spiegelt den Regenbogen und zeigt die Rekord-Meldung.
 
+### 6.7 Shisha-Roulette (FW 0.7.0, `roulette.cpp`)
+
+Minispiel, bei dem der Ring zum Glücksrad wird (Regeln und API in 06 §7c). Reihenfolge pro Bild:
+
+1. laufender Effekt (`boot`, `record`) – wie 6.6,
+2. Roulette, wenn ein Spiel läuft, nicht schläft und der Modus nicht „Aus“ ist. Im Zustand `ready` hat ein laufender Zug Vorrang (normale Ampel/Smart-Anzeige), während `spinning` und `result` zeigt der Ring immer das Rad,
+3. normale Anzeige nach 6.1–6.5.
+
+- Ein erkannter Zugstart (`takeStartedPull`) ruft `Roulette::onPullStarted()`; das Rad dreht nur im Zustand `ready`, mit ≥ 2 Spielern, `pullSpin = true` und nicht im Schlaf. Der Zug zählt trotzdem normal für Rangliste und Ampel.
+- Solange das Roulette den Ring hat, startet kein Rekord-Effekt (das Rad soll nicht übermalt werden).
+- Gewinner, Ziel-LED, Dauer (4,8–6,3 s) und Runden (3–4) werden beim Start gezogen (xorshift32, beim Start aus `random()` und `micros()` gesät, bei jedem Drehen mit `millis()` nachgemischt). Die Handys bekommen dieselben Parameter und rechnen die Animation selbst.
+- Helligkeit = `config.brightness`, Stromgrenze wie 6.4 über das ganze Bild. Unveränderte Bilder werden nicht erneut gesendet.
+- 15 min ohne Aktion → Schlaf, der Ring zeigt wieder das normale Licht.
+- Alles liegt im RAM (max. 8 Spieler, 20 eigene Karten à 100 Zeichen); ein Neustart beendet das Spiel.
+
 ## 7. WLAN und Webserver
 
 | Einstellung | Wert |

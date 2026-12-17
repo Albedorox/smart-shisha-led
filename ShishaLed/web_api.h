@@ -8,6 +8,7 @@
 #include "led_effects.h"
 #include "led_logic.h"
 #include "pull_detector.h"
+#include "roulette.h"
 #include "session_manager.h"
 #include "time_util.h"
 
@@ -18,6 +19,8 @@ struct WebContext {
   const LedFrame& frame;
   const LedEffects& fx;
   const Uptime&   up;
+  Roulette&       rou;
+  const bool&     rouOnRing;  // Roulette zeigt gerade auf dem Ring (led.effect = "roulette")
 };
 
 void webBegin(WebContext* ctx);
