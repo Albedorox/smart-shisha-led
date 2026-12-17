@@ -84,6 +84,8 @@ const char* rouStateName(RouState s) {
 
 // ---- Zufall: xorshift32, beim Start aus dem Hardware-Zufall, bei jedem Dreh mit der Zeit gemischt ----
 
+Roulette::Roulette() = default;
+
 void Roulette::seed(uint32_t s) {
   rng_ = s ^ 0x9E3779B9u;
   if (!rng_) rng_ = 1;
