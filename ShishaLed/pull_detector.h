@@ -16,6 +16,7 @@ struct PullState {
 struct PullRecord {
   uint32_t seq        = 0;
   uint32_t durationMs = 0;
+  uint32_t activeMs   = 0;   // Beginn bis letzter Impuls, ohne Nachlaufzeit (Wolken-Duell)
   uint64_t endedAtMs  = 0;    // Uptime 64 bit
   bool     truncated  = false;
 };

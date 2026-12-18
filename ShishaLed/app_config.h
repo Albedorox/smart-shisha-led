@@ -6,7 +6,7 @@
 
 namespace app {
 
-constexpr const char* FW_VERSION  = "0.7.0";
+constexpr const char* FW_VERSION  = "0.8.0";
 constexpr const char* DEVICE_NAME = "Smart Shisha LED-Untersetzer";
 constexpr const char* AP_SSID     = "ShishaLed";  // offenes WLAN (Nutzer 2026-10-25, statt 06: Shisha-LED-Control)
 // Optionales WLAN-Passwort (WPA2). Leer = offenes Netz wie entschieden; sonst 8 bis 63 Zeichen,
@@ -104,6 +104,27 @@ constexpr uint8_t  ROU_MAX_CARDS          = 20;    // eigene Aufgaben-Karten
 constexpr uint8_t  ROU_CARD_MIN_CODEPOINTS = 3;
 constexpr uint8_t  ROU_CARD_MAX_CODEPOINTS = 100;
 constexpr size_t   ROU_CARD_BUF           = ROU_CARD_MAX_CODEPOINTS * 4 + 1;
+
+// Wolken-Duell (FW 0.8.0, duel.h): zwei Spieler ziehen abwechselnd eine Zielzeit, Genauigkeit zählt
+constexpr uint8_t  DUEL_WIN_STEPS       = 6;     // Wolke von der Mitte bis zur Heimat: 6 LEDs
+constexpr uint8_t  DUEL_MIN_ROUNDS      = 3;
+constexpr uint8_t  DUEL_MAX_ROUNDS      = 7;
+constexpr uint8_t  DUEL_DEFAULT_ROUNDS  = 5;     // höchstens 5 kurze Züge je Spieler
+constexpr uint8_t  DUEL_EXTRA_ROUNDS    = 2;     // Entscheidungsrunden bei Gleichstand
+constexpr uint8_t  DUEL_MAX_TURNS       = (DUEL_MAX_ROUNDS + DUEL_EXTRA_ROUNDS) * 2;
+constexpr uint16_t DUEL_TARGET_MIN_MS   = 1500;  // Zielzeit 1,5 / 2 / 2,5 / 3 s, je Runde zufällig
+constexpr uint16_t DUEL_TARGET_STEP_MS  = 500;
+constexpr uint8_t  DUEL_TARGET_STEPS    = 4;
+constexpr uint32_t DUEL_SHOW_MS         = 1000;  // so lange zählt der Ring beim Ziehen mit, dann blind
+constexpr uint16_t DUEL_HIT3_MS         = 200;   // Abweichung bis 0,2 s → 3 Punkte
+constexpr uint16_t DUEL_HIT2_MS         = 450;   // bis 0,45 s → 2
+constexpr uint16_t DUEL_HIT1_MS         = 800;   // bis 0,8 s → 1, darüber 0
+constexpr uint32_t DUEL_SCORE_MS        = 4500;  // Ergebnis zeigen, dann ist der/die Nächste dran
+constexpr uint32_t DUEL_PULL_TIMEOUT_MS = 70000; // Zug ohne Ende (Sensor verworfen) → wieder bereit
+constexpr uint32_t DUEL_SLEEP_MS        = 15UL * 60UL * 1000UL;
+// Der LIS2DW12 meldet das Zugende etwas zu spät (Pegel gleitend über 0,5 s). Grob ausgeglichen,
+// am echten Untersetzer nachmessen; beide Spieler betrifft es gleich.
+constexpr uint32_t DUEL_ACCEL_END_LAG_MS = 250;
 
 // Konfiguration: Standardwerte und Bereiche (01 §9, D-09)
 constexpr uint16_t DEFAULT_YELLOW_MS  = 3000;

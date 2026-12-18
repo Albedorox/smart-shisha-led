@@ -191,6 +191,17 @@ const char* rangeMessage(ConfigField f) {
 
 // ---- Handler -----------------------------------------------------------------
 
+const char* duelStateName(DuelState s) {
+  switch (s) {
+    case DuelState::Off: return "off";
+    case DuelState::Ready: return "ready";
+    case DuelState::Pulling: return "pulling";
+    case DuelState::Scored: return "scored";
+    case DuelState::Over: return "over";
+  }
+  return "off";
+}
+
 void handleRoot() {
   if (!requireMethod(HTTP_GET, "GET")) return;
   if (server.header("If-None-Match") == WEB_PAGE_ETAG) {
@@ -236,7 +247,7 @@ void handleStatus() {
   led["on"] = !(f.pixel == Rgb{0, 0, 0});
   led["glow"] = f.glow;
   const Effect fxNow = ctx->fx.current(now);
-  led["effect"] = fxNow == Effect::None && ctx->rouOnRing ? "roulette" : effectName(fxNow);
+  led["effect"] = fxNow != Effect::None ? effectName(fxNow) : ctx->duelOnRing ? "duel" : ctx->rouOnRing ? "roulette" : "none";
 
   fillConfig(doc["config"].to<JsonObject>());
   doc["configVersion"] = ctx->cfg.version();
@@ -254,6 +265,14 @@ void handleStatus() {
   ro["players"] = rou.playerCount();
   ro["seq"] = rou.lastSpin().seq;
   if (rou.winnerIndex() >= 0) ro["winner"] = rou.lastSpin().winner; else ro["winner"] = nullptr;
+
+  // Kurzfassung des Wolken-Duells; die Web-App lädt /api/duel, wenn sich dv ändert
+  const Duel& du = ctx->duel;
+  JsonObject dk = doc["duel"].to<JsonObject>();
+  dk["dv"] = du.version();
+  dk["state"] = duelStateName(du.state());
+  dk["asleep"] = du.asleep();
+  dk["side"] = du.side();
 
   JsonObject ses = doc["session"].to<JsonObject>();
   ses["pullCount"] = ctx->ses.pullCount();
@@ -637,6 +656,9 @@ void handleRouletteJoin() {
   }
   if (!id) return sendError(400, "invalid_id", "Spieler-ID fehlt.", "id");
   if (!name) return sendError(400, "invalid_name", "Name fehlt.", "name");
+  if (ctx->duel.state() != DuelState::Off && ctx->rou.state() == RouState::Off) {
+    return sendError(409, "other_game", "Gerade läuft ein Wolken-Duell. Erst das Duell beenden.");
+  }
   const RouErr e = ctx->rou.join(millis(), id, idLen, name, nameLen, guest, color);
   if (e != RouErr::None) return sendRouError(e, "color");
   sendRoulette();
@@ -765,6 +787,131 @@ void handleRouletteCards() {
   sendRouletteCards();
 }
 
+// ---- Wolken-Duell (ab FW 0.8.0) -----------------------------------------------
+
+void sendDuel() {
+  const Duel& d = ctx->duel;
+  const uint32_t now = millis();
+  JsonDocument doc;
+  doc["ok"] = true;
+  doc["dv"] = d.version();
+  doc["state"] = duelStateName(d.state());
+  doc["asleep"] = d.asleep();
+  doc["sleepInMs"] = d.sleepInMs(now);
+  doc["stateMs"] = d.stateElapsed(now);
+  doc["pullMs"] = d.pullElapsed(now);
+  doc["rounds"] = d.rounds();
+  doc["round"] = d.round();
+  doc["side"] = d.side();
+  doc["targetMs"] = d.targetMs();
+  doc["showMs"] = app::DUEL_SHOW_MS;
+  doc["scoreMs"] = app::DUEL_SCORE_MS;
+  doc["pos"] = d.pos();
+  doc["win"] = app::DUEL_WIN_STEPS;
+  if (d.state() == DuelState::Over) doc["winner"] = d.winner(); else doc["winner"] = nullptr;
+  JsonArray ps = doc["players"].to<JsonArray>();
+  for (uint8_t i = 0; i < 2 && d.state() != DuelState::Off; i++) {
+    JsonObject p = ps.add<JsonObject>();
+    p["name"] = d.player(i).name;
+    p["color"] = d.player(i).color;
+    p["points"] = d.player(i).points;
+    p["hits"] = d.player(i).hits;
+  }
+  // Züge kompakt: [Seite, Runde, Ziel ms, gezogen ms, Punkte]
+  JsonArray ts = doc["turns"].to<JsonArray>();
+  for (uint8_t i = 0; i < d.turnCount(); i++) {
+    const DuelTurn& t = d.turn(i);
+    JsonArray a = ts.add<JsonArray>();
+    a.add(t.side);
+    a.add(t.round);
+    a.add(t.targetMs);
+    a.add(t.ms);
+    a.add(t.points);
+  }
+  sendJson(200, doc);
+}
+
+void sendDuelError(DuelErr e) {
+  switch (e) {
+    case DuelErr::InvalidName: return sendError(400, "invalid_name", "Namen: 1 bis 24 Zeichen, keine Steuerzeichen.", "name");
+    case DuelErr::NameTaken: return sendError(409, "name_taken", "Die beiden brauchen verschiedene Namen.", "name");
+    case DuelErr::ColorTaken: return sendError(409, "color_taken", "Die beiden brauchen verschiedene Farben.", "color");
+    case DuelErr::OutOfRange: return sendError(400, "out_of_range", "Runden 3 bis 7, Farben 0 bis 7.");
+    case DuelErr::NotOver: return sendError(409, "not_over", "Das Duell läuft noch.");
+    case DuelErr::NotOff: return sendError(409, "no_duel", "Kein Duell gestartet.");
+    case DuelErr::Stale: return sendError(409, "stale", "Das Duell ist schon weiter.");
+    case DuelErr::None: break;
+  }
+  sendError(500, "internal_error", "Unerwarteter Zustand.");
+}
+
+void handleDuel() {
+  if (!requireMethod(HTTP_GET, "GET")) return;
+  sendDuel();
+}
+
+// {"action": "start", "a": "Mia", "b": "Tom", "colorA": 0, "colorB": 5, "rounds": 5}
+// {"action": "rematch" | "redo" (mit "turn") | "wake" | "end" (mit "confirm": true)}
+void handleDuelAction() {
+  JsonDocument doc;
+  if (!readBody(doc)) return;
+  const char *action = nullptr, *a = nullptr, *b = nullptr;
+  size_t actionLen = 0, aLen = 0, bLen = 0;
+  int32_t colorA = -1, colorB = -1, rounds = app::DUEL_DEFAULT_ROUNDS;
+  bool confirm = false, hasTurn = false;
+  uint32_t turn = 0;
+  for (JsonPair kv : doc.as<JsonObject>()) {
+    const char* k = kv.key().c_str();
+    JsonVariant v = kv.value();
+    if (!strcmp(k, "action")) {
+      if (!readStr(v, k, &action, &actionLen)) return;
+    } else if (!strcmp(k, "a")) {
+      if (!readStr(v, k, &a, &aLen)) return;
+    } else if (!strcmp(k, "b")) {
+      if (!readStr(v, k, &b, &bLen)) return;
+    } else if (!strcmp(k, "colorA")) {
+      if (!readInt(v, k, &colorA)) return;
+    } else if (!strcmp(k, "colorB")) {
+      if (!readInt(v, k, &colorB)) return;
+    } else if (!strcmp(k, "rounds")) {
+      if (!readInt(v, k, &rounds)) return;
+    } else if (!strcmp(k, "turn")) {
+      if (!v.is<uint32_t>()) return sendError(400, "invalid_type", "Ganze Zahl ≥ 0 erwartet.", k);
+      turn = v.as<uint32_t>();
+      hasTurn = true;
+    } else if (!strcmp(k, "confirm")) {
+      if (!readBool(v, k, &confirm)) return;
+    } else {
+      return sendError(400, "unknown_field", "Unbekanntes Feld.", k);
+    }
+  }
+  if (!action) return sendError(400, "invalid_type", "Aktion fehlt.", "action");
+  const uint32_t now = millis();
+  Duel& d = ctx->duel;
+  DuelErr e = DuelErr::None;
+  if (!strcmp(action, "start")) {
+    if (!a || !b) return sendError(400, "invalid_name", "Beide Namen angeben („a“ und „b“).", "name");
+    if (ctx->rou.state() != RouState::Off) {
+      return sendError(409, "other_game", "Gerade läuft das Shisha-Roulette. Erst das Roulette beenden.");
+    }
+    e = d.start(now, a, aLen, b, bLen, colorA, colorB, rounds);
+  } else if (!strcmp(action, "rematch")) {
+    e = d.rematch(now);
+  } else if (!strcmp(action, "redo")) {
+    if (!hasTurn) return sendError(400, "invalid_type", "Zugnummer „turn“ fehlt.", "turn");
+    e = d.redo(now, turn);
+  } else if (!strcmp(action, "wake")) {
+    d.wake(now);
+  } else if (!strcmp(action, "end")) {
+    if (!confirm) return sendError(400, "confirmation_required", "Bestätigung fehlt ({\"confirm\": true}).", "confirm");
+    d.end();
+  } else {
+    return sendError(400, "out_of_range", "Unbekannte Aktion.", "action");
+  }
+  if (e != DuelErr::None) return sendDuelError(e);
+  sendDuel();
+}
+
 }  // namespace
 
 void webBegin(WebContext* c) {
@@ -791,6 +938,8 @@ void webBegin(WebContext* c) {
   server.on("/api/roulette/action", HTTP_ANY, handleRouletteAction);
   server.on("/api/roulette/settings", HTTP_ANY, handleRouletteSettings);
   server.on("/api/roulette/cards", HTTP_ANY, handleRouletteCards);
+  server.on("/api/duel", HTTP_ANY, handleDuel);
+  server.on("/api/duel/action", HTTP_ANY, handleDuelAction);
   server.onNotFound([] { sendError(404, "not_found", "Pfad unbekannt."); });
   server.begin();
 }

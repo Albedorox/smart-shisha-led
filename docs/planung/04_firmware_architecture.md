@@ -297,6 +297,15 @@ Minispiel, bei dem der Ring zum Glücksrad wird (Regeln und API in 06 §7c). Rei
 - 15 min ohne Aktion → Schlaf, der Ring zeigt wieder das normale Licht.
 - Alles liegt im RAM (max. 8 Spieler, 20 eigene Karten à 100 Zeichen); ein Neustart beendet das Spiel.
 
+### 6.8 Wolken-Duell (FW 0.8.0, `duel.cpp`)
+
+Zwei Spieler ziehen abwechselnd eine angesagte Zielzeit, Genauigkeit schiebt eine Wolke auf dem Ring (Regeln und API in 06 §7d). Das Duell steht in der Bildreihenfolge vor dem Roulette (beide schließen sich über die API aus): Effekt > Duell > Roulette > normale Anzeige; im Modus „Aus“ zeigt es nichts.
+
+- Zugbeginn → `Duel::onPullStarted(now, seq, startMs)`, nur im Zustand `ready`; der Beginn wird höchstens bis zum Start von `ready` zurückdatiert. Zugende → `onPullCompleted(seq, activeMs)`: `PullRecord.activeMs` = Beginn bis letzter Impuls ohne Nachlaufzeit, beim LIS2DW12 minus `DUEL_ACCEL_END_LAG_MS`.
+- Ring: LED 0 oben = Mitte, A-Heimat LED 18, B-Heimat LED 6. Oberer Bogen: Gebiet in Spielerfarben und weiße Wolke. Unterer Bogen (LED 7–17): Zielzeit, eine LED je 0,5 s, von der Seite dessen, der dran ist; beim Ziehen leuchtet die erste Sekunde mit, dann Blindflug; im Ergebnis die gezogene Zeit, Überzug rot.
+- Ergebnis 4,5 s sichtbar, dann ist der/die Nächste dran. Zug ohne Ende (Sensor verworfen) → nach 70 s wieder `ready`. 15 min ohne Aktion → Schlaf.
+- Alles im RAM (2 Spieler, max. 18 Züge), kein Rekord-Effekt, solange das Duell den Ring hat.
+
 ## 7. WLAN und Webserver
 
 | Einstellung | Wert |

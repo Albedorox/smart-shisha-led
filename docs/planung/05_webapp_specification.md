@@ -287,8 +287,9 @@ Hinweis zur Abweichung vom Wortlaut „unmittelbare Anwendung“: Zwei voneinand
 
 ### Screen 7a – Spiele (`#/spiele`, ab FW 0.7.0)
 
-Erreichbar über Mehr → Spiele und eine Karte auf dem Start-Screen. Zwei Minispiele:
+Erreichbar über Mehr → Spiele und eine Karte auf dem Start-Screen. Drei Minispiele:
 
+- **Wolken-Duell** (`#/duell`, API 06 §7d): Ein Handy reicht. Setup mit zwei Namen (links fängt an), Farben aus der Roulette-Palette und 3/5/7 Runden; Namen bleiben im localStorage. Im Spiel: Punktestand, ein Ring, der den echten spiegelt (Wolke, Zielzeit), in der Mitte Zielzeit bzw. Ergebnis (gezogen auf 0,01 s, Abweichung, Punkte als Wolken), Tabelle aller Runden. „Zählt nicht“ streicht den letzten Zug, „Revanche“ und „Neue Spieler“ nach dem Ende.
 - **Shisha-Roulette** (`#/roulette`, API 06 §7c): Jede Person tritt mit Name und Farbe bei (ID im localStorage des Handys), Gäste ohne Handy lassen sich dazunehmen. Das Rad auf dem Screen spiegelt den Ring. Ein Zug an der Shisha oder „Drehen“ startet es; danach zeigen alle Handys dieselbe Aufgaben-Karte (gleicher Mischschlüssel `card.seed`, Karte Nummer `card.no`). Knöpfe „Erledigt“ und „Joker“ (neue Karte). „Geheimauftrag“-Karten sind zunächst auf allen Handys verdeckt und werden nur auf dem Handy aufgedeckt, auf dem man sie antippt (Hinweis „Nicht spicken!“ für die anderen). Einstellungen: Zug dreht das Rad, faire Verteilung, Joker 0–3, Kartenarten, Ton (nur dieses Handy). Eigene Karten (max. 20) gelten für alle Handys. Auf anderen Screens erscheint ein Banner, wenn man dran ist. Kartenregel: nichts, was langes oder vieles Ziehen belohnt, kein Alkohol.
 - **Rauchvogel** (`#/spiel`, FW 0.6.0, API 06 §7b).
 

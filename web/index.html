@@ -248,6 +248,19 @@ nav.tabs [aria-current=page]{color:var(--accent)}
 .rturn{position:fixed;left:50%;top:66px;z-index:57;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#3b2a05,#1c1405);border:1px solid var(--yellow);color:#FFE9A8;border-radius:999px;padding:10px 18px;text-decoration:none;font-weight:700;box-shadow:0 6px 24px #000c,0 0 24px #ffd54f44;animation:pop .45s cubic-bezier(.2,1.6,.4,1);max-width:calc(100% - 24px);white-space:nowrap}
 .rturn span{font-weight:500;color:#FFD54F}
 @media (min-width:900px){.rturn{left:calc(50% + 110px)}}
+.dscore{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:0 0 6px}
+.dscore>div{display:flex;flex-direction:column;min-width:0}
+.dscore>div:last-child{text-align:right}
+.dscore b{font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dscore .num{font-size:1.6rem;font-weight:700;text-align:center}
+.dscore .turn{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:3px}
+.dtarget{font-size:clamp(2rem,11vw,2.8rem);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.dpts{font-size:1.25rem;letter-spacing:.1em}
+.dtab{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+.dtab th,.dtab td{padding:6px 4px;border-top:1px solid var(--line);text-align:center}
+.dtab th{color:var(--muted);font-weight:500;border-top:0}
+.dtab td.p3{color:var(--green);font-weight:700}
+.dtab td.p0{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -295,7 +308,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
     <div class="stats"><div><b id="stAvg">–</b><span>Schnitt</span></div><div><b id="stBest">–</b><span id="stBestBy">Rekord</span></div><div><b id="stTotal">–</b><span>gesamt gezogen</span></div></div>
   </div>
   <a class="card link hidden" href="#/roulette" id="rouLive" style="padding:12px 16px"><span><b>🎰 Shisha-Roulette läuft</b><br><span class="small muted" id="rouLiveTxt"></span></span></a>
-  <a class="link" href="#/spiele">🎮 Spiele: Shisha-Roulette und Rauchvogel</a>
+  <a class="link" href="#/spiele">🎮 Spiele: Roulette, Wolken-Duell, Rauchvogel</a>
   <div class="row"><span class="muted">Spieler:</span><a class="chip" href="#/spieler" id="playerChip" style="text-decoration:none;color:var(--text)">Unbekannt ✎</a></div>
 </section>
 
@@ -457,6 +470,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
 <!-- 10 Spiele -->
 <section data-route="spiele" data-title="Spiele" data-sub>
   <a class="gcard" href="#/roulette"><span class="gicon" aria-hidden="true">🎰</span><span class="grow"><b>Shisha-Roulette</b><span class="small muted">Das Lichtrad am Untersetzer wählt, wer dran ist. Aufgaben und Fragen kommen aufs Handy. Für 2 bis 8 Leute, auch ohne eigenes Handy.</span><span class="small glive hidden" id="gRouState"></span></span></a>
+  <a class="gcard" href="#/duell"><span class="gicon" aria-hidden="true">☁️</span><span class="grow"><b>Wolken-Duell</b><span class="small muted">Zwei Schläuche, abwechselnd: Wer die angesagte Zeit am genauesten trifft, schiebt die Wolke auf dem Ring zu sich. Zeitgefühl statt Lunge.</span><span class="small glive hidden" id="gDuelState"></span></span></a>
   <a class="gcard" href="#/spiel"><span class="gicon" aria-hidden="true">🐦</span><span class="grow"><b>Rauchvogel</b><span class="small muted">Solange du ziehst, steigt der Vogel. Allein gegen den eigenen Bestwert.</span></span></a>
   <p class="small muted">ⓘ Züge zählen bei allen Spielen wie gewohnt für die Rangliste.</p>
 </section>
@@ -533,6 +547,47 @@ nav.tabs [aria-current=page]{color:var(--accent)}
   <div class="btns"><button class="btn hidden" type="button" id="rLeave">Runde verlassen</button><button class="btn danger hidden" type="button" id="rEnd">Spiel beenden</button></div>
 </section>
 
+<!-- 12 Wolken-Duell -->
+<section data-route="duell" data-title="Wolken-Duell" data-sub>
+  <div class="stalenote">Stand vor <span class="ageS">0</span> s</div>
+  <div class="hint hidden" id="dSleep">Pause: 15 Minuten ohne Zug. Der Ring zeigt wieder das normale Licht.<div class="btns" style="margin-top:8px"><button class="btn primary" type="button" id="dWake">Weiterspielen</button></div></div>
+  <div id="dGame" class="hidden">
+    <div class="dscore" aria-live="polite"><div><b id="dNameA"></b><span class="small muted">◀ Heimat links</span></div><span class="num" id="dPts">0 : 0</span><div><b id="dNameB"></b><span class="small muted">Heimat rechts ▶</span></div></div>
+    <div class="rwheel">
+      <svg id="dSvg" viewBox="0 0 100 100" aria-hidden="true"></svg>
+      <div class="rw-c"><div class="rw-s" id="dTop"></div><div class="dtarget" id="dMain"></div><div class="rw-s" id="dSub"></div></div>
+    </div>
+    <div class="rbtns">
+      <button class="btn rbig hidden" type="button" id="dRedo">↺ Zählt nicht</button>
+      <button class="btn primary rbig hidden" type="button" id="dRematch">⚔️ Revanche</button>
+      <button class="btn rbig hidden" type="button" id="dNew">Neue Spieler</button>
+    </div>
+    <p class="small muted rcenter" id="dHint"></p>
+    <div class="card"><table class="dtab"><thead><tr><th>Runde</th><th>Ziel</th><th id="dThA">A</th><th id="dThB">B</th></tr></thead><tbody id="dRows"></tbody></table></div>
+  </div>
+  <div class="card" id="dSetup">
+    <h2 style="margin-top:0">Neues Duell</h2>
+    <p class="small muted" style="margin-top:0">Ein Handy reicht. Setzt euch so, dass jeder seine Heimat (links oder rechts am Ring) vor sich hat.</p>
+    <label class="small muted" for="dInA">Links (fängt an)</label>
+    <input type="text" id="dInA" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Name links">
+    <div class="rcolors" id="dColA" role="radiogroup" aria-label="Farbe links"></div>
+    <label class="small muted" for="dInB">Rechts</label>
+    <input type="text" id="dInB" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Name rechts">
+    <div class="rcolors" id="dColB" role="radiogroup" aria-label="Farbe rechts"></div>
+    <div style="margin-top:8px"><span>Runden</span><span class="small muted"> (je ein kurzer Zug pro Person)</span><div class="seg" id="dRounds" role="group" aria-label="Runden"><button type="button" data-n="3">3</button><button type="button" data-n="5">5</button><button type="button" data-n="7">7</button></div></div>
+    <div class="field-err" id="dErr"></div>
+    <div class="btns"><button class="btn primary" type="button" id="dStart">☁️ Duell starten</button><button class="btn hidden" type="button" id="dCancel">Abbrechen</button></div>
+  </div>
+  <details><summary>So geht's</summary><div>
+    <p>Der Untersetzer hört nur, <i>dass</i> gezogen wird, nicht aus welchem Schlauch. Darum seid ihr abwechselnd dran: Die Farbe am Ring und hier zeigt, wer. Wer nicht dran ist, zieht nicht.</p>
+    <p>Jede Runde sagt eine Zielzeit an, für beide gleich: 1,5 bis 3 Sekunden, am Ring eine LED je halbe Sekunde. Zieh so genau wie möglich so lange. Die erste Sekunde zählt der Ring mit, danach ist Blindflug.</p>
+    <p>Bis 0,2 s daneben: 3 Schritte für die Wolke, bis 0,45 s: 2, bis 0,8 s: 1, sonst nichts. Zu lang zählt genauso wenig wie zu kurz, Kraft und Ausdauer bringen nichts.</p>
+    <p>Wer die Wolke am Ende einer Runde bis nach Hause zieht, gewinnt sofort. Sonst gewinnt nach der letzten Runde, auf wessen Seite sie steht. Bei Gleichstand gibt es bis zu zwei Entscheidungsrunden.</p>
+    <p>„Zählt nicht“ streicht den letzten Zug, z. B. wenn aus dem falschen Schlauch gezogen wurde. Der Sensor reagiert etwas verzögert; das betrifft beide gleich.</p>
+  </div></details>
+  <div class="btns"><button class="btn danger hidden" type="button" id="dEnd">Duell beenden</button></div>
+</section>
+
 <!-- 9 Spiel -->
 <section data-route="spiel" data-title="Rauchvogel" data-sub>
   <div class="game" id="game">
@@ -574,9 +629,9 @@ nav.tabs [aria-current=page]{color:var(--accent)}
 "use strict";
 const $ = id => document.getElementById(id);
 const $$ = sel => Array.from(document.querySelectorAll(sel));
-const ROUTES = ["start", "licht", "spieler", "rangliste", "farbverlauf", "sensor", "system", "hilfe", "spiel", "spiele", "roulette"];
-const MORE = ["farbverlauf", "sensor", "system", "hilfe", "spiel", "spiele", "roulette"];
-const NAV_OF = {spiel: "spiele", roulette: "spiele"};  // Unterseiten markieren ihren Eintrag in der Seitenleiste
+const ROUTES = ["start", "licht", "spieler", "rangliste", "farbverlauf", "sensor", "system", "hilfe", "spiel", "spiele", "roulette", "duell"];
+const MORE = ["farbverlauf", "sensor", "system", "hilfe", "spiel", "spiele", "roulette", "duell"];
+const NAV_OF = {spiel: "spiele", roulette: "spiele", duell: "spiele"};  // Unterseiten markieren ihren Eintrag in der Seitenleiste
 const MODE_TXT = {smart: "Smart", steady: "Dauerlicht", off: "Aus"};
 const MODE_EXPL = {smart: "Leuchtet nur beim Zug, Farbe nach Zugdauer.", steady: "Feste Farbe, Messung läuft weiter.", off: "LEDs aus, Messung läuft weiter."};
 const SWATCHES = [["Warmweiß", 255, 160, 60], ["Weiß", 255, 255, 255], ["Rot", 255, 0, 0], ["Orange", 255, 100, 0], ["Gelb", 255, 220, 0], ["Grün", 0, 255, 0], ["Cyan", 0, 255, 255], ["Blau", 0, 60, 255]];
@@ -703,6 +758,7 @@ function route() {
   if (r === "rangliste") loadLeaderboard();
   Game.setVisible(r === "spiel");
   Rou.setVisible(r === "roulette");
+  Duel.setVisible(r === "duell");
   window.scrollTo(0, 0);
   if (S) render();
 }
@@ -846,6 +902,7 @@ function onStatus(j) {
   } else if (seenPullSeq === null) seenPullSeq = 0;
   if (j.session.lbVersion !== lbVer) loadLeaderboard();
   Rou.onStatus(j.roulette);
+  Duel.onStatus(j.duel);
   // Sensor-Historie für Mini-Balken
   sensorHist.push(j.sensor.pulsesInWindow);
   if (sensorHist.length > 20) sensorHist.shift();
@@ -977,6 +1034,7 @@ function renderLive() {
   }
   if (fxOn) { const t = performance.now(); paintRainbow(ring, t); paintRainbow($("ringLicht"), t); }
   else if (led.effect === "roulette" && Rou.paint(ring)) Rou.paint($("ringLicht"));
+  else if (led.effect === "duel" && Duel.paint(ring)) Duel.paint($("ringLicht"));
   else { paintRing(ring, led); paintRing($("ringLicht"), led); }
   const span = c.redMs * 1.25;
   $("ptr").style.left = Math.min(100, el * 100 / span).toFixed(2) + "%";
@@ -999,7 +1057,7 @@ function setTimer(ms) {
 // Animationsschleife nur, solange sich etwas bewegt (Zug läuft oder Rekord-Effekt)
 let rafOn = false;
 function animate() {
-  const moving = S && (S.pull.active || S.led.effect === "record" || (S.led.effect === "roulette" && Rou.moving())) && document.visibilityState === "visible";
+  const moving = S && (S.pull.active || S.led.effect === "record" || (S.led.effect === "roulette" && Rou.moving()) || (S.led.effect === "duel" && Duel.moving())) && document.visibilityState === "visible";
   if (!moving) { rafOn = false; return; }
   renderLive();
   requestAnimationFrame(animate);
@@ -2401,6 +2459,258 @@ const Rou = (() => {
     // Start- und Licht-Ring spiegeln das Rad, solange es den echten Ring belegt
     paint(svg) { if (!R || !R.players.length) return false; paintSvg(svg, frame(performance.now())); return true; },
     moving() { const ph = phase(performance.now()); return ph === "spinning" || ph === "result"; },
+  };
+})();
+
+// ---------- Wolken-Duell ----------
+// Zustand im Untersetzer (GET /api/duel, Formeln wie duel.cpp). /api/status meldet nur dv.
+const Duel = (() => {
+  const N = 24, HOME_A = 18, HOME_B = 6;
+  const NAMES_KEY = "shishaled.duel.names";
+  let D = null, dvSeen = -1, loading = false, again = false, visible = false, raf = 0, last = null;
+  let t0 = 0, pull0 = 0;           // lokaler Beginn des Zustands bzw. des Zugs (performance.now)
+  let pick = [0, 5], rounds = 5, setupOpen = false, lastState = "";
+  const col = i => { const c = ROU_COLORS[i % 8]; return {r: c[1], g: c[2], b: c[3]}; };
+  const txtCol = i => { const c = col(i), up = v => Math.round(v + (255 - v) * 0.35); return css({r: up(c.r), g: up(c.g), b: up(c.b)}); };
+  const s1 = ms => (ms / 1000).toFixed(1).replace(".", ",") + " s";
+  const s2 = ms => (ms / 1000).toFixed(2).replace(".", ",") + " s";
+  const turns = () => (D ? D.turns.map(t => ({side: t[0], round: t[1], target: t[2], ms: t[3], pts: t[4]})) : []);
+  const lastTurn = () => { const t = turns(); return t.length ? t[t.length - 1] : null; };
+  const live = () => D && D.state !== "off";
+
+  async function load() {
+    if (loading) { again = true; return; }
+    loading = true;
+    try { apply(await getJson("/api/duel", 1500)); } catch (e) { /* nächster Status versucht es erneut */ }
+    finally { loading = false; if (again) { again = false; load(); } }
+  }
+  function apply(j) {
+    const now = performance.now();
+    const fresh = !D || j.state !== D.state || j.dv !== D.dv;
+    D = j; dvSeen = j.dv;
+    if (fresh) t0 = now - j.stateMs; else t0 = Math.min(t0, now - j.stateMs);
+    if (j.state === "pulling") pull0 = now - j.pullMs;
+    if (j.state !== lastState) {
+      if (j.state === "scored" && navigator.vibrate) navigator.vibrate(lastTurn() && lastTurn().pts === 3 ? [60, 40, 60, 40, 120] : 40);
+      lastState = j.state;
+    }
+    render();
+    kick();
+  }
+  let chain = Promise.resolve();
+  function act(body, opts) {
+    opts = opts || {};
+    const run = async () => {
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 3000);
+      try {
+        const r = await fetch("/api/duel/action", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body), signal: ctl.signal});
+        const j = await r.json().catch(() => null);
+        if (r.ok && j && j.ok) { apply(j); return j; }
+        const err = (j && j.error) || {code: "http", message: "Fehler " + r.status};
+        if (err.code === "stale") load(); else if (opts.onError) opts.onError(err); else toast(err.message, true);
+        return {error: err};
+      } catch (e) {
+        toast("Keine Verbindung zum Untersetzer", true, () => act(body, opts));
+        return {error: {code: "send_failed"}};
+      } finally { clearTimeout(to); }
+    };
+    const p = chain.then(run);
+    chain = p.catch(() => {});
+    return p;
+  }
+
+  function onStatus(dk) {
+    if (!dk) return;
+    if (dk.dv !== dvSeen) load();
+    let t = "";
+    if (dk.state !== "off" && D && D.players.length === 2) {
+      const p = D.players[dk.side];
+      t = dk.asleep ? "Pause" : dk.state === "over" ? "Duell vorbei" : dk.state === "pulling" ? p.name + " zieht …" : p.name + " ist dran";
+      t = `${D.players[0].name} gegen ${D.players[1].name} · ${t}`;
+    }
+    set("gDuelState", t); show("gDuelState", !!t);
+  }
+
+  // ----- Ringbild wie duel.cpp -----
+  function frame(now) {
+    const cols = new Array(N).fill(null), lv = new Array(N).fill(0), wh = new Array(N).fill(0);
+    if (!live() || D.asleep) { return {cols, lv, wh}; }
+    const ca = col(D.players[0].color), cb = col(D.players[1].color), t = now - t0, br = x => 0.5 + 0.5 * Math.cos(2 * Math.PI * (x % 2400) / 2400);
+    if (D.state === "over") {
+      const w = D.winner, k = br(t);
+      for (let i = 0; i < N; i++) { cols[i] = w === 0 ? ca : w === 1 ? cb : (i >= 12 ? ca : cb); lv[i] = 0.3 + 0.55 * k; }
+      const h = w === 0 ? HOME_A : w === 1 ? HOME_B : 0; lv[h] = 1; wh[h] = 0.6;
+      return {cols, lv, wh};
+    }
+    const lt = lastTurn();
+    let cloud = -D.pos;
+    if (D.state === "scored" && lt && t < 2100) {
+      const prev = D.pos - (lt.side === 0 ? lt.pts : -lt.pts), x = t <= 1200 ? 0 : (t - 1200) / 900, e = 1 - (1 - x) * (1 - x);
+      cloud = -(prev + (D.pos - prev) * e);
+    }
+    cloud = Math.max(-D.win, Math.min(D.win, cloud));
+    for (let k = -D.win; k <= D.win; k++) {
+      const i = (k + N) % N, d = Math.abs(k - cloud);
+      cols[i] = k < cloud ? ca : cb; lv[i] = 0.22;
+      if (d < 1.6) { const c = 1 - d / 1.6; wh[i] = 0.75 * c; lv[i] = 0.22 + 0.4 * c; }
+    }
+    lv[HOME_A] = lv[HOME_B] = 0.5; cols[HOME_A] = ca; cols[HOME_B] = cb;
+    const cs = D.side === 0 ? ca : cb, n = Math.floor(D.targetMs / 500), low = j => (D.side === 0 ? 17 - j : 7 + j);
+    if (D.state === "ready") {
+      const k = br(t);
+      for (let j = 0; j < n; j++) { cols[low(j)] = cs; lv[low(j)] = 0.25 + 0.6 * k; }
+    } else if (D.state === "pulling") {
+      const shown = Math.floor(Math.min(now - pull0, D.showMs) / 500);
+      for (let j = 0; j < n; j++) { cols[low(j)] = cs; lv[low(j)] = j < shown ? 1 : 0.12; wh[low(j)] = j < shown ? 0.35 : 0; }
+    } else if (lt) {
+      const m = Math.floor((lt.ms + 250) / 500), on = t < 1200 || Math.floor(t / 300) % 2 === 0 || t > 3000;
+      for (let j = 0; j < 11; j++) {
+        const i = low(j);
+        if (j < m && j < n) { cols[i] = cs; lv[i] = 1; } else if (j < m) { cols[i] = {r: 255, g: 0, b: 0}; lv[i] = 0.9; } else if (j < n) { cols[i] = cs; lv[i] = 0.12; }
+        if (lt.pts === 3 && j < m && on) wh[i] = 0.4;
+      }
+    }
+    return {cols, lv, wh};
+  }
+  function paintSvg(svg, f) {
+    for (let i = 0; i < N; i++) {
+      const c = f.cols[i], l = Math.min(1, f.lv[i]), w = Math.min(1, f.wh[i]) * 255;
+      if (!c || l <= 0) { setAttr(svg._dots[i], "fill", "#15181b"); setAttr(svg._halo[i], "opacity", "0"); continue; }
+      const k = 0.35 + 0.65 * l, ch = v => Math.min(255, Math.round(v * k + w)), rgb = `${ch(c.r)},${ch(c.g)},${ch(c.b)}`;
+      setAttr(svg._dots[i], "fill", `rgba(${rgb},${(0.3 + 0.7 * l).toFixed(2)})`);
+      setAttr(svg._halo[i], "fill", `rgb(${rgb})`);
+      setAttr(svg._halo[i], "opacity", (0.85 * l).toFixed(2));
+    }
+  }
+
+  // ----- Darstellung -----
+  function render() {
+    const on = live();
+    show("dGame", on);
+    show("dSetup", !on || setupOpen);
+    show("dCancel", on && setupOpen);
+    show("dEnd", on);
+    show("dSleep", on && D.asleep);
+    renderSetup();
+    if (!on) return;
+    const [A, B] = D.players, cur = D.players[D.side];
+    set("dNameA", A.name); $("dNameA").style.color = txtCol(A.color);
+    set("dNameB", B.name); $("dNameB").style.color = txtCol(B.color);
+    $("dNameA").classList.toggle("turn", D.state !== "over" && D.side === 0);
+    $("dNameB").classList.toggle("turn", D.state !== "over" && D.side === 1);
+    set("dPts", `${A.points} : ${B.points}`);
+    set("dThA", A.name); set("dThB", B.name);
+    const extra = D.round > D.rounds;
+    const rtxt = extra ? "Entscheidungsrunde" : `Runde ${D.round} von ${D.rounds}`;
+    let top = rtxt, main = "", sub = "", mc = "", hint = "";
+    const lt = lastTurn();
+    if (D.state === "ready") {
+      top = `${rtxt} · ${cur.name}`; main = s1(D.targetMs); mc = txtCol(cur.color); sub = "so lange ziehen";
+      hint = `${cur.name} ist dran: genau ${s1(D.targetMs)} ziehen. Die erste Sekunde zählt der Ring mit, dann Blindflug. Wer nicht dran ist, zieht nicht.`;
+    } else if (D.state === "pulling") {
+      top = `${cur.name} zieht …`; main = "💨"; sub = "Blindflug – zähl mit!"; mc = txtCol(cur.color);
+      hint = `Ziel: ${s1(D.targetMs)}`;
+    } else if (D.state === "scored" && lt) {
+      const p = D.players[lt.side], diff = lt.ms - lt.target;
+      top = `${p.name} · Ziel ${s1(lt.target)}`; main = s2(lt.ms); mc = txtCol(p.color);
+      sub = (lt.pts ? "☁️".repeat(lt.pts) + ` +${lt.pts}` : "daneben") + ` · ${diff >= 0 ? "+" : "−"}${s2(Math.abs(diff))}`;
+      hint = lt.pts === 3 ? "Volltreffer!" : diff > 0 ? "Etwas zu lang." : "Etwas zu kurz.";
+    } else if (D.state === "over") {
+      const w = D.winner;
+      top = "Duell vorbei"; main = w == null || w < 0 ? "🤝" : "🏆"; sub = w == null || w < 0 ? "Unentschieden" : D.players[w].name + " gewinnt!";
+      hint = "Revanche: dieselben zwei, die andere Seite fängt an.";
+    }
+    set("dTop", top); set("dMain", main); set("dSub", sub); $("dMain").style.color = mc; set("dHint", hint);
+    show("dRedo", D.state === "scored");
+    show("dRematch", D.state === "over");
+    show("dNew", D.state === "over" && !setupOpen);
+    renderRows();
+  }
+  function renderRows() {
+    const rows = {}, ts = turns();
+    ts.forEach(t => { (rows[t.round] = rows[t.round] || {target: t.target})[t.side] = t; });
+    if (D.state !== "over" && !rows[D.round]) rows[D.round] = {target: D.targetMs};
+    const body = $("dRows");
+    body.textContent = "";
+    Object.keys(rows).map(Number).sort((a, b) => a - b).forEach(r => {
+      const tr = document.createElement("tr"), row = rows[r];
+      const cell = (txt, cls) => { const td = document.createElement("td"); td.textContent = txt; if (cls) td.className = cls; tr.appendChild(td); };
+      cell(r > D.rounds ? "E" + (r - D.rounds) : String(r));
+      cell(s1(row.target));
+      [0, 1].forEach(s => { const t = row[s]; if (t) cell(`${s2(t.ms)} · ${t.pts}`, "p" + t.pts); else cell(D.state !== "over" && r === D.round && s === D.side ? "…" : "–"); });
+      body.appendChild(tr);
+    });
+  }
+  function renderSetup() {
+    [["dColA", 0], ["dColB", 1]].forEach(([id, s]) => {
+      $$(`#${id} button`).forEach(b => {
+        const c = +b.dataset.c;
+        b.setAttribute("aria-checked", String(pick[s] === c));
+        b.disabled = pick[1 - s] === c;
+      });
+    });
+    $$("#dRounds button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === rounds)));
+  }
+
+  function loop(now) {
+    raf = 0;
+    if (!visible || document.visibilityState === "hidden" || !live()) return;
+    if (!last || now - last >= 30) { last = now; paintSvg($("dSvg"), frame(now)); }
+    raf = requestAnimationFrame(loop);
+  }
+  function kick() {
+    if (visible && !raf) raf = requestAnimationFrame(loop);
+    if (S && S.led.effect === "duel") kickAnimation();
+  }
+  function setVisible(v) { visible = v; if (v) { if (D) render(); load(); kick(); } }
+
+  async function start() {
+    const clean = v => v.replace(/[\u0000-\u001F\u007F]/g, "").trim();
+    const a = clean($("dInA").value), b = clean($("dInB").value);
+    if (!a || !b) { set("dErr", "Bitte beide Namen eingeben."); return; }
+    if (Array.from(a).length > 24 || Array.from(b).length > 24) { set("dErr", "Höchstens 24 Zeichen je Name."); return; }
+    set("dErr", "");
+    const r = await act({action: "start", a, b, colorA: pick[0], colorB: pick[1], rounds}, {onError: e => set("dErr", e.message)});
+    if (r && r.ok) {
+      try { localStorage.setItem(NAMES_KEY, JSON.stringify([a, b])); } catch (e) { /* privater Modus */ }
+      setupOpen = false; render();
+      window.scrollTo({top: 0, behavior: "smooth"});
+    }
+  }
+
+  function init() {
+    buildRing($("dSvg"));
+    try { const n = JSON.parse(localStorage.getItem(NAMES_KEY) || "null"); if (Array.isArray(n)) { $("dInA").value = n[0] || ""; $("dInB").value = n[1] || ""; } } catch (e) { /* egal */ }
+    [["dColA", 0], ["dColB", 1]].forEach(([id, s]) => {
+      ROU_COLORS.forEach((c, i) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.dataset.c = i; b.setAttribute("role", "radio"); b.setAttribute("aria-label", c[0]);
+        b.style.background = b.style.color = `rgb(${c[1]},${c[2]},${c[3]})`;
+        b.onclick = () => { pick[s] = i; renderSetup(); };
+        $(id).appendChild(b);
+      });
+    });
+    $$("#dRounds button").forEach(b => { b.onclick = () => { rounds = +b.dataset.n; renderSetup(); }; });
+    $("dStart").onclick = start;
+    $("dInA").onkeydown = e => { if (e.key === "Enter") $("dInB").focus(); };
+    $("dInB").onkeydown = e => { if (e.key === "Enter") start(); };
+    $("dCancel").onclick = () => { setupOpen = false; render(); };
+    $("dNew").onclick = () => { setupOpen = true; if (D && D.players.length === 2) { $("dInA").value = D.players[0].name; $("dInB").value = D.players[1].name; pick = [D.players[0].color, D.players[1].color]; } render(); $("dInA").focus(); };
+    $("dRematch").onclick = () => act({action: "rematch"});
+    $("dRedo").onclick = () => { if (D) act({action: "redo", turn: D.turns.length}); };
+    $("dWake").onclick = () => act({action: "wake"});
+    $("dEnd").onclick = async () => {
+      if (await confirmDlg("Duell beenden?", "Spielstand wird gelöscht, der Ring zeigt wieder das normale Licht.", "Beenden")) act({action: "end", confirm: true});
+    };
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") kick(); });
+    renderSetup();
+  }
+  init();
+
+  return {
+    onStatus, setVisible,
+    paint(svg) { if (!live()) return false; paintSvg(svg, frame(performance.now())); return true; },
+    moving() { return live() && !D.asleep; },
   };
 })();
 

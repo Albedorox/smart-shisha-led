@@ -13,6 +13,9 @@
 // Shisha-Roulette (roulette.cpp, ab FW 0.7.0): Läuft ein Spiel, gehört der Ring dem Glücksrad.
 // Ein Zugbeginn dreht es, solange es auf den nächsten Dreh wartet.
 //
+// Wolken-Duell (duel.cpp, ab FW 0.8.0): zwei Spieler ziehen abwechselnd eine Zielzeit. Läuft es,
+// gehören Zugbeginn und Zugende dem Duell und der Ring zeigt Wolke und Zielzeit.
+//
 // Bibliotheken: Adafruit NeoPixel, ArduinoJson (Bibliotheksverwalter); WiFi und
 // WebServer gehören zum ESP32-Arduino-Core.
 
@@ -22,6 +25,7 @@
 #include "accel_sensor.h"
 #include "app_config.h"
 #include "config_manager.h"
+#include "duel.h"
 #include "led_effects.h"
 #include "led_logic.h"
 #include "pull_detector.h"
@@ -42,10 +46,12 @@ LedFrame       frame;
 LedEffects     fx;
 Roulette       rou;
 bool           rouOnRing = false;
+Duel           duel;
+bool           duelOnRing = false;
 Uptime         up;
 IntervalTimer  evalTimer(app::SENSOR_EVAL_MS);
 IntervalTimer  frameTimer(app::LED_FRAME_MS);
-WebContext     web{cfg, det, ses, frame, fx, up, rou, rouOnRing};
+WebContext     web{cfg, det, ses, frame, fx, up, rou, rouOnRing, duel, duelOnRing};
 
 volatile bool     sensorLatch = false;
 volatile uint32_t sensorEdges = 0;
@@ -154,7 +160,8 @@ void setup() {
   evalTimer.begin(now);
   frameTimer.begin(now);
   webBegin(&web);
-  rou.seed((uint32_t)random(0x7FFFFFFF) ^ micros());  // Hardware-Zufall, mit laufendem Funk echt zufällig
+  rou.seed((uint32_t)random(0x7FFFFFFF) ^ micros());
+  duel.seed((uint32_t)random(0x7FFFFFFF) ^ micros());  // Hardware-Zufall, mit laufendem Funk echt zufällig
   fx.start(Effect::Boot, millis());  // nach dem WLAN-Start, damit der Komet ganz zu sehen ist
   Serial.printf("ShishaLed %s – WLAN \"%s\", http://192.168.4.1\n", app::FW_VERSION, app::AP_SSID);
 }
@@ -170,16 +177,24 @@ void loop() {
     uint32_t seq;
     if (det.takeStartedPull(&seq)) {
       ses.onPullStarted(seq);
-      if (rou.onPullStarted(now)) Serial.printf("Roulette: Zug dreht das Rad (Runde %lu)\n", (unsigned long)rou.lastSpin().seq);
+      if (duel.onPullStarted(now, seq, det.state().startMs)) {
+        Serial.printf("Duell: Zug von Seite %c, Ziel %u ms\n", duel.side() ? 'B' : 'A', duel.targetMs());
+      } else if (rou.onPullStarted(now)) Serial.printf("Roulette: Zug dreht das Rad (Runde %lu)\n", (unsigned long)rou.lastSpin().seq);
     }
     PullRecord rec;
     while (det.takeCompletedPull(&rec)) {
       ses.onPullCompleted(rec, cfg.get().diagnostic);
       const bool record = ses.lastPullWasRecord();
+      // Duell: Dauer ohne Nachlaufzeit, beim LIS2DW12 um seine Verzögerung am Zugende bereinigt
+      const uint32_t lag = useAccel ? app::DUEL_ACCEL_END_LAG_MS : 0;
+      if (duel.onPullCompleted(now, rec.seq, rec.activeMs > lag ? rec.activeMs - lag : 0)) {
+        const DuelTurn& t = duel.turn(duel.turnCount() - 1);
+        Serial.printf("Duell: %u ms statt %u ms → %u Punkte\n", t.ms, t.targetMs, t.points);
+      }
       Serial.printf("Zug %lu: %lu ms%s%s\n", (unsigned long)rec.seq, (unsigned long)rec.durationMs,
                     rec.truncated ? " (abgeschnitten)" : "", record ? " – neuer Rekord" : "");
       // Während eines Roulette-Spiels gehört der Ring dem Glücksrad; die Web-App feiert trotzdem.
-      if (record && cfg.get().mode == Mode::Smart && !rou.ownsRing()) fx.start(Effect::Record, now);
+      if (record && cfg.get().mode == Mode::Smart && !rou.ownsRing() && !duel.ownsRing()) fx.start(Effect::Record, now);
     }
   }
 
@@ -188,12 +203,18 @@ void loop() {
     // Ein neuer Zug und „Aus“ haben Vorrang vor jedem Effekt.
     if (det.state().active || cfg.get().mode == Mode::Off) fx.stop();
     rou.tick(now);
+    duel.tick(now);
     const uint8_t bri = cfg.get().brightness;
-    // Vorrang: Effekt (Start-Komet) > Roulette (nicht im Modus „Aus“) > normale Anzeige.
+    // Vorrang: Effekt (Start-Komet) > Duell > Roulette (beide nicht im Modus „Aus“) > normale Anzeige.
     // Wartet das Rad auf den nächsten Dreh, zeigt ein Zug, der es nicht dreht, sein normales Licht.
+    duelOnRing = false;
     if (fx.render(now, bri, fxPixels, app::LED_COUNT)) {
       showPixels(fxPixels);
       rouOnRing = false;
+    } else if (cfg.get().mode != Mode::Off && duel.render(now, bri, fxPixels)) {
+      showPixels(fxPixels);
+      rouOnRing = false;
+      duelOnRing = true;
     } else if (cfg.get().mode != Mode::Off && rou.render(now, bri, frame.phase != Phase::Idle, fxPixels)) {
       showPixels(fxPixels);
       rouOnRing = true;
