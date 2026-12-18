@@ -17,6 +17,6 @@ Du brauchst: Chrome oder Edge am Computer (nicht Firefox/Safari) und ein USB-C-D
 Hinweise:
 
 - Die Datei enthält Bootloader, Partitionstabelle und Firmware, darum Adresse `0x0`.
-- Gespeicherte Einstellungen bleiben beim Flashen erhalten. Wer sie löschen will, klickt vorher im Web-Flasher auf **Erase Flash**.
+- Gespeicherte Einstellungen bleiben beim Flashen erhalten, auch beim Umstieg auf die größere Partitionstabelle (ab Firmware 0.7.0). Wer sie löschen will, klickt vorher im Web-Flasher auf **Erase Flash**.
 - Ab Firmware 0.4.0 sucht die Firmware beim Einschalten den Beschleunigungssensor LIS2DW12 (I²C an GPIO6/GPIO7). Ist keiner angeschlossen, arbeitet sie mit dem SW-420 an GPIO0. Welcher Sensor läuft, steht in der Web-App unter **Mehr → Sensor** oben rechts.
 - Für einen Pull Request liegt die gebaute Datei unter **Actions** → Lauf „Firmware“ → Abschnitt **Artifacts** (als ZIP, vor dem Flashen entpacken).

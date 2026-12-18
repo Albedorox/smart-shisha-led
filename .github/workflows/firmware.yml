@@ -16,7 +16,7 @@ permissions:
 
 env:
   ESP32_INDEX: https://espressif.github.io/arduino-esp32/package_esp32_index.json
-  FQBN: esp32:esp32:esp32c3:CDCOnBoot=cdc
+  FQBN: esp32:esp32:esp32c3:CDCOnBoot=cdc,PartitionScheme=min_spiffs
 
 jobs:
   build:

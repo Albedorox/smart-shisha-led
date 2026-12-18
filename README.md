@@ -20,7 +20,8 @@ Einstieg: [`docs/planung/00_README.md`](docs/planung/00_README.md).
 
 ## Firmware bauen
 
-- Arduino IDE 2.x mit Boardpaket „esp32“ von Espressif 3.x, Board „ESP32C3 Dev Module“, *USB CDC On Boot: Enabled*.
+- Arduino IDE 2.x mit Boardpaket „esp32“ von Espressif (CI: 4.0.0), Board „ESP32C3 Dev Module“, *USB CDC On Boot: Enabled*, *Partition Scheme: Minimal SPIFFS (1.9MB APP with OTA/128KB SPIFFS)*.
+  Die Partitionstabelle liegt auch als `ShishaLed/partitions.csv` im Sketch und wird automatisch genommen; die Menüauswahl sorgt nur dafür, dass die IDE die richtige Größengrenze (1,875 MB statt 1,25 MB) anzeigt.
 - Bibliothek „Adafruit NeoPixel“ (ab B2), „ArduinoJson“ 7 (ab B3). Die genauen Versionen werden beim ersten Gerätebuild festgehalten.
 - Host-Tests: `cd test/host && make` (läuft auch automatisch bei jedem Pull Request).
 

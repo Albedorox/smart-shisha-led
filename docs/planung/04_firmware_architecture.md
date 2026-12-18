@@ -8,7 +8,7 @@ Stand: 2026-10-23 · Phase A · Dieses Dokument enthält **keinen produktiven Co
 |---|---|---|
 | IDE | Arduino IDE 2.x | Lastenheft |
 | Board-Paket | „esp32 by Espressif Systems“ 3.x (exakte Version wird zu Beginn von B1 festgelegt und in `README` notiert) | Vorschlag |
-| Board-Einstellung | „ESP32C3 Dev Module“, *USB CDC On Boot: Enabled*, Flash 4 MB, Partition Default | Vorschlag, M-01 |
+| Board-Einstellung | „ESP32C3 Dev Module“, *USB CDC On Boot: Enabled*, Flash 4 MB, Partition „Minimal SPIFFS“ (2 × 1,875 MB App mit OTA, `ShishaLed/partitions.csv`) | seit FW 0.7.0 (2026-12-17): Default (1,25 MB App) war zu 92 % voll |
 | Webserver | eingebaute Bibliothek `WebServer` des Board-Pakets (synchron, in `loop()` bedient), **keine** externe Async-Bibliothek | D-17 |
 | LED-Treiber | Adafruit NeoPixel (RMT-basiert auf ESP32) | D-17 |
 | JSON | Ausgabe per `snprintf` in statischen Puffer; Eingabe (nur POST) mit ArduinoJson 7 und Größenlimit | D-18 |

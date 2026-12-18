@@ -88,6 +88,11 @@ const char* rouStateName(RouState s);
 
 class Roulette {
  public:
+  // Absichtlich nicht im Header definiert: Mit den Startwerten der Felder wäre das Objekt sonst
+  // eine Konstante, die der Compiler komplett (≈ 9 KB) als Abbild in den Flash legt (.data).
+  // So landet es in .bss und wird beim Start in wenigen Befehlen gefüllt.
+  Roulette();
+
   void seed(uint32_t s);
 
   // ---- Spieler ----
