@@ -122,6 +122,7 @@ Zentrale Statusabfrage, Polling standardmäßig alle 250 ms (nur solange die Sei
   },
   "player": { "current": "Alex" },
   "roulette": { "rv": 41, "state": "ready", "asleep": false, "players": 3, "seq": 6, "winner": null },
+  "duel": { "dv": 12, "state": "ready", "asleep": false, "side": 1 },
   "session": {
     "pullCount": 12,
     "lbVersion": 9,
@@ -165,8 +166,9 @@ Feldregeln:
 | `sensor.accel.flat` | `false`, wenn der Sensor stark geneigt sitzt (weniger als 85 % der Schwerkraft auf der Hochachse des Chips) |
 | `sensor.accel.rebases` | wie oft ein Dauerpegel (über 60 s) als neue Ruhe übernommen wurde |
 | `sensor.accel.i2cErrors`, `fifoOverruns` | Zähler seit dem Start, für die Fehlersuche |
-| `led.effect` | `none` \| `boot` \| `record` (laufender Lichteffekt, 04 §6.6; seit FW 0.5.0) \| `roulette` (seit FW 0.7.0: der Ring zeigt gerade das Shisha-Roulette, §7c) |
+| `led.effect` | `none` \| `boot` \| `record` (laufender Lichteffekt, 04 §6.6; seit FW 0.5.0) \| `roulette` (seit FW 0.7.0: der Ring zeigt gerade das Shisha-Roulette, §7c) \| `duel` (seit FW 0.8.0: Wolken-Duell, §7d) |
 | `roulette` | Kurzfassung des Shisha-Roulettes (seit FW 0.7.0, §7c): `rv` Änderungszähler, `state` `off` \| `ready` \| `spinning` \| `result`, `asleep`, `players` (Anzahl), `seq` letzte Runde, `winner` Spieler-ID während `spinning`/`result`, sonst `null`. Ändert sich `rv`, lädt der Client `GET /api/roulette` |
+| `duel` | Kurzfassung des Wolken-Duells (seit FW 0.8.0, §7d): `dv` Änderungszähler, `state` `off` \| `ready` \| `pulling` \| `scored` \| `over`, `asleep`, `side` (0 = links/A, 1 = rechts/B, wer dran ist). Ändert sich `dv`, lädt der Client `GET /api/duel` |
 | `session.lastPull` | `null`, wenn noch kein Zug abgeschlossen. Seit FW 0.5.0 zusätzlich `seq` (Zugnummer) und `record` (`true`, wenn dieser Zug Platz 1 übernommen und einen früheren Bestwert geschlagen hat; der erste Zug einer Sitzung zählt nicht) |
 | `system.clients` | Anzahl verbundener WLAN-Stationen laut WLAN-Treiber; nur aufnehmen, wenn in B3 zuverlässig verfügbar, sonst Feld weglassen (WEB-08) |
 
@@ -470,6 +472,36 @@ Genau ein Feld pro POST (sonst 400 `validation_failed`). Antwort jeweils die Lis
 | 409 | `no_jokers` | Joker aufgebraucht |
 | 409 | `cards_full` | 20 eigene Karten |
 
+## 7d. Wolken-Duell (ab FW 0.8.0)
+
+Zwei Spieler, ein Sensor: Der LIS2DW12 hört nur, **dass** gezogen wird, nicht aus welchem Schlauch. Darum ziehen die beiden **abwechselnd**; Ring und Handys zeigen in der Spielerfarbe, wer dran ist. Jede Runde gibt eine Zielzeit vor (1,5 / 2 / 2,5 / 3 s, zufällig, für beide gleich). Gewertet wird nur die Abweichung: ≤ 0,2 s → 3 Schritte, ≤ 0,45 s → 2, ≤ 0,8 s → 1, sonst 0. Zu lang zählt wie zu kurz, belohnt wird nie Dauer, Stärke oder Anzahl. Der Zug schiebt die Wolke (weißes Licht oben am Ring) um so viele LEDs zur eigenen Heimat (A links = LED 18, B rechts = LED 6). Wer anfängt, wechselt jede Runde. Erreicht die Wolke am Ende einer Runde eine Heimat (6 Schritte), ist das Duell vorbei, sonst nach 3/5/7 Runden; bei Gleichstand bis zu 2 Entscheidungsrunden, dann unentschieden. Gemessen wird vom (zurückdatierten) Zugbeginn bis zum letzten Impuls, ohne Nachlaufzeit; beim LIS2DW12 abzüglich 250 ms Verzögerung am Zugende (`DUEL_ACCEL_END_LAG_MS`, am Gerät nachmessen).
+
+Roulette und Duell schließen sich aus: `start` bei laufendem Roulette und ein neuer Roulette-Beitritt bei laufendem Duell → 409 `other_game`. Während das Duell den Ring hat, gibt es keinen Rekord-Effekt. 15 min ohne Zug → Schlaf wie beim Roulette.
+
+### 7d.1 `GET /api/duel`
+
+```json
+{ "ok": true, "dv": 12, "state": "scored", "asleep": false, "sleepInMs": 897000, "stateMs": 1200, "pullMs": 0,
+  "rounds": 5, "round": 2, "side": 1, "targetMs": 2500, "showMs": 1000, "scoreMs": 4500, "pos": -1, "win": 6,
+  "winner": null,
+  "players": [ { "name": "Mia", "color": 0, "points": 3, "hits": 1 }, { "name": "Tom", "color": 5, "points": 4, "hits": 1 } ],
+  "turns": [ [0, 1, 2000, 1950, 3], [1, 1, 2000, 2380, 2], [1, 2, 2500, 2540, 3] ] }
+```
+
+`turns`: je Zug `[Seite, Runde, Ziel ms, gezogen ms, Punkte]`. `pos` > 0: Wolke Richtung A. `winner` nur in `over`: 0, 1 oder −1 (unentschieden). `pullMs` nur in `pulling`. Farben = Palette des Roulettes (§7c).
+
+### 7d.2 `POST /api/duel/action`
+
+| Body | Wirkung |
+|---|---|
+| `{"action": "start", "a": "Mia", "b": "Tom", "colorA": 0, "colorB": 5, "rounds": 5}` | neues Duell (auch über ein laufendes). Farben optional (Standard Rot/Blau), `rounds` 3–7 (Standard 5) |
+| `{"action": "rematch"}` | nur in `over`: gleiche Spieler, die andere Seite fängt an |
+| `{"action": "redo", "turn": 3}` | nur in `scored`: letzten Zug (Nummer = Länge von `turns`) streichen, dieselbe Person noch mal |
+| `{"action": "wake"}` | aus dem Schlaf holen |
+| `{"action": "end", "confirm": true}` | Duell beenden |
+
+Fehler: 400 `invalid_name`, `out_of_range`, `confirmation_required`; 409 `name_taken`, `color_taken`, `not_over`, `no_duel`, `stale`, `other_game`. Antwort sonst wie `GET /api/duel`.
+
 ## 8. Polling-Strategie des Clients
 
 | Daten | Quelle | Intervall |
@@ -479,6 +511,7 @@ Genau ein Feld pro POST (sonst 400 `validation_failed`). Antwort jeweils die Lis
 | Rangliste | `GET /api/leaderboard` | bei Änderung von `lbVersion` |
 | Shisha-Roulette | `GET /api/roulette` | bei Änderung von `roulette.rv` in `/api/status`; die Animation rechnet das Handy selbst (§7c.2 `spin`) |
 | Eigene Karten | `GET /api/roulette/cards` | bei Änderung von `cv` in `/api/roulette` |
+| Wolken-Duell | `GET /api/duel` | bei Änderung von `duel.dv` in `/api/status`; das Mitzählen der ersten Sekunde rechnet das Handy selbst (`pullMs`) |
 | Hintergrund | – | Polling pausiert, wenn `document.visibilityState = "hidden"` |
 | Timeout | – | Anfrage abbrechen nach 1.500 ms; 2 Fehlschläge in Folge → Zustand „Verbindung verloren“, Wiederholung mit Backoff 1 s → 2 s → 4 s (max. 5 s) |
 

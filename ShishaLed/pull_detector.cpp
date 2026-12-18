@@ -67,6 +67,7 @@ void PullDetector::finish(uint32_t now, uint64_t uptimeMs, bool truncated) {
   PullRecord rec;
   rec.seq = state_.seq;
   rec.durationMs = elapsed(now, state_.startMs);
+  rec.activeMs = elapsed(state_.lastPulseMs, state_.startMs);
   rec.endedAtMs = uptimeMs;
   rec.truncated = truncated;
   if (qCount_ == QUEUE) {  // ältesten verwerfen; tritt bei Abholung je Schleife nicht auf

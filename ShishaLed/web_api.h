@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #include "config_manager.h"
+#include "duel.h"
 #include "led_effects.h"
 #include "led_logic.h"
 #include "pull_detector.h"
@@ -21,6 +22,8 @@ struct WebContext {
   const Uptime&   up;
   Roulette&       rou;
   const bool&     rouOnRing;  // Roulette zeigt gerade auf dem Ring (led.effect = "roulette")
+  Duel&           duel;
+  const bool&     duelOnRing; // Wolken-Duell zeigt gerade auf dem Ring (led.effect = "duel")
 };
 
 void webBegin(WebContext* ctx);

@@ -6,6 +6,7 @@ Läuft die **echte** Firmware aus `ShishaLed/` (Sketch, Web-API, Roulette, Zuger
 test/emulator/build.sh                       # braucht g++ und curl
 test/emulator/build/shishaled_emu 8080       # dann http://127.0.0.1:8080 öffnen
 python3 test/emulator/api_test_roulette.py   # Vertragstest der Roulette-API (frisch gestarteter Emulator)
+python3 test/emulator/api_test_duel.py      # Vertragstest der Duell-API (frisch gestarteter Emulator)
 ```
 
 | Was | Wie im Emulator |
