@@ -12,6 +12,7 @@
 #include "roulette.h"
 #include "session_manager.h"
 #include "time_util.h"
+#include "vote.h"
 
 struct WebContext {
   ConfigManager&  cfg;
@@ -24,6 +25,8 @@ struct WebContext {
   const bool&     rouOnRing;  // Roulette zeigt gerade auf dem Ring (led.effect = "roulette")
   Duel&           duel;
   const bool&     duelOnRing; // Wolken-Duell zeigt gerade auf dem Ring (led.effect = "duel")
+  Vote&           vote;
+  const bool&     voteOnRing; // Wer würde eher? zeigt gerade auf dem Ring (led.effect = "vote")
 };
 
 void webBegin(WebContext* ctx);

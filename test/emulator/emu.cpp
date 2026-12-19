@@ -70,7 +70,10 @@ String WebServer::header(const char* n) {
   std::string k(n); for (auto& c : k) c = (char)tolower(c);
   auto it = req_->headers.find(k); return it == req_->headers.end() ? String("") : String(it->second);
 }
-String WebServer::arg(const char* n) { return strcmp(n, "plain") ? String("") : String(req_->body); }
+String WebServer::arg(const char* n) {
+  if (!strcmp(n, "plain")) return String(req_->body);
+  auto it = req_->params.find(n); return it == req_->params.end() ? String("") : String(it->second);
+}
 HTTPMethod WebServer::method() { return req_->method; }
 void WebServer::sendHeader(const char* n, const String& v) { res_->headers.push_back({n, v.str()}); }
 void WebServer::send(int code, const char* type, const String& body) { res_->code = code; res_->type = type; res_->body = body.str(); }
@@ -87,6 +90,7 @@ void WebServer::begin() {
       return [m](const httplib::Request& rq, httplib::Response& rs) {
         Job j;
         j.req.method = m; j.req.path = rq.path; j.req.body = rq.body;
+        for (auto& p : rq.params) j.req.params[p.first] = p.second;
         for (auto& h : rq.headers) { std::string k = h.first; for (auto& c : k) c = (char)tolower(c); j.req.headers[k] = h.second; }
         auto fut = j.done.get_future();
         { std::lock_guard<std::mutex> l(g_qMx); g_q.push_back(&j); }

@@ -322,7 +322,7 @@ Der Screen funktioniert auch bei verlorener Verbindung (bereits geladen).
 
 | Größe | Ziel |
 |---|---|
-| HTML+CSS+JS gzip | ≤ 30 KB für die Grundfunktionen; mit den Minispielen (FW 0.7.0: ca. 45 KB, davon ca. 85 Roulette-Karten) ≤ 60 KB. Der Flash hat dafür reichlich Platz; über den AP lädt die Seite in deutlich unter 1 s |
+| HTML+CSS+JS gzip | ≤ 30 KB für die Grundfunktionen; mit den Minispielen ≤ 75 KB (FW 0.7.0: ca. 45 KB, davon ca. 85 Roulette-Karten; FW 0.9.0 mit „Wer würde eher?“ und 86 Fragen: ca. 63 KB). Der Flash hat dafür reichlich Platz; über den AP lädt die Seite in deutlich unter 1 s |
 | Erstes Laden über AP | < 2 s |
 | DOM-Aktualisierung pro Statusantwort | nur geänderte Werte; keine komplette Neuzeichnung |
 | Speicher im Browser | Status-Historie für Mini-Balken max. 20 Einträge |

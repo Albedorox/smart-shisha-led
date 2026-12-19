@@ -245,6 +245,33 @@ nav.tabs [aria-current=page]{color:var(--accent)}
 .rown li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);color:var(--text)}
 .rown li:first-child{border-top:0}
 .rown li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.vq{position:relative;background:linear-gradient(160deg,#22304a,#1a1d22);border:1px solid var(--line);border-radius:16px;padding:12px 16px 14px;margin:0 0 12px;text-align:center;box-shadow:0 8px 30px #0007}
+.vq.pop{animation:cardIn .55s cubic-bezier(.2,1.3,.4,1)}
+.vq small{display:block;color:var(--muted);font-size:.78rem}
+.vq b{display:block;color:var(--accent);font-size:.95rem;margin-top:4px}
+.vq p{font-size:clamp(1.15rem,5.4vw,1.45rem);font-weight:700;line-height:1.3;margin:2px 0 0;overflow-wrap:anywhere}
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.vgrid button{display:flex;align-items:center;gap:8px;min-height:54px;padding:0 12px;border-radius:14px;border:2px solid var(--line);background:var(--surface);font-size:1rem;font-weight:600;cursor:pointer;text-align:left;min-width:0}
+.vgrid button span{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vgrid button[aria-pressed=true]{border-color:currentColor;background:#ffffff14;box-shadow:0 0 16px currentColor}
+.vgrid button[aria-pressed=true]::after{content:"✓";margin-left:auto;color:var(--text)}
+.vgrid button:disabled{opacity:.45;cursor:default}
+.vbars{margin:12px 0 4px}
+.vbar{display:grid;grid-template-columns:minmax(0,7.5em) 1fr 1.6em;align-items:center;gap:8px;margin:7px 0;font-size:.92rem}
+.vbar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbar .tr{height:16px;border-radius:8px;background:var(--surface-2);overflow:hidden}
+.vbar i{display:block;height:100%;width:0;border-radius:8px;transition:width .4s cubic-bezier(.2,1.4,.4,1)}
+.vbar b{text-align:right;font-variant-numeric:tabular-nums}
+.vbar.win .nm{font-weight:700;color:var(--yellow)}
+.vres{text-align:center;font-weight:700;font-size:1.05rem;margin:8px 0 2px;min-height:1.4em}
+.vres.good{color:var(--green)}
+.vres.win{color:var(--yellow);animation:pop2 .5s cubic-bezier(.2,1.6,.4,1)}
+.vstat{display:flex;justify-content:center;gap:18px;font-size:.82rem;color:var(--muted);margin:2px 0 8px;flex-wrap:wrap}
+.vstat b{color:var(--text)}
+.vhist{list-style:none;margin:0;padding:0}
+.vhist li{padding:8px 0;border-top:1px solid var(--line);color:var(--text);font-size:.92rem}
+.vhist li:first-child{border-top:0}
+.vhist li span{display:block;color:var(--muted);font-size:.82rem}
 .rturn{position:fixed;left:50%;top:66px;z-index:57;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#3b2a05,#1c1405);border:1px solid var(--yellow);color:#FFE9A8;border-radius:999px;padding:10px 18px;text-decoration:none;font-weight:700;box-shadow:0 6px 24px #000c,0 0 24px #ffd54f44;animation:pop .45s cubic-bezier(.2,1.6,.4,1);max-width:calc(100% - 24px);white-space:nowrap}
 .rturn span{font-weight:500;color:#FFD54F}
 @media (min-width:900px){.rturn{left:calc(50% + 110px)}}
@@ -308,7 +335,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
     <div class="stats"><div><b id="stAvg">–</b><span>Schnitt</span></div><div><b id="stBest">–</b><span id="stBestBy">Rekord</span></div><div><b id="stTotal">–</b><span>gesamt gezogen</span></div></div>
   </div>
   <a class="card link hidden" href="#/roulette" id="rouLive" style="padding:12px 16px"><span><b>🎰 Shisha-Roulette läuft</b><br><span class="small muted" id="rouLiveTxt"></span></span></a>
-  <a class="link" href="#/spiele">🎮 Spiele: Roulette, Wolken-Duell, Rauchvogel</a>
+  <a class="link" href="#/spiele">🎮 Spiele: Wer würde eher?, Roulette, Wolken-Duell, Rauchvogel</a>
   <div class="row"><span class="muted">Spieler:</span><a class="chip" href="#/spieler" id="playerChip" style="text-decoration:none;color:var(--text)">Unbekannt ✎</a></div>
 </section>
 
@@ -461,7 +488,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
   <details><summary>Zugerkennung</summary><div><p>Der Sensor erkennt die Vibration des Blubberns, nicht den Luftstrom. Mit dem Beschleunigungssensor LIS2DW12 zählt ein Zug ab etwa 0,3 s gleichmäßigem Blubbern über der Schwelle; einzelne Stöße lösen nicht aus. Einstellen unter Mehr → Sensor.</p><p>Mit dem älteren SW-420 können Abstellen des Glases oder Stöße Züge auslösen.</p></div></details>
   <details><summary>Nachlaufzeit</summary><div><p>So lange gilt ein Zug nach der letzten Erschütterung noch als aktiv. Sie ist in der gemessenen Zugdauer enthalten.</p></div></details>
   <details><summary>Rangliste</summary><div><p>Top 5 der Sitzung. Sie wird beim Neustart oder per Reset gelöscht.</p><p>Wer den bisherigen Rekord schlägt, bekommt im Modus Smart einen Regenbogen am Ring und Konfetti in der App.</p></div></details>
-  <details><summary>Spiele</summary><div><p><b>Shisha-Roulette:</b> Alle treten am eigenen Handy bei (Mehr → Spiele). Ein Zug oder „Drehen“ startet das Lichtrad am Ring, wer dran ist, bekommt eine Karte aufs Handy. Solange ein Spiel läuft, zeigt der Ring das Rad statt des Zuglichts; im Modus „Aus“ bleibt er dunkel. Nach 15 Minuten ohne Runde macht das Spiel Pause.</p><p><b>Rauchvogel:</b> Solange es blubbert, steigt der Vogel.</p></div></details>
+  <details><summary>Spiele</summary><div><p><b>Shisha-Roulette:</b> Alle treten am eigenen Handy bei (Mehr → Spiele). Ein Zug oder „Drehen“ startet das Lichtrad am Ring, wer dran ist, bekommt eine Karte aufs Handy. Solange ein Spiel läuft, zeigt der Ring das Rad statt des Zuglichts; im Modus „Aus“ bleibt er dunkel. Nach 15 Minuten ohne Runde macht das Spiel Pause.</p><p><b>Wer würde eher?:</b> Alle stimmen geheim am eigenen Handy ab. Der Ring zeigt, wer schon gestimmt hat, und löst danach Stimme für Stimme auf. Haben alle gestimmt, startet ein Zug die Auflösung sofort.</p><p><b>Rauchvogel:</b> Solange es blubbert, steigt der Vogel.</p></div></details>
   <details><summary>Datenverlust nach Neustart</summary><div><p>Nach dem Ausschalten sind alle Einstellungen, der Name und die Rangliste weg. Es gelten wieder die Standardwerte.</p></div></details>
   <details><summary>Sicherheit und Pflege</summary><div><p>Nur 5-V-USB-Netzteil oder Powerbank verwenden. Kabel nicht unter Zug setzen. Untersetzer nicht in Wasser tauchen, nur feucht abwischen. Keine Kohle oder heißen Teile auf den Untersetzer legen.</p><p>Offenes WLAN: Jedes verbundene Gerät kann Einstellungen ändern.</p><p>Die LED-Vorschau zeigt die berechnete Ausgabe; die echte Farbe hängt von den LEDs ab.</p></div></details>
   <p class="small muted num" style="margin-top:16px" id="helpVer">Firmware –</p>
@@ -469,6 +496,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
 
 <!-- 10 Spiele -->
 <section data-route="spiele" data-title="Spiele" data-sub>
+  <a class="gcard" href="#/wer"><span class="gicon" aria-hidden="true">🗳️</span><span class="grow"><b>Wer würde eher?</b><span class="small muted">Eine Frage, alle stimmen geheim am Handy ab, der Ring löst spannend auf. Titel, Gespür-Serien und viel Gelächter. Ab 3 Leuten.</span><span class="small glive hidden" id="gVoteState"></span></span></a>
   <a class="gcard" href="#/roulette"><span class="gicon" aria-hidden="true">🎰</span><span class="grow"><b>Shisha-Roulette</b><span class="small muted">Das Lichtrad am Untersetzer wählt, wer dran ist. Aufgaben und Fragen kommen aufs Handy. Für 2 bis 8 Leute, auch ohne eigenes Handy.</span><span class="small glive hidden" id="gRouState"></span></span></a>
   <a class="gcard" href="#/duell"><span class="gicon" aria-hidden="true">☁️</span><span class="grow"><b>Wolken-Duell</b><span class="small muted">Zwei Schläuche, abwechselnd: Wer die angesagte Zeit am genauesten trifft, schiebt die Wolke auf dem Ring zu sich. Zeitgefühl statt Lunge.</span><span class="small glive hidden" id="gDuelState"></span></span></a>
   <a class="gcard" href="#/spiel"><span class="gicon" aria-hidden="true">🐦</span><span class="grow"><b>Rauchvogel</b><span class="small muted">Solange du ziehst, steigt der Vogel. Allein gegen den eigenen Bestwert.</span></span></a>
@@ -547,6 +575,78 @@ nav.tabs [aria-current=page]{color:var(--accent)}
   <div class="btns"><button class="btn hidden" type="button" id="rLeave">Runde verlassen</button><button class="btn danger hidden" type="button" id="rEnd">Spiel beenden</button></div>
 </section>
 
+<!-- 13 Wer würde eher? -->
+<section data-route="wer" data-title="Wer würde eher?" data-sub>
+  <div class="stalenote">Stand vor <span class="ageS">0</span> s</div>
+  <div class="hint hidden" id="vSleep">Pause: 15 Minuten ohne Frage. Der Ring zeigt wieder das normale Licht.<div class="btns" style="margin-top:8px"><button class="btn primary" type="button" id="vWake">Weiterspielen</button></div></div>
+  <div class="vq hidden" id="vQ" aria-live="polite"><small id="vQn"></small><b>Wer würde eher …</b><p id="vQt"></p></div>
+  <div class="rwheel" id="vWheel">
+    <svg id="vSvg" viewBox="0 0 100 100" aria-hidden="true"></svg>
+    <div class="rw-c"><div class="rw-t" id="vT">Wer würde eher?</div><div class="rw-s" id="vS"></div></div>
+  </div>
+  <div class="vstat" id="vStat"></div>
+  <div class="vgrid" id="vGrid" role="group" aria-label="Deine Stimme"></div>
+  <div class="vbars hidden" id="vBars"></div>
+  <p class="vres" id="vRes"></p>
+  <div class="rbtns">
+    <button class="btn primary rbig" type="button" id="vNext">▶ Los geht's</button>
+    <button class="btn primary rbig hidden" type="button" id="vReveal">Auflösen</button>
+    <button class="btn hidden" type="button" id="vSkip">Frage überspringen</button>
+  </div>
+  <p class="small muted rcenter" id="vHint"></p>
+
+  <div class="card" id="vMeCard">
+    <div id="vJoinForm">
+      <h2 id="vJoinH">Mitspielen</h2>
+      <input type="text" id="vName" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Dein Name" aria-label="Dein Name" aria-describedby="vJoinErr">
+      <div class="rcolors" id="vColors" role="radiogroup" aria-label="Deine Farbe"></div>
+      <p class="small muted" style="margin:0" id="vColorTxt">Farbe: automatisch</p>
+      <div class="field-err" id="vJoinErr"></div>
+      <div class="btns"><button class="btn primary" type="button" id="vJoinBtn">Mitspielen</button><button class="btn hidden" type="button" id="vJoinCancel">Abbrechen</button></div>
+    </div>
+    <div class="row between hidden" id="vMe"><span class="row" style="gap:10px"><span class="rdot" id="vMeDot"></span><span class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Du spielst als <b id="vMeName"></b></span></span><button class="btn" type="button" id="vEdit">Ändern</button></div>
+  </div>
+
+  <h2>Spieler <span class="num" id="vCount"></span></h2>
+  <div class="card">
+    <ul class="rplayers" id="vPlayers"></ul>
+    <p class="muted small hidden" id="vNoPlayers" style="margin:0">Noch niemand dabei. Tritt als Erstes bei, dann leuchtet dein Segment am Ring.</p>
+    <div class="hidden" id="vGuestRow" style="margin-top:12px">
+      <div class="row"><input type="text" id="vGuestName" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Name" aria-label="Name des Spielers ohne Handy"><button class="btn primary" type="button" id="vGuestAdd" style="flex:none">Dazu</button></div>
+      <div class="field-err" id="vGuestErr"></div>
+    </div>
+    <div class="btns"><button class="btn" type="button" id="vGuestBtn">+ Spieler ohne Handy</button></div>
+  </div>
+
+  <details id="vHistBox"><summary>Rückblick&nbsp;<span class="muted num" id="vHistN"></span></summary><div><ul class="vhist" id="vHist"></ul></div></details>
+
+  <details><summary>Einstellungen</summary><div class="stack" style="color:var(--text)">
+    <label class="switch"><span>Ziehen löst auf<br><span class="small muted">Haben alle abgestimmt, startet ein Zug an der Shisha die Auflösung</span></span><input type="checkbox" id="vPull"></label>
+    <label class="switch"><span>Offen auflösen<br><span class="small muted">Nach der Auflösung sieht jeder, wer wen gewählt hat</span></span><input type="checkbox" id="vOpen"></label>
+    <div><span>Fragenarten</span><div class="rcats" id="vCats"></div></div>
+    <label class="switch"><span>Ton auf diesem Handy<br><span class="small muted">Trommelwirbel, Stimmen, Fanfare</span></span><input type="checkbox" id="vSound" data-lockable="0"></label>
+  </div></details>
+
+  <details id="vOwn"><summary>Eigene Fragen&nbsp;<span class="muted num" id="vOwnN"></span></summary><div style="color:var(--text)">
+    <p class="small muted">Eure Insider-Fragen. Nur den Rest nach „Wer würde eher …“ eingeben. Sie liegen im Untersetzer, bis er ausgeschaltet wird.</p>
+    <ul class="rown" id="vOwnList"></ul>
+    <input type="text" id="vOwnIn" autocomplete="off" enterkeyhint="done" placeholder="z. B. den Kohleanzünder vergessen?" aria-label="Neue Frage" aria-describedby="vOwnErr">
+    <div class="counter num" id="vOwnCnt">0/100</div>
+    <div class="field-err" id="vOwnErr"></div>
+    <div class="btns"><button class="btn" type="button" id="vOwnAdd" disabled>Frage hinzufügen</button></div>
+  </div></details>
+
+  <details><summary>So geht's</summary><div>
+    <p>1. Jeder tritt am eigenen Handy bei und bekommt eine Farbe am Ring. Wer kein Handy hat, wird mit „+ Spieler ohne Handy“ eingetragen: Diese Person steht zur Wahl, stimmt aber nicht ab.</p>
+    <p>2. Eine Frage erscheint auf allen Handys. Jeder tippt geheim auf eine Person, auch sich selbst. Umentscheiden geht bis zur Auflösung. Am Ring leuchtet auf, wer schon gestimmt hat – nie, für wen.</p>
+    <p>3. Haben alle gestimmt, gibt es einen Trommelwirbel. Ein Zug an der Shisha oder „Auflösen“ startet die Auflösung sofort, sonst geht es nach ein paar Sekunden von selbst los. Die Stimmen kommen einzeln an, am Ende blinkt, wer gewonnen hat.</p>
+    <p>👑 Titel: so oft die meisten Stimmen bekommen. 🧠 Gespür: mit der Mehrheit gestimmt. 🔥 Serie: so oft hintereinander richtig gelegen. 🤝 Einstimmig: alle für dieselbe Person.</p>
+    <p>Der Zug ist nur ein Startknopf, belohnt wird nie langes oder vieles Ziehen. Nach 15 Minuten ohne Frage macht das Spiel Pause.</p>
+  </div></details>
+
+  <div class="btns"><button class="btn hidden" type="button" id="vLeave">Runde verlassen</button><button class="btn danger hidden" type="button" id="vEnd">Spiel beenden</button></div>
+</section>
+
 <!-- 12 Wolken-Duell -->
 <section data-route="duell" data-title="Wolken-Duell" data-sub>
   <div class="stalenote">Stand vor <span class="ageS">0</span> s</div>
@@ -623,15 +723,16 @@ nav.tabs [aria-current=page]{color:var(--accent)}
 <canvas class="fxc hidden" id="fxc" aria-hidden="true"></canvas>
 <div class="rec hidden" id="rec" role="status"><b>🏆 Neuer Rekord!</b><span id="recTxt"></span></div>
 <a class="rturn hidden" id="rTurn" href="#/roulette" role="status">🎰 Du bist dran! <span>Zur Aufgabe ›</span></a>
+<a class="rturn hidden" id="vTurn" href="#/wer" role="status">🗳️ Neue Frage! <span>Jetzt abstimmen ›</span></a>
 <div class="toast hidden" id="toast" role="status" aria-live="polite"><span id="toastTxt"></span><button class="btn hidden" type="button" id="toastRetry" style="min-height:36px">Wiederholen</button></div>
 
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
 const $$ = sel => Array.from(document.querySelectorAll(sel));
-const ROUTES = ["start", "licht", "spieler", "rangliste", "farbverlauf", "sensor", "system", "hilfe", "spiel", "spiele", "roulette", "duell"];
-const MORE = ["farbverlauf", "sensor", "system", "hilfe", "spiel", "spiele", "roulette", "duell"];
-const NAV_OF = {spiel: "spiele", roulette: "spiele", duell: "spiele"};  // Unterseiten markieren ihren Eintrag in der Seitenleiste
+const ROUTES = ["start", "licht", "spieler", "rangliste", "farbverlauf", "sensor", "system", "hilfe", "spiel", "spiele", "roulette", "duell", "wer"];
+const MORE = ["farbverlauf", "sensor", "system", "hilfe", "spiel", "spiele", "roulette", "duell", "wer"];
+const NAV_OF = {spiel: "spiele", roulette: "spiele", duell: "spiele", wer: "spiele"};  // Unterseiten markieren ihren Eintrag in der Seitenleiste
 const MODE_TXT = {smart: "Smart", steady: "Dauerlicht", off: "Aus"};
 const MODE_EXPL = {smart: "Leuchtet nur beim Zug, Farbe nach Zugdauer.", steady: "Feste Farbe, Messung läuft weiter.", off: "LEDs aus, Messung läuft weiter."};
 const SWATCHES = [["Warmweiß", 255, 160, 60], ["Weiß", 255, 255, 255], ["Rot", 255, 0, 0], ["Orange", 255, 100, 0], ["Gelb", 255, 220, 0], ["Grün", 0, 255, 0], ["Cyan", 0, 255, 255], ["Blau", 0, 60, 255]];
@@ -759,6 +860,7 @@ function route() {
   Game.setVisible(r === "spiel");
   Rou.setVisible(r === "roulette");
   Duel.setVisible(r === "duell");
+  Wer.setVisible(r === "wer");
   window.scrollTo(0, 0);
   if (S) render();
 }
@@ -903,6 +1005,7 @@ function onStatus(j) {
   if (j.session.lbVersion !== lbVer) loadLeaderboard();
   Rou.onStatus(j.roulette);
   Duel.onStatus(j.duel);
+  Wer.onStatus(j.vote);
   // Sensor-Historie für Mini-Balken
   sensorHist.push(j.sensor.pulsesInWindow);
   if (sensorHist.length > 20) sensorHist.shift();
@@ -1000,9 +1103,11 @@ function renderStart() {
   const n = S.session.pullCount;
   set("pullCount", n === 1 ? "1 Zug in dieser Sitzung" : `${n} Züge in dieser Sitzung`);
   set("playerChip", S.player.current + " ✎");
-  const rl = Rou.summary();
-  show("rouLive", !!rl);
-  if (rl) set("rouLiveTxt", rl);
+  const rl = Rou.summary(), vl = Wer.summary();
+  show("rouLive", !!(rl || vl));
+  $("rouLive").href = rl ? "#/roulette" : "#/wer";
+  set($("rouLive").querySelector("b"), rl ? "🎰 Shisha-Roulette läuft" : "🗳️ Wer würde eher? läuft");
+  if (rl || vl) set("rouLiveTxt", rl || vl);
 }
 
 // Alles, was sich während eines Zuges flüssig bewegt (läuft auch per requestAnimationFrame)
@@ -1035,6 +1140,7 @@ function renderLive() {
   if (fxOn) { const t = performance.now(); paintRainbow(ring, t); paintRainbow($("ringLicht"), t); }
   else if (led.effect === "roulette" && Rou.paint(ring)) Rou.paint($("ringLicht"));
   else if (led.effect === "duel" && Duel.paint(ring)) Duel.paint($("ringLicht"));
+  else if (led.effect === "vote" && Wer.paint(ring)) Wer.paint($("ringLicht"));
   else { paintRing(ring, led); paintRing($("ringLicht"), led); }
   const span = c.redMs * 1.25;
   $("ptr").style.left = Math.min(100, el * 100 / span).toFixed(2) + "%";
@@ -1057,7 +1163,7 @@ function setTimer(ms) {
 // Animationsschleife nur, solange sich etwas bewegt (Zug läuft oder Rekord-Effekt)
 let rafOn = false;
 function animate() {
-  const moving = S && (S.pull.active || S.led.effect === "record" || (S.led.effect === "roulette" && Rou.moving()) || (S.led.effect === "duel" && Duel.moving())) && document.visibilityState === "visible";
+  const moving = S && (S.pull.active || S.led.effect === "record" || (S.led.effect === "roulette" && Rou.moving()) || (S.led.effect === "duel" && Duel.moving()) || (S.led.effect === "vote" && Wer.moving())) && document.visibilityState === "visible";
   if (!moving) { rafOn = false; return; }
   renderLive();
   requestAnimationFrame(animate);
@@ -2711,6 +2817,663 @@ const Duel = (() => {
     onStatus, setVisible,
     paint(svg) { if (!live()) return false; paintSvg(svg, frame(performance.now())); return true; },
     moving() { return live() && !D.asleep; },
+  };
+})();
+
+// ---------- Wer würde eher? ----------
+// Zustand im Untersetzer (GET /api/vote?id=…, Formeln wie vote.cpp). /api/status meldet nur vv.
+// Die Fragen stehen hier: Index = Fragennummer q. Nur hinten anhängen, nie umsortieren, sonst zeigt
+// der Rückblick alter Runden falsche Fragen. Nichts, was langes oder vieles Ziehen belohnt, kein Alkohol.
+const VQ_CATS = [["😂", "Lustig"], ["🌍", "Abenteuer"], ["💛", "Herz"], ["🔮", "Zukunft"], ["🙈", "Peinlich"], ["💨", "Shisha"], ["✍️", "Eigene"]];
+const VQ_OWN = 6;
+const VQ = [
+  [0, "beim Einkaufen den Einkaufswagen vergessen?"], [0, "mit dem Handy in der Hand nach dem Handy suchen?"],
+  [0, "bei einem Horrorfilm laut schreien?"], [0, "im Kino einschlafen?"],
+  [0, "aus Versehen eine Sprachnachricht an die falsche Person schicken?"], [0, "sich mit Fremden stundenlang über Haustiere unterhalten?"],
+  [0, "ein Selfie mit einem Promi ergattern?"], [0, "beim Karaoke das Mikro nicht mehr hergeben?"],
+  [0, "sich in der eigenen Stadt verlaufen?"], [0, "auf jeder Party als Erstes tanzen?"],
+  [0, "für ein gutes Foto zwanzig Versuche brauchen?"], [0, "eine Pflanze vertrocknen lassen, die nur einmal im Monat Wasser braucht?"],
+  [0, "den Schlüssel im Kühlschrank liegen lassen?"], [0, "beim Brettspiel heimlich schummeln?"],
+  [0, "nach einer Niederlage sofort eine Revanche verlangen?"], [0, "mit einer Ausrede zu spät kommen, die keiner glaubt?"],
+  [0, "im Restaurant zum hundertsten Mal dasselbe bestellen?"], [0, "mit Tieren sprechen, als wären es Menschen?"],
+  [1, "spontan einen Flug ans andere Ende der Welt buchen?"], [1, "einen Fallschirmsprung wagen?"],
+  [1, "eine Nacht allein im Wald verbringen?"], [1, "für immer auswandern?"],
+  [1, "ein Jahr mit dem Rucksack um die Welt reisen?"], [1, "einen Marathon laufen?"],
+  [1, "in einer Reality-Show mitmachen?"], [1, "eine Zombie-Apokalypse am längsten überleben?"],
+  [1, "bei einer Schatzsuche den Schatz finden?"], [1, "sich spontan ein Tattoo stechen lassen?"],
+  [1, "ein eigenes Unternehmen gründen?"], [1, "einen Berg besteigen, nur für das Foto oben?"],
+  [1, "sich ohne Navi durch ein fremdes Land schlagen?"], [1, "mitten in der Nacht noch einen Ausflug starten?"],
+  [2, "dir um 3 Uhr nachts helfen, wenn du anrufst?"], [2, "an deinen Geburtstag denken, ohne Erinnerung im Handy?"],
+  [2, "in einer schwierigen Lage den besten Rat geben?"], [2, "in einer Krise die Ruhe bewahren?"],
+  [2, "heimlich etwas Schönes für die ganze Runde planen?"], [2, "mit einem Witz jede schlechte Stimmung retten?"],
+  [2, "einer fremden Person in Not sofort helfen?"], [2, "das letzte Stück Essen mit dir teilen?"],
+  [2, "die besten Geschenke machen?"], [2, "einen Streit in der Runde schlichten?"],
+  [2, "lieber zuhören als selbst reden?"], [2, "mit dir durch dick und dünn gehen?"],
+  [2, "die Gruppe wieder zusammentrommeln, wenn sich alle lange nicht gesehen haben?"], [2, "merken, dass es dir nicht gut geht, bevor du es sagst?"],
+  [3, "in zehn Jahren berühmt sein?"], [3, "als Erstes Millionär werden?"],
+  [3, "ein Buch schreiben?"], [3, "später auf einem Bauernhof leben?"],
+  [3, "mit 80 noch die Nacht durchtanzen?"], [3, "als Erstes heiraten?"],
+  [3, "im Fernsehen auftauchen?"], [3, "ein eigenes Restaurant eröffnen?"],
+  [3, "zum Mond fliegen, wenn es ginge?"], [3, "später zehn Haustiere haben?"],
+  [3, "Bürgermeister oder Bürgermeisterin werden?"], [3, "die nächste große Erfindung machen?"],
+  [3, "in 20 Jahren noch genauso aussehen?"], [3, "eines Tages ein Café am Strand führen?"],
+  [4, "im Schlaf reden?"], [4, "heimlich Liebesschnulzen schauen?"],
+  [4, "im Auto lauthals mitsingen, auch an der roten Ampel?"], [4, "beim Videocall vergessen, dass die Kamera an ist?"],
+  [4, "sich vor einer Spinne auf den Stuhl retten?"], [4, "bei einem Kinderfilm weinen?"],
+  [4, "alte Fotos von sich lieber löschen?"], [4, "jemanden mit dem falschen Namen begrüßen?"],
+  [4, "beim Sport nach fünf Minuten aufgeben?"], [4, "das Essen fotografieren, bevor jemand anfangen darf?"],
+  [4, "noch mit Kuscheltier schlafen?"], [4, "stundenlang Katzenvideos schauen?"],
+  [4, "einen Ohrwurm den ganzen Tag vor sich hin summen?"], [4, "über den eigenen Witz am lautesten lachen?"],
+  [5, "den perfekten Kopf bauen?"], [5, "die verrückteste Tabakmischung erfinden?"],
+  [5, "beim Kohle-Anzünden das Feuerzeug vergessen?"], [5, "als Erstes merken, dass die Kohle neu muss?"],
+  [5, "die Shisha danach liebevoll putzen?"], [5, "eine eigene Shisha-Lounge eröffnen?"],
+  [5, "beim Schlauch-Weitergeben eine Rede halten?"], [5, "die Farbe des Untersetzers am häufigsten ändern?"],
+  [5, "am meisten über Tabaksorten wissen?"], [5, "beim Shisha-Abend die Musik übernehmen?"],
+  [5, "vergessen, den Schlauch weiterzugeben, weil es gerade so spannend erzählt?"], [5, "ein Shisha-Rezeptbuch schreiben?"],
+];
+
+const Wer = (() => {
+  const N = 24;
+  const ID_KEY = "shishaled.roulette.id", NAME_KEY = "shishaled.roulette.name", SOUND_KEY = "shishaled.vote.sound";
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* privater Modus */ } },
+  };
+  const newId = () => { const a = new Uint8Array(8); crypto.getRandomValues(a); return Array.from(a, b => "0123456789abcdefghijklmnopqrstuvwxyz"[b % 36]).join(""); };
+  let me = store.get(ID_KEY);  // dieselbe Spieler-ID wie beim Roulette
+  if (!/^[0-9a-z]{8}$/.test(me || "")) { me = newId(); store.set(ID_KEY, me); }
+  let sound = store.get(SOUND_KEY) !== "0";
+
+  let W = null, vvSeen = -1, loading = false, again = false, visible = false, raf = 0, lastPaint = 0, lastPh = "";
+  let t0 = 0, allIn0 = 0, keySeen = "", own = {qv: -1, qs: [], max: 15}, ownLoading = false;
+  let editing = false, pickColor = -1, flash = {uid: 0, t: 0}, notifiedRound = -1, cheeredRound = -1, lastArrived = -1, lastBeat = -1;
+  let actx = null, lastVoteState = null, lastRender = 0;
+
+  const col = i => { const c = ROU_COLORS[i % 8]; return {r: c[1], g: c[2], b: c[3]}; };
+  const cssCol = i => css(col(i));
+  const txtCol = i => { const c = col(i), up = v => Math.round(v + (255 - v) * 0.35); return css({r: up(c.r), g: up(c.g), b: up(c.b)}); };
+  const byUid = u => (W && W.players.find(p => p.uid === u)) || null;
+  const mine = () => (W && W.me ? byUid(W.me.uid) : null);
+  const nameOf = p => (W && W.me && p.uid === W.me.uid ? "Du" : p.name);
+  const breath = (t, per) => 0.5 + 0.5 * Math.cos(2 * Math.PI * (t % per) / per);
+  const revealTotal = () => W.leadMs + W.order.length * W.stepMs + W.finaleMs;
+  const enough = () => W && W.players.length >= 3 && W.voters >= 2;
+  function owner(led) { const n = W.players.length; let i = 0; while (i + 1 < n && Math.floor((i + 1) * N / n) <= led) i++; return i; }
+  function qText(q) {
+    if (q >= 1000) { const o = own.qs.find(k => k.id === q - 1000); return o ? o.text : "(eigene Frage, inzwischen gelöscht)"; }
+    return VQ[q] ? VQ[q][1] : "(Frage aus einer neueren Web-App)";
+  }
+
+  // ----- Zeitachse -----
+  function phase(now) {
+    if (!W || W.state === "off") return "off";
+    if (W.asleep) return "asleep";
+    if (W.state === "reveal") return now - t0 >= revealTotal() ? "result" : "reveal";
+    if (W.state === "voting" && W.allIn) return "drum";
+    return W.state;
+  }
+  function arrivedAt(now) {
+    const t = now - t0, L = W.order.length;
+    if (W.state === "result") return L;
+    return t < W.leadMs ? 0 : Math.min(L, Math.floor((t - W.leadMs) / W.stepMs) + 1);
+  }
+  function finaleOn(now) { return W.state === "result" || now - t0 >= W.leadMs + W.order.length * W.stepMs; }
+  function winners() { return W.players.filter(p => W.top > 0 && p.tally === W.top); }
+
+  // ----- Ringbild wie vote.cpp -----
+  function frame(now) {
+    const cols = new Array(N).fill(null), lv = new Array(N).fill(0), wh = new Array(N).fill(0);
+    if (!W || !W.players.length) return {cols, lv, wh};
+    const P = W.players, ph = phase(now);
+    for (let i = 0; i < N; i++) cols[i] = col(P[owner(i)].color);
+    if (ph === "off" || ph === "asleep") { lv.fill(0.1); return {cols, lv, wh}; }
+    const fp = now - flash.t < 1500 ? flash.uid : 0, ft = now - flash.t;
+    if (ph === "lobby" || ph === "voting") {
+      const b = breath(now, 1600);
+      for (let i = 0; i < N; i++) {
+        const p = P[owner(i)];
+        if (ph === "lobby") lv[i] = 0.28; else if (p.guest) lv[i] = 0.18; else if (p.voted) { lv[i] = 0.9; wh[i] = 0.12; } else lv[i] = 0.06 + 0.24 * b;
+        if (fp && p.uid === fp) { const on = Math.floor(ft / 250) % 2 === 0; lv[i] = on ? 1 : 0.12; wh[i] = on ? 0.45 : 0; }
+      }
+    } else if (ph === "drum") {
+      const sec = (now - allIn0) / 1000, k = sec * 1000 / W.autoMs, pos = (((sec * 1.2 + k * k * 3) * N) % N + N) % N;
+      for (let i = 0; i < N; i++) {
+        let d = Math.abs(i - pos); if (d > N / 2) d = N - d;
+        const head = d < 2.5 ? 1 - d / 2.5 : 0;
+        lv[i] = 0.45 + 0.55 * head; wh[i] = 0.6 * head;
+      }
+    } else {
+      const t = now - t0, L = W.order.length, arrived = arrivedAt(now), lastAt = W.leadMs + (arrived ? arrived - 1 : 0) * W.stepMs;
+      const finaleAt = W.leadMs + L * W.stepMs, finale = finaleOn(now), rt = W.state === "result" ? t : t - revealTotal();
+      const recv = new Map(), newest = arrived ? W.order[arrived - 1] : 0;
+      W.order.slice(0, arrived).forEach(u => recv.set(u, (recv.get(u) || 0) + 1));
+      if (ph === "reveal" && t < W.leadMs) {
+        const f = 1 - t / W.leadMs;
+        for (let i = 0; i < N; i++) lv[i] = 0.5 * f * f;
+        return {cols, lv, wh};
+      }
+      cols.fill(null);
+      let before = 0;
+      P.forEach(p => {
+        if (!p.tally) return;
+        const first = Math.floor(before * N / L), cnt = Math.floor((before + p.tally) * N / L) - first;
+        before += p.tally;
+        const rc = recv.get(p.uid) || 0, filled = Math.floor(cnt * rc / p.tally), prev = rc ? Math.floor(cnt * (rc - 1) / p.tally) : 0;
+        const win = p.tally === W.top, c = col(p.color);
+        for (let k = 0; k < cnt; k++) {
+          const led = (first + k) % N;
+          cols[led] = c;
+          if (ph === "result") {
+            if (W.unanimous) { const g = (rt % 1800) * N / 1800; let d = Math.abs(led - g); if (d > N / 2) d = N - d; lv[led] = 0.55 + 0.45 * breath(rt, 2400); wh[led] = d < 2 ? 0.5 * (1 - d / 2) : 0; }
+            else lv[led] = win ? 0.45 + 0.55 * breath(rt, 2400) : 0.1;
+          } else if (finale) { const on = (t - finaleAt) % 400 < 250; lv[led] = win ? (on ? 1 : 0.15) : 0.15; wh[led] = win && on ? 0.3 : 0; }
+          else if (k < filled) { lv[led] = 0.85; if (p.uid === newest && k >= prev && t - lastAt < 300) wh[led] = 0.6 * (1 - (t - lastAt) / 300); }
+        }
+      });
+    }
+    return {cols, lv, wh};
+  }
+  function paintSvg(svg, f) {
+    for (let i = 0; i < N; i++) {
+      const c = f.cols[i], l = Math.min(1, f.lv[i]), w = Math.min(1, f.wh[i]) * 255;
+      if (!c || l <= 0) { setAttr(svg._dots[i], "fill", "#15181b"); setAttr(svg._halo[i], "opacity", "0"); continue; }
+      const k = 0.35 + 0.65 * l, ch = v => Math.min(255, Math.round(v * k + w)), rgb = `${ch(c.r)},${ch(c.g)},${ch(c.b)}`;
+      setAttr(svg._dots[i], "fill", `rgba(${rgb},${(0.3 + 0.7 * l).toFixed(2)})`);
+      setAttr(svg._halo[i], "fill", `rgb(${rgb})`);
+      setAttr(svg._halo[i], "opacity", (0.85 * l).toFixed(2));
+    }
+  }
+
+  // ----- Ton -----
+  function unlockAudio() {
+    if (!sound) return;
+    try {
+      if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; actx = new AC(); }
+      if (actx.state === "suspended") actx.resume();
+    } catch (e) { actx = null; }
+  }
+  function beep(freq, dur, vol, type, delay) {
+    if (!sound || !actx || actx.state !== "running") return;
+    const t = actx.currentTime + (delay || 0), o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const fanfare = big => [523, 659, 784, 1047, big ? 1319 : 0].forEach((f, i) => { if (f) beep(f, 0.5, 0.12, "triangle", i * 0.1); });
+
+  // ----- Laden und Senden -----
+  async function load() {
+    if (loading) { again = true; return; }
+    loading = true;
+    try { apply(await getJson("/api/vote?id=" + me, 1500)); } catch (e) { /* nächster Status versucht es erneut */ }
+    finally { loading = false; if (again) { again = false; load(); } }
+  }
+  function apply(j) {
+    const now = performance.now(), key = j.state + ":" + j.round;
+    const prev = W ? W.players.map(p => p.uid) : null;
+    W = j; vvSeen = j.vv;
+    if (key !== keySeen) { keySeen = key; t0 = now - j.stateMs; lastArrived = -1; } else t0 = Math.min(t0, now - j.stateMs);
+    if (j.allIn && j.autoInMs) allIn0 = Math.min(allIn0 && lastVoteState === j.round ? allIn0 : Infinity, now - (j.autoMs - j.autoInMs));
+    if (!j.allIn) allIn0 = 0;
+    lastVoteState = j.round;
+    if (prev) { const nw = j.players.find(p => !prev.includes(p.uid)); if (nw) flash = {uid: nw.uid, t: now}; }
+    if (j.qv !== own.qv) loadOwn();
+    render();
+    kick();
+  }
+  async function loadOwn() {
+    if (ownLoading) return;
+    ownLoading = true;
+    try { applyOwn(await getJson("/api/vote/questions", 1500)); } catch (e) { /* später erneut */ }
+    finally { ownLoading = false; }
+  }
+  function applyOwn(j) { own = {qv: j.qv, qs: j.questions, max: j.max}; renderOwn(); if (W) render(); }
+  // Schreibende Anfragen nacheinander. Antworten ohne eigene ID (Einstellungen, Gast) laden neu,
+  // damit die eigene Stimme nicht verloren geht.
+  let chain = Promise.resolve();
+  function post(path, body, opts) {
+    opts = opts || {};
+    const run = async () => {
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 3000);
+      try {
+        const r = await fetch("/api/vote/" + path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body), signal: ctl.signal});
+        const j = await r.json().catch(() => null);
+        if (r.ok && j && j.ok) { if (j.vv != null) { if (j.me == null && W && W.me) load(); else apply(j); } else if (j.questions) applyOwn(j); return j; }
+        const err = (j && j.error) || {code: "http", message: "Fehler " + r.status};
+        if ((opts.quiet || []).includes(err.code)) load();
+        else if (opts.onError) opts.onError(err);
+        else toast(err.message, true);
+        return {error: err};
+      } catch (e) {
+        toast("Keine Verbindung zum Untersetzer", true, () => post(path, body, opts));
+        return {error: {code: "send_failed"}};
+      } finally { clearTimeout(to); }
+    };
+    const p = chain.then(run);
+    chain = p.catch(() => {});
+    return p;
+  }
+
+  // Nächste Frage: zufällig aus den gewählten Arten, möglichst noch nicht dagewesen
+  function pickQ() {
+    const m = W.settings.cats, pool = [];
+    VQ.forEach((v, i) => { if (m & (1 << v[0])) pool.push(i); });
+    if (m & (1 << VQ_OWN)) own.qs.forEach(k => pool.push(1000 + k.id));
+    if (!pool.length) return null;
+    const used = new Set(W.history.map(h => h[0]));
+    if (W.round) used.add(W.q);
+    let fresh = pool.filter(q => !used.has(q));
+    if (!fresh.length) { const recent = new Set(W.history.slice(-Math.floor(pool.length / 2)).map(h => h[0])); fresh = pool.filter(q => !recent.has(q) && q !== W.q); }
+    if (!fresh.length) fresh = pool;
+    // eigene Fragen etwas öfter: die sind meist die lustigsten
+    const ownFresh = fresh.filter(q => q >= 1000);
+    if (ownFresh.length && Math.random() < 0.35) fresh = ownFresh;
+    return fresh[Math.floor(Math.random() * fresh.length)];
+  }
+  function nextQ() {
+    if (!W) return;
+    unlockAudio();
+    const q = pickQ();
+    if (q == null) { toast("Keine Fragen aktiv. In den Einstellungen Fragenarten wählen.", true); return; }
+    post("action", {action: "next", q, round: W.round, id: me}, {quiet: ["stale", "busy"]});
+  }
+
+  // ----- Status-Kurzfassung (alle Seiten) -----
+  function onStatus(vk) {
+    if (!vk) return;
+    if (vk.vv !== vvSeen) load();
+    const p = mine(), open = vk.state === "voting" && !vk.asleep && p && !p.guest && W && W.me && W.me.vote == null && W.round === vk.round;
+    if (open && !visible && notifiedRound !== vk.round) {
+      notifiedRound = vk.round;
+      show("vTurn", true);
+      if (navigator.vibrate) navigator.vibrate([60, 50, 60]);
+      announce("Wer würde eher: Neue Frage, stimm ab!");
+    }
+    if (!open || visible) show("vTurn", false);
+    const sm = summary();
+    set("gVoteState", sm); show("gVoteState", !!sm);
+  }
+  function summary() {
+    if (!W || W.state === "off") return "";
+    const n = W.players.length;
+    let t = n === 1 ? "1 Spieler" : `${n} Spieler`;
+    if (W.asleep) t += " · Pause";
+    else if (W.state === "lobby") t += " · Warte auf die erste Frage";
+    else if (W.state === "voting") t += ` · Frage ${W.round}: ${W.votes}/${W.voters} abgestimmt`;
+    else if (W.state === "reveal") t += " · Auflösung läuft …";
+    else { const w = winners(); t += w.length ? " · " + w.map(p => p.name).join(" & ") + " 👑" : ""; }
+    return t;
+  }
+
+  // ----- Darstellung -----
+  function render() {
+    if (!W) return;
+    const now = performance.now(), ph = phase(now), meP = mine(), n = W.players.length;
+    lastPh = ph; lastRender = now;
+    show("vSleep", ph === "asleep");
+    // Frage
+    const hasQ = W.round > 0 && ph !== "off" && ph !== "lobby";
+    show("vQ", hasQ);
+    if (hasQ) {
+      set("vQn", `Frage ${W.round}` + (W.q >= 1000 ? " · ✍️ eigene" : VQ[W.q] ? ` · ${VQ_CATS[VQ[W.q][0]].join(" ")}` : ""));
+      set("vQt", qText(W.q));
+      const box = $("vQ"), k = W.round + ":" + W.q;
+      if (box.dataset.key !== k) { box.dataset.key = k; box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop"); announce("Wer würde eher " + qText(W.q)); }
+    }
+    renderCenter(now, ph);
+    // Stimmzettel
+    const voting = ph === "voting" || ph === "drum";
+    show("vGrid", voting || ph === "lobby");
+    renderGrid(voting, meP);
+    renderBars(now, ph);
+    renderRes(ph, meP);
+    // Knöpfe
+    const nextVis = ph === "lobby" || ph === "result" || ph === "off";
+    show("vNext", nextVis);
+    $("vNext").disabled = !enough();
+    set("vNext", ph === "result" ? "Nächste Frage ›" : "▶ Los geht's");
+    show("vReveal", voting);
+    $("vReveal").disabled = W.votes < 2;
+    set("vReveal", ph === "drum" ? "🥁 Jetzt auflösen" : `Auflösen (${W.votes}/${W.voters})`);
+    show("vSkip", voting);
+    let hint = "";
+    if (ph === "off") hint = "Tritt unten bei. Ab 3 Leuten, davon 2 mit Handy, geht es los.";
+    else if (ph === "lobby") hint = enough() ? "Alle da? Dann los! Mehr Leute = mehr Spaß." : `Noch ${Math.max(0, 3 - n)} Spieler mehr${W.voters < 2 ? ", davon mindestens 2 mit Handy" : ""}.`;
+    else if (ph === "voting") hint = !meP ? "Tritt unten bei, um mitzustimmen." : meP.guest ? "Ohne Handy stimmst du nicht ab – aber du kannst gewählt werden." : W.me.vote == null ? "Tippe geheim auf eine Person. Am Ring sieht man nur, dass du gestimmt hast." : "Gestimmt! Umentscheiden geht bis zur Auflösung.";
+    else if (ph === "drum") hint = W.settings.pullReveal ? "Alle haben gestimmt! Wer jetzt an der Shisha zieht, löst auf." : "Alle haben gestimmt! Gleich geht's los …";
+    else if (ph === "reveal") hint = "Die Stimmen kommen …";
+    else if (ph === "result") hint = W.settings.open ? "Offen aufgelöst: Unter Spieler steht, wer wen gewählt hat." : "Wer hat wen gewählt? Bleibt geheim – außer ihr erzählt es.";
+    set("vHint", hint);
+    // Titel und Gespür stehen schon fest, wenn die Auflösung beginnt: erst danach zeigen
+    if (ph !== "reveal") { renderStats(); renderPlayers(ph); renderHist(); }
+    renderMe(meP, n);
+    renderSettings();
+    show("vLeave", !!meP);
+    show("vEnd", n > 0);
+    if (S) renderStart();
+  }
+  function renderCenter(now, ph) {
+    const T = $("vT");
+    let tt = "Wer würde eher?", ts = "", tc = "";
+    if (ph === "asleep") { tt = "Pause"; ts = "Weiterspielen tippen"; }
+    else if (ph === "lobby") { tt = enough() ? "Bereit" : "Warte …"; ts = `${W.players.length} Spieler`; }
+    else if (ph === "voting") { tt = `${W.votes}/${W.voters}`; ts = "haben abgestimmt"; }
+    else if (ph === "drum") { tt = "🥁"; ts = W.settings.pullReveal ? "Zug löst auf" : "Gleich …"; const s = Math.ceil((W.autoMs - (now - allIn0)) / 1000); if (allIn0 && s > 0) ts += ` · ${s}`; }
+    else if (ph === "reveal" && !finaleOn(now)) { const a = arrivedAt(now); tt = a ? String(a) : "…"; ts = a ? (a === 1 ? "Stimme" : "Stimmen") : "Achtung …"; }
+    else if (ph === "reveal" || ph === "result") {
+      const w = winners();
+      if (w.length === 1) { tt = w[0].name; tc = txtCol(w[0].color); } else tt = w.map(p => p.name).join(" & ");
+      ts = W.unanimous ? "🤝 Einstimmig!" : `${W.top} von ${W.order.length} Stimmen`;
+    }
+    set(T, tt); T.style.color = tc;
+    set("vS", ts);
+  }
+  function renderGrid(voting, meP) {
+    const g = $("vGrid"), mv = W.me ? W.me.vote : null, can = voting && meP && !meP.guest;
+    const key = JSON.stringify([W.players.map(p => [p.uid, p.name, p.color]), mv, can]);
+    if (g.dataset.key === key) return;
+    g.dataset.key = key; g.textContent = "";
+    W.players.forEach(p => {
+      const b = document.createElement("button");
+      b.type = "button"; b.style.color = cssCol(p.color);
+      b.setAttribute("aria-pressed", String(mv === p.uid));
+      b.disabled = !can;
+      const d = document.createElement("i"); d.className = "rdot"; d.style.background = cssCol(p.color);
+      const s = document.createElement("span"); s.textContent = nameOf(p);
+      b.append(d, s);
+      b.onclick = () => {
+        unlockAudio();
+        if (navigator.vibrate) navigator.vibrate(25);
+        beep(660 + 60 * (p.color % 8), 0.08, 0.08, "sine");
+        post("action", {action: "vote", id: me, for: p.uid, round: W.round}, {quiet: ["stale"]});
+      };
+      g.appendChild(b);
+    });
+  }
+  function renderBars(now, ph) {
+    const box = $("vBars"), on = ph === "reveal" || ph === "result";
+    show(box, on);
+    if (!on) { box.dataset.key = ""; return; }
+    const arrived = arrivedAt(now), L = W.order.length, fin = finaleOn(now), recv = new Map();
+    W.order.slice(0, arrived).forEach(u => recv.set(u, (recv.get(u) || 0) + 1));
+    // Während der Auflösung nur, wer schon Stimmen hat: sonst wäre die Spannung dahin
+    let list = W.players.filter(p => (fin ? p.tally : recv.get(p.uid)) > 0);
+    if (fin) list = list.slice().sort((a, b) => b.tally - a.tally);
+    const key = JSON.stringify([W.round, list.map(p => p.uid), fin]);
+    if (box.dataset.key !== key) {
+      box.dataset.key = key; box.textContent = "";
+      list.forEach(p => {
+        const row = document.createElement("div"), win = fin && p.tally === W.top;
+        row.className = "vbar" + (win ? " win" : ""); row.dataset.uid = p.uid;
+        const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = (win ? "👑 " : "") + nameOf(p);
+        const tr = document.createElement("span"); tr.className = "tr";
+        const i = document.createElement("i"); i.style.background = cssCol(p.color); tr.appendChild(i);
+        row.append(nm, tr, document.createElement("b")); box.appendChild(row);
+      });
+    }
+    requestAnimationFrame(() => box.querySelectorAll(".vbar").forEach(row => {
+      const r = recv.get(+row.dataset.uid) || 0;
+      row.querySelector("i").style.width = (L ? (r / L) * 100 : 0).toFixed(1) + "%";
+      set(row.querySelector("b"), String(r));
+    }));
+  }
+  function renderRes(ph, meP) {
+    const el = $("vRes");
+    el.className = "vres";
+    if (ph !== "result" || !meP) { set(el, ""); return; }
+    const won = W.top > 0 && meP.tally === W.top, mv = W.me ? W.me.vote : null, v = mv != null ? byUid(mv) : null;
+    const right = v && v.tally === W.top;
+    let t = "";
+    if (won) t = W.unanimous ? "👑 Alle sind sich einig: DU!" : "👑 Das bist du!";
+    if (!meP.guest && mv != null) t += (t ? " · " : "") + (right ? `🧠 Richtig getippt${meP.streak >= 2 ? ` · 🔥 ${meP.streak} in Folge` : ""}` : "Daneben – die Runde sah es anders");
+    set(el, t);
+    el.classList.add(won ? "win" : right ? "good" : "x");
+  }
+  function renderStats() {
+    const st = $("vStat");
+    if (!W || W.round === 0) { st.textContent = ""; return; }
+    const best = W.players.slice().sort((a, b) => b.sense - a.sense || b.best - a.best)[0];
+    const king = W.players.slice().sort((a, b) => b.wins - a.wins)[0];
+    const parts = [[String(W.history.length), "Fragen"], [String(W.unanimousCount), "🤝 einstimmig"]];
+    if (best && best.sense) parts.push([best.name, "🧠 bestes Gespür"]);
+    if (king && king.wins) parts.push([king.name, "👑 meiste Titel"]);
+    const key = JSON.stringify(parts);
+    if (st.dataset.key === key) return;
+    st.dataset.key = key; st.textContent = "";
+    parts.forEach(([b, s]) => { const d = document.createElement("span"), x = document.createElement("b"); x.textContent = b; d.append(x, document.createTextNode(" " + s)); st.appendChild(d); });
+  }
+  function renderMe(p, n) {
+    const full = n >= W.maxPlayers, form = !p || editing;
+    show("vJoinForm", form); show("vMe", !!p && !editing);
+    if (p) { $("vMeDot").style.background = $("vMeDot").style.color = cssCol(p.color); set("vMeName", p.name); }
+    if (!p) editing = false;
+    set("vJoinH", p ? "Name oder Farbe ändern" : "Mitspielen");
+    set("vJoinBtn", p ? "Speichern" : "Mitspielen");
+    show("vJoinCancel", !!p);
+    $("vJoinBtn").disabled = !p && full;
+    if (!p && full) set("vJoinErr", "Schon 8 Spieler – mehr Farben hat der Ring nicht.");
+    const inp = $("vName");
+    if (form && !inp.value && document.activeElement !== inp && !inp.dataset.touched) inp.value = p ? p.name : store.get(NAME_KEY) || (S && S.player.current !== "Unbekannt" ? S.player.current : "");
+    if (p && !editing) pickColor = p.color;
+    const taken = new Map(W.players.filter(q => !p || q.uid !== p.uid).map(q => [q.color, q.name]));
+    $$("#vColors button").forEach(b => {
+      const i = +b.dataset.c, by = taken.get(i);
+      b.disabled = by != null;
+      b.title = by != null ? `${ROU_COLORS[i][0]}: vergeben an ${by}` : ROU_COLORS[i][0];
+      b.setAttribute("aria-checked", String(i === pickColor));
+    });
+    set("vColorTxt", pickColor >= 0 ? "Farbe: " + ROU_COLORS[pickColor][0] : "Farbe: automatisch");
+  }
+  function renderPlayers(ph) {
+    const list = $("vPlayers"), n = W.players.length;
+    set("vCount", n ? `(${n}/${W.maxPlayers})` : "");
+    show("vNoPlayers", n === 0);
+    show("vGuestBtn", n < W.maxPlayers);
+    const key = JSON.stringify([W.players, ph, W.me && W.me.uid]);
+    if (list.dataset.key === key) return;
+    list.dataset.key = key; list.textContent = "";
+    W.players.forEach(p => {
+      const li = document.createElement("li");
+      if (ph === "result" && p.tally === W.top && W.top) li.className = "win";
+      const dot = document.createElement("span"); dot.className = "rdot"; dot.style.background = dot.style.color = cssCol(p.color);
+      const mid = document.createElement("div"); mid.className = "grow";
+      const nm = document.createElement("div"); nm.className = "rp-n"; nm.appendChild(document.createTextNode(p.name));
+      const tag = (t, c) => { const x = document.createElement("span"); x.className = "rtag" + (c ? " " + c : ""); x.textContent = t; nm.appendChild(x); };
+      if (W.me && p.uid === W.me.uid) tag("du", "me");
+      if (p.guest) tag("ohne Handy");
+      else if (ph === "voting" || ph === "drum") tag(p.voted ? "✓ gestimmt" : "…", p.voted ? "me" : "");
+      const meta = document.createElement("div"); meta.className = "rp-m num";
+      let m = `👑 ${p.wins} · 🧠 ${p.sense}` + (p.best ? ` · 🔥 ${p.best}` : "");
+      if (ph === "result" && p.for) { const f = byUid(p.for); if (f) m += ` · stimmte für ${f.name}`; }
+      meta.textContent = m;
+      mid.append(nm, meta);
+      const x = document.createElement("button"); x.type = "button"; x.className = "rp-x"; x.textContent = "✕";
+      x.setAttribute("aria-label", W.me && p.uid === W.me.uid ? "Runde verlassen" : p.name + " entfernen");
+      x.disabled = ph === "reveal";
+      x.onclick = () => removePlayer(p);
+      li.append(dot, mid, x);
+      list.appendChild(li);
+    });
+  }
+  function renderHist() {
+    const h = W.history, ul = $("vHist");
+    set("vHistN", h.length ? `(${h.length})` : "");
+    const key = JSON.stringify([h, own.qv, W.players.map(p => [p.uid, p.name])]);
+    if (ul.dataset.key === key) return;
+    ul.dataset.key = key; ul.textContent = "";
+    if (!h.length) { const li = document.createElement("li"); li.textContent = "Noch keine Frage aufgelöst."; ul.appendChild(li); return; }
+    h.slice().reverse().forEach(r => {
+      const li = document.createElement("li"), sp = document.createElement("span");
+      li.textContent = "Wer würde eher " + qText(r[0]);
+      const names = r.slice(3).map(u => { const p = byUid(u); return p ? p.name : "(weg)"; });
+      sp.textContent = "👑 " + names.join(" & ") + ` · ${r[2]} von ${r[1]} Stimmen` + (r[2] === r[1] && r[1] >= 2 ? " · 🤝 einstimmig" : "");
+      li.appendChild(sp); ul.appendChild(li);
+    });
+  }
+  function renderSettings() {
+    const st = W.settings;
+    if (document.activeElement !== $("vPull")) $("vPull").checked = st.pullReveal;
+    if (document.activeElement !== $("vOpen")) $("vOpen").checked = st.open;
+    $$("#vCats button").forEach(b => b.setAttribute("aria-pressed", String(!!(st.cats & (1 << +b.dataset.c)))));
+    $("vSound").checked = sound;
+    const b = document.querySelector(`#vCats button[data-c="${VQ_OWN}"]`);
+    if (b) set(b, `${VQ_CATS[VQ_OWN][0]} ${VQ_CATS[VQ_OWN][1]} (${own.qs.length})`);
+  }
+  function renderOwn() {
+    const ul = $("vOwnList");
+    ul.textContent = "";
+    own.qs.forEach(k => {
+      const li = document.createElement("li"), t = document.createElement("span");
+      t.textContent = "… " + k.text;
+      const x = document.createElement("button"); x.type = "button"; x.className = "rp-x"; x.textContent = "✕";
+      x.setAttribute("aria-label", "Frage löschen");
+      x.onclick = () => post("questions", {remove: k.id});
+      li.append(t, x); ul.appendChild(li);
+    });
+    set("vOwnN", own.qs.length ? `(${own.qs.length})` : "");
+    validateOwn();
+  }
+  const cleanOwn = () => $("vOwnIn").value.replace(/[\u0000-\u001F\u007F]/g, " ").trim().replace(/^wer würde eher\s*(…|\.\.\.)?\s*/i, "");
+  function validateOwn() {
+    const n = Array.from(cleanOwn()).length, full = own.qs.length >= own.max;
+    set("vOwnCnt", `${n}/100`);
+    $("vOwnAdd").disabled = n < 3 || n > 100 || full;
+    set("vOwnErr", full ? `Schon ${own.max} eigene Fragen. Erst eine löschen.` : n > 100 ? "Höchstens 100 Zeichen." : "");
+  }
+
+  // ----- Animation: Ring, Trommelwirbel, ankommende Stimmen, Fanfare -----
+  function loop(now) {
+    raf = 0;
+    if (!visible || document.visibilityState === "hidden" || !W) return;
+    const ph = phase(now);
+    if (ph !== lastPh) render();
+    if (ph === "drum" && allIn0) {
+      const beat = Math.floor((now - allIn0) / Math.max(90, 260 - (now - allIn0) / 30));
+      if (beat !== lastBeat) { lastBeat = beat; beep(140 + (beat % 2) * 30, 0.05, 0.07, "square"); }
+    }
+    if (ph === "reveal" || ph === "result") {
+      const a = arrivedAt(now);
+      if (a !== lastArrived) {
+        if (lastArrived >= 0 && a > lastArrived && ph === "reveal") { beep(420 + a * 70, 0.12, 0.1, "triangle"); if (navigator.vibrate) navigator.vibrate(20); }
+        lastArrived = a;
+        render();
+      }
+      if (finaleOn(now) && cheeredRound !== W.round) {
+        cheeredRound = W.round;
+        if (W.state === "reveal" || now - t0 < 4000) {
+          const p = mine(), won = p && p.tally === W.top;
+          fanfare(W.unanimous || won);
+          if (won && navigator.vibrate) navigator.vibrate([80, 60, 80, 60, 200]);
+          const T = $("vT"); T.classList.remove("win"); void T.offsetWidth; T.classList.add("win");
+        }
+        render();
+      }
+    }
+    if (ph === "drum" && now - lastRender > 250) render();
+    if (now - lastPaint >= 30) { lastPaint = now; paintSvg($("vSvg"), frame(now)); }
+    raf = requestAnimationFrame(loop);
+  }
+  function kick() {
+    if (visible && !raf) raf = requestAnimationFrame(loop);
+    if (S && S.led.effect === "vote") kickAnimation();
+  }
+  function setVisible(v) {
+    visible = v;
+    if (v) { show("vTurn", false); if (W) render(); load(); kick(); }
+  }
+
+  // ----- Aktionen -----
+  async function join() {
+    const inp = $("vName"), name = inp.value.replace(/[\u0000-\u001F\u007F]/g, "").trim();
+    if (!name) { set("vJoinErr", "Bitte einen Namen eingeben."); inp.focus(); return; }
+    if (Array.from(name).length > 24) { set("vJoinErr", "Höchstens 24 Zeichen."); return; }
+    set("vJoinErr", "");
+    unlockAudio();
+    const was = mine(), body = {id: me, name};
+    if (pickColor >= 0) body.color = pickColor;
+    const r = await post("join", body, {onError: e => set("vJoinErr", e.message)});
+    if (r && r.ok) {
+      store.set(NAME_KEY, name);
+      editing = false; delete inp.dataset.touched;
+      toast(was ? "Gespeichert" : "Du bist dabei – schau auf den Ring!");
+      if (navigator.vibrate) navigator.vibrate(40);
+      inp.blur();
+      if (!was) window.scrollTo({top: 0, behavior: "smooth"});
+    }
+  }
+  async function addGuest() {
+    const inp = $("vGuestName"), name = inp.value.replace(/[\u0000-\u001F\u007F]/g, "").trim();
+    if (!name) { set("vGuestErr", "Bitte einen Namen eingeben."); return; }
+    set("vGuestErr", "");
+    const r = await post("join", {id: newId(), name, guest: true}, {onError: e => set("vGuestErr", e.message)});
+    if (r && r.ok) { inp.value = ""; show("vGuestRow", false); toast(name + " ist dabei"); load(); }
+  }
+  async function removePlayer(p) {
+    const self = W.me && p.uid === W.me.uid;
+    const ok = await confirmDlg(self ? "Runde verlassen?" : p.name + " entfernen?", self ? "Dein Segment verschwindet vom Ring. Du kannst jederzeit wieder beitreten." : `${p.name} wird aus der Runde genommen. Stimmen für ${p.name} verfallen.`, self ? "Verlassen" : "Entfernen");
+    if (ok) post("action", {action: "remove", uid: p.uid, id: me});
+  }
+
+  function init() {
+    const svg = $("vSvg");
+    buildRing(svg);
+    ROU_COLORS.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.c = i; b.setAttribute("role", "radio"); b.setAttribute("aria-label", c[0]);
+      b.style.background = b.style.color = `rgb(${c[1]},${c[2]},${c[3]})`;
+      b.onclick = () => { pickColor = pickColor === i ? -1 : i; if (W) renderMe(mine(), W.players.length); };
+      $("vColors").appendChild(b);
+    });
+    VQ_CATS.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.dataset.c = i; b.textContent = c[0] + " " + c[1];
+      b.onclick = () => {
+        if (!W) return;
+        const m = W.settings.cats ^ (1 << i);
+        if (!(m & 0x7F)) { toast("Mindestens eine Fragenart", true); return; }
+        post("settings", {cats: m});
+      };
+      $("vCats").appendChild(b);
+    });
+    $("vPull").onchange = () => post("settings", {pullReveal: $("vPull").checked});
+    $("vOpen").onchange = () => post("settings", {open: $("vOpen").checked});
+    $("vSound").onchange = () => { sound = $("vSound").checked; store.set(SOUND_KEY, sound ? "1" : "0"); if (sound) { unlockAudio(); setTimeout(() => fanfare(false), 60); } };
+    $("vNext").onclick = nextQ;
+    $("vSkip").onclick = nextQ;
+    $("vReveal").onclick = () => { unlockAudio(); if (W) post("action", {action: "reveal", round: W.round, id: me}, {quiet: ["stale"]}); };
+    $("vWake").onclick = () => post("action", {action: "wake", id: me});
+    $("vEnd").onclick = async () => {
+      if (await confirmDlg("Spiel beenden?", "Alle Spieler, Titel und der Rückblick werden gelöscht, der Ring zeigt wieder das normale Licht. Eigene Fragen bleiben.", "Beenden")) post("action", {action: "end", confirm: true, id: me});
+    };
+    $("vLeave").onclick = () => { const p = mine(); if (p) removePlayer(p); };
+    $("vJoinBtn").onclick = join;
+    $("vName").onkeydown = e => { if (e.key === "Enter") join(); };
+    $("vName").oninput = () => { $("vName").dataset.touched = "1"; set("vJoinErr", ""); };
+    $("vEdit").onclick = () => { editing = true; const p = mine(); $("vName").value = p ? p.name : ""; pickColor = p ? p.color : -1; render(); $("vName").focus(); };
+    $("vJoinCancel").onclick = () => { editing = false; set("vJoinErr", ""); render(); };
+    $("vGuestBtn").onclick = () => { const o = $("vGuestRow").classList.contains("hidden"); show("vGuestRow", o); if (o) $("vGuestName").focus(); };
+    $("vGuestAdd").onclick = addGuest;
+    $("vGuestName").onkeydown = e => { if (e.key === "Enter") addGuest(); };
+    $("vOwnIn").oninput = validateOwn;
+    const addOwn = async () => {
+      const v = cleanOwn();
+      if (Array.from(v).length < 3) return;
+      const r = await post("questions", {add: v}, {onError: e => set("vOwnErr", e.message)});
+      if (r && r.ok) { $("vOwnIn").value = ""; validateOwn(); toast("Frage hinzugefügt"); }
+    };
+    $("vOwnAdd").onclick = addOwn;
+    $("vOwnIn").onkeydown = e => { if (e.key === "Enter" && !$("vOwnAdd").disabled) addOwn(); };
+    $("vTurn").onclick = () => show("vTurn", false);
+    $("vWheel").closest("section").addEventListener("pointerdown", unlockAudio);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") kick(); });
+    validateOwn();
+  }
+  init();
+
+  return {
+    onStatus, setVisible, summary,
+    paint(svg) { if (!W || !W.players.length) return false; paintSvg(svg, frame(performance.now())); return true; },
+    moving() { const ph = phase(performance.now()); return ph !== "off" && ph !== "asleep"; },
   };
 })();
 

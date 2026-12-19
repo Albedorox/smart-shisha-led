@@ -9,6 +9,7 @@ struct EmuRequest {
   HTTPMethod method = HTTP_GET;
   std::string path, body;
   std::map<std::string, std::string> headers;  // Kleinbuchstaben
+  std::map<std::string, std::string> params;   // Query-Parameter
 };
 struct EmuResponse {
   int code = 500;

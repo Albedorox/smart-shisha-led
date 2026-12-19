@@ -202,6 +202,17 @@ const char* duelStateName(DuelState s) {
   return "off";
 }
 
+const char* voteStateName(VoteState s) {
+  switch (s) {
+    case VoteState::Off: return "off";
+    case VoteState::Lobby: return "lobby";
+    case VoteState::Voting: return "voting";
+    case VoteState::Reveal: return "reveal";
+    case VoteState::Result: return "result";
+  }
+  return "off";
+}
+
 void handleRoot() {
   if (!requireMethod(HTTP_GET, "GET")) return;
   if (server.header("If-None-Match") == WEB_PAGE_ETAG) {
@@ -247,7 +258,8 @@ void handleStatus() {
   led["on"] = !(f.pixel == Rgb{0, 0, 0});
   led["glow"] = f.glow;
   const Effect fxNow = ctx->fx.current(now);
-  led["effect"] = fxNow != Effect::None ? effectName(fxNow) : ctx->duelOnRing ? "duel" : ctx->rouOnRing ? "roulette" : "none";
+  led["effect"] = fxNow != Effect::None ? effectName(fxNow) : ctx->duelOnRing ? "duel" : ctx->rouOnRing ? "roulette"
+                  : ctx->voteOnRing ? "vote" : "none";
 
   fillConfig(doc["config"].to<JsonObject>());
   doc["configVersion"] = ctx->cfg.version();
@@ -273,6 +285,17 @@ void handleStatus() {
   dk["state"] = duelStateName(du.state());
   dk["asleep"] = du.asleep();
   dk["side"] = du.side();
+
+  // Kurzfassung von „Wer würde eher?“; die Web-App lädt /api/vote, wenn sich vv ändert
+  const Vote& vo = ctx->vote;
+  JsonObject vk = doc["vote"].to<JsonObject>();
+  vk["vv"] = vo.version();
+  vk["state"] = voteStateName(vo.state());
+  vk["asleep"] = vo.asleep();
+  vk["players"] = vo.playerCount();
+  vk["round"] = vo.round();
+  vk["votes"] = vo.votesCast();
+  vk["voters"] = vo.voters();
 
   JsonObject ses = doc["session"].to<JsonObject>();
   ses["pullCount"] = ctx->ses.pullCount();
@@ -659,6 +682,9 @@ void handleRouletteJoin() {
   if (ctx->duel.state() != DuelState::Off && ctx->rou.state() == RouState::Off) {
     return sendError(409, "other_game", "Gerade läuft ein Wolken-Duell. Erst das Duell beenden.");
   }
+  if (ctx->vote.state() != VoteState::Off && ctx->rou.state() == RouState::Off) {
+    return sendError(409, "other_game", "Gerade läuft „Wer würde eher?“. Erst dieses Spiel beenden.");
+  }
   const RouErr e = ctx->rou.join(millis(), id, idLen, name, nameLen, guest, color);
   if (e != RouErr::None) return sendRouError(e, "color");
   sendRoulette();
@@ -894,6 +920,9 @@ void handleDuelAction() {
     if (ctx->rou.state() != RouState::Off) {
       return sendError(409, "other_game", "Gerade läuft das Shisha-Roulette. Erst das Roulette beenden.");
     }
+    if (ctx->vote.state() != VoteState::Off) {
+      return sendError(409, "other_game", "Gerade läuft „Wer würde eher?“. Erst dieses Spiel beenden.");
+    }
     e = d.start(now, a, aLen, b, bLen, colorA, colorB, rounds);
   } else if (!strcmp(action, "rematch")) {
     e = d.rematch(now);
@@ -910,6 +939,306 @@ void handleDuelAction() {
   }
   if (e != DuelErr::None) return sendDuelError(e);
   sendDuel();
+}
+
+// ---- Wer würde eher? (ab FW 0.9.0) --------------------------------------------
+
+void sendVoteError(VoteErr e, const char* field = nullptr) {
+  switch (e) {
+    case VoteErr::InvalidId: return sendError(400, "invalid_id", "Ungültige Spieler-ID.", "id");
+    case VoteErr::InvalidName:
+      return sendError(400, "invalid_name", "Bitte einen Namen mit 1 bis 24 Zeichen eingeben, ohne Steuerzeichen.",
+                       "name");
+    case VoteErr::NameTaken: return sendError(409, "name_taken", "Diesen Namen hat schon jemand in der Runde.", "name");
+    case VoteErr::Full: return sendError(409, "full", "Schon 8 Spieler – mehr Farben hat der Ring nicht.");
+    case VoteErr::ColorTaken: return sendError(409, "color_taken", "Die Farbe hat schon jemand.", "color");
+    case VoteErr::OutOfRange: return sendError(400, "out_of_range", "Wert außerhalb des Bereichs.", field);
+    case VoteErr::Busy: return sendError(409, "busy", "Die Auflösung läuft gerade – gleich noch mal versuchen.");
+    case VoteErr::TooFew:
+      return sendError(409, "too_few_players", "Es braucht mindestens 3 Spieler, davon 2 mit eigenem Handy.");
+    case VoteErr::NotPlayer: return sendError(409, "not_player", "Erst mitspielen, dann abstimmen.");
+    case VoteErr::Guest: return sendError(409, "guest", "Spieler ohne Handy stimmen nicht ab.");
+    case VoteErr::NotVoting: return sendError(409, "not_voting", "Gerade ist keine Frage offen.");
+    case VoteErr::FewVotes: return sendError(409, "few_votes", "Zum Auflösen braucht es mindestens 2 Stimmen.");
+    case VoteErr::Stale: return sendError(409, "stale", "Die Runde ist schon weiter.");
+    case VoteErr::InvalidQuestion:
+      return sendError(400, "invalid_question", "Frage: 3 bis 100 Zeichen, ohne Zeilenumbrüche.", field ? field : "add");
+    case VoteErr::QuestionsFull: return sendError(409, "questions_full", "Schon 15 eigene Fragen. Erst eine löschen.");
+    case VoteErr::EmptyPatch: return sendError(400, "empty_patch", "Keine änderbaren Felder übergeben.");
+    case VoteErr::None: break;
+  }
+  sendError(500, "internal_error", "Unerwarteter Zustand.");
+}
+
+const char* voteByName(VoteBy b) { return b == VoteBy::Pull ? "pull" : b == VoteBy::Auto ? "auto" : "button"; }
+
+// Voller Zustand. me = geheime ID des fragenden Handys (aus ?id=…): nur dafür die eigene Stimme.
+// Wer wen gewählt hat, steht nie drin, außer nach der Auflösung mit „offen auflösen“.
+void sendVote(const char* me) {
+  const Vote& v = ctx->vote;
+  const uint32_t now = millis();
+  const VoteState st = v.state();
+  const bool shown = st == VoteState::Reveal || st == VoteState::Result;
+  JsonDocument doc;
+  doc["ok"] = true;
+  doc["vv"] = v.version();
+  doc["state"] = voteStateName(st);
+  doc["asleep"] = v.asleep();
+  doc["sleepInMs"] = v.sleepInMs(now);
+  doc["stateMs"] = v.stateElapsed(now);
+  doc["round"] = v.round();
+  doc["q"] = v.question();
+  doc["maxPlayers"] = app::VOTE_MAX_PLAYERS;
+  doc["voters"] = v.voters();
+  doc["votes"] = v.votesCast();
+  doc["allIn"] = v.allIn();
+  doc["autoInMs"] = v.autoInMs(now);
+  doc["autoMs"] = app::VOTE_AUTO_MS;
+  doc["leadMs"] = app::VOTE_LEAD_MS;
+  doc["stepMs"] = app::VOTE_STEP_MS;
+  doc["finaleMs"] = app::VOTE_FINALE_MS;
+  doc["by"] = voteByName(v.revealBy());
+  doc["top"] = shown ? v.top() : 0;
+  doc["unanimous"] = shown && v.unanimous();
+  doc["unanimousCount"] = v.unanimousCount();
+  const int mi = me ? v.findById(me) : -1;
+  if (mi >= 0) {
+    JsonObject m = doc["me"].to<JsonObject>();
+    m["uid"] = v.player(mi).uid;
+    const int8_t mv = v.player(mi).vote;
+    if (mv >= 0) m["vote"] = v.player(mv).uid; else m["vote"] = nullptr;
+  } else {
+    doc["me"] = nullptr;
+  }
+  JsonArray ps = doc["players"].to<JsonArray>();
+  for (uint8_t i = 0; i < v.playerCount(); i++) {
+    const VotePlayer& p = v.player(i);
+    uint8_t first, count;
+    v.segment(i, &first, &count);
+    JsonObject j = ps.add<JsonObject>();
+    j["uid"] = p.uid;
+    j["name"] = p.name;
+    j["color"] = p.color;
+    j["guest"] = p.guest;
+    j["voted"] = p.vote >= 0;
+    j["first"] = first;
+    j["count"] = count;
+    j["wins"] = p.wins;
+    j["sense"] = p.sense;
+    j["streak"] = p.streak;
+    j["best"] = p.best;
+    j["tally"] = shown ? v.tally(i) : 0;
+    if (st == VoteState::Result && v.settings().open && p.vote >= 0) j["for"] = v.player(p.vote).uid;
+  }
+  JsonArray ord = doc["order"].to<JsonArray>();
+  for (uint8_t k = 0; shown && k < v.orderLen(); k++) ord.add(v.player(v.order(k)).uid);
+  // Rückblick kompakt: [Frage, Stimmen, Stimmen der Sieger, uid…]
+  JsonArray hs = doc["history"].to<JsonArray>();
+  for (uint8_t i = 0; i < v.historyLen(); i++) {
+    const VoteRound& r = v.history(i);
+    JsonArray a = hs.add<JsonArray>();
+    a.add(r.q);
+    a.add(r.votes);
+    a.add(r.top);
+    for (uint8_t w = 0; w < 3 && r.win[w]; w++) a.add(r.win[w]);
+  }
+  JsonObject se = doc["settings"].to<JsonObject>();
+  se["pullReveal"] = v.settings().pullReveal;
+  se["open"] = v.settings().open;
+  se["cats"] = v.settings().cats;
+  doc["qv"] = v.questionsVersion();
+  doc["qCount"] = v.questionCount();
+  sendJson(200, doc);
+}
+
+void sendVoteQuestions() {
+  const Vote& v = ctx->vote;
+  JsonDocument doc;
+  doc["ok"] = true;
+  doc["qv"] = v.questionsVersion();
+  doc["max"] = app::VOTE_MAX_QUESTIONS;
+  doc["base"] = app::VOTE_OWN_BASE;
+  JsonArray arr = doc["questions"].to<JsonArray>();
+  for (uint8_t i = 0; i < v.questionCount(); i++) {
+    JsonObject c = arr.add<JsonObject>();
+    c["id"] = v.ownQuestion(i).id;
+    c["text"] = v.ownQuestion(i).text;
+  }
+  sendJson(200, doc);
+}
+
+// Geheime ID aus einem Text; nullptr, wenn nicht 8 Zeichen
+const char* voteMeId(const char* id, size_t len, char* buf) {
+  if (!id || len != app::ROU_ID_LEN) return nullptr;
+  memcpy(buf, id, len);
+  buf[len] = '\0';
+  return buf;
+}
+
+void handleVote() {
+  if (!requireMethod(HTTP_GET, "GET")) return;
+  const String id = server.arg("id");
+  char buf[app::ROU_ID_LEN + 1];
+  sendVote(voteMeId(id.c_str(), id.length(), buf));
+}
+
+// {"id": "k3j9x0ab", "name": "Mia", "guest": false, "color": 5}
+void handleVoteJoin() {
+  JsonDocument doc;
+  if (!readBody(doc)) return;
+  const char *id = nullptr, *name = nullptr;
+  size_t idLen = 0, nameLen = 0;
+  bool guest = false;
+  int32_t color = -1;
+  for (JsonPair kv : doc.as<JsonObject>()) {
+    const char* k = kv.key().c_str();
+    JsonVariant v = kv.value();
+    if (!strcmp(k, "id")) {
+      if (!readStr(v, k, &id, &idLen)) return;
+    } else if (!strcmp(k, "name")) {
+      if (!readStr(v, k, &name, &nameLen)) return;
+    } else if (!strcmp(k, "guest")) {
+      if (!readBool(v, k, &guest)) return;
+    } else if (!strcmp(k, "color")) {
+      if (!readInt(v, k, &color)) return;
+    } else {
+      return sendError(400, "unknown_field", "Unbekanntes Feld.", k);
+    }
+  }
+  if (!id) return sendError(400, "invalid_id", "Spieler-ID fehlt.", "id");
+  if (!name) return sendError(400, "invalid_name", "Name fehlt.", "name");
+  if (ctx->vote.state() == VoteState::Off) {
+    if (ctx->rou.state() != RouState::Off) {
+      return sendError(409, "other_game", "Gerade läuft das Shisha-Roulette. Erst das Roulette beenden.");
+    }
+    if (ctx->duel.state() != DuelState::Off) {
+      return sendError(409, "other_game", "Gerade läuft ein Wolken-Duell. Erst das Duell beenden.");
+    }
+  }
+  const VoteErr e = ctx->vote.join(millis(), id, idLen, name, nameLen, guest, color);
+  if (e != VoteErr::None) return sendVoteError(e, "color");
+  char buf[app::ROU_ID_LEN + 1];
+  sendVote(guest ? nullptr : voteMeId(id, idLen, buf));
+}
+
+// {"action": "next" (q, round) | "vote" (id, for, round) | "reveal" (round) | "remove" (uid) | "wake" | "end" (confirm)}
+void handleVoteAction() {
+  JsonDocument doc;
+  if (!readBody(doc)) return;
+  const char *action = nullptr, *id = nullptr;
+  size_t actionLen = 0, idLen = 0;
+  bool hasRound = false, hasQ = false, hasFor = false, hasUid = false, confirm = false;
+  uint32_t round = 0;
+  int32_t q = 0, forUid = 0, uid = 0;
+  for (JsonPair kv : doc.as<JsonObject>()) {
+    const char* k = kv.key().c_str();
+    JsonVariant v = kv.value();
+    if (!strcmp(k, "action")) {
+      if (!readStr(v, k, &action, &actionLen)) return;
+    } else if (!strcmp(k, "id")) {
+      if (!readStr(v, k, &id, &idLen)) return;
+    } else if (!strcmp(k, "round")) {
+      if (!v.is<uint32_t>()) return sendError(400, "invalid_type", "Ganze Zahl ≥ 0 erwartet.", k);
+      round = v.as<uint32_t>();
+      hasRound = true;
+    } else if (!strcmp(k, "q")) {
+      if (!readInt(v, k, &q)) return;
+      hasQ = true;
+    } else if (!strcmp(k, "for")) {
+      if (!readInt(v, k, &forUid)) return;
+      hasFor = true;
+    } else if (!strcmp(k, "uid")) {
+      if (!readInt(v, k, &uid)) return;
+      hasUid = true;
+    } else if (!strcmp(k, "confirm")) {
+      if (!readBool(v, k, &confirm)) return;
+    } else {
+      return sendError(400, "unknown_field", "Unbekanntes Feld.", k);
+    }
+  }
+  if (!action) return sendError(400, "invalid_type", "Aktion fehlt.", "action");
+  const uint32_t now = millis();
+  Vote& vt = ctx->vote;
+  VoteErr e = VoteErr::None;
+  const bool needsRound = !strcmp(action, "next") || !strcmp(action, "vote") || !strcmp(action, "reveal");
+  if (needsRound && !hasRound) return sendError(400, "invalid_type", "Rundennummer „round“ fehlt.", "round");
+  if (!strcmp(action, "next")) {
+    if (!hasQ || q < 0 || q > app::VOTE_Q_MAX) return sendError(400, "out_of_range", "Fragennummer „q“ 0 bis 1999.", "q");
+    e = vt.next(now, round, (uint16_t)q);
+  } else if (!strcmp(action, "vote")) {
+    if (!hasFor || forUid < 1 || forUid > 255) return sendError(400, "out_of_range", "Wen wählst du? („for“ fehlt)", "for");
+    e = vt.vote(now, id, idLen, (uint8_t)forUid, round);
+  } else if (!strcmp(action, "reveal")) {
+    e = vt.reveal(now, round, VoteBy::Button);
+  } else if (!strcmp(action, "remove")) {
+    if (!hasUid || uid < 1 || uid > 255) return sendError(400, "out_of_range", "Spieler „uid“ fehlt.", "uid");
+    e = vt.remove(now, (uint8_t)uid);
+  } else if (!strcmp(action, "wake")) {
+    vt.wake(now);
+  } else if (!strcmp(action, "end")) {
+    if (!confirm) return sendError(400, "confirmation_required", "Bestätigung fehlt ({\"confirm\": true}).", "confirm");
+    vt.end();
+  } else {
+    return sendError(400, "out_of_range", "Unbekannte Aktion.", "action");
+  }
+  if (e != VoteErr::None) return sendVoteError(e, "for");
+  char buf[app::ROU_ID_LEN + 1];
+  sendVote(voteMeId(id, idLen, buf));
+}
+
+// Teil-Update: {"pullReveal": true, "open": false, "cats": 127}
+void handleVoteSettings() {
+  JsonDocument doc;
+  if (!readBody(doc)) return;
+  VoteSettingsPatch p;
+  for (JsonPair kv : doc.as<JsonObject>()) {
+    const char* k = kv.key().c_str();
+    JsonVariant v = kv.value();
+    if (!strcmp(k, "pullReveal")) {
+      if (!readBool(v, k, &p.pullReveal)) return;
+      p.hasPullReveal = true;
+    } else if (!strcmp(k, "open")) {
+      if (!readBool(v, k, &p.open)) return;
+      p.hasOpen = true;
+    } else if (!strcmp(k, "cats")) {
+      if (!readInt(v, k, &p.cats)) return;
+      p.hasCats = true;
+    } else {
+      return sendError(400, "unknown_field", "Unbekanntes Feld.", k);
+    }
+  }
+  const VoteErr e = ctx->vote.applySettings(millis(), p);
+  if (e == VoteErr::OutOfRange) return sendError(400, "out_of_range", "Mindestens eine Fragenart.", "cats");
+  if (e != VoteErr::None) return sendVoteError(e);
+  sendVote(nullptr);
+}
+
+// GET: eigene Fragen. POST {"add": "Text"} oder {"remove": 3}.
+void handleVoteQuestions() {
+  if (server.method() == HTTP_GET) {
+    if (!requireMethod(HTTP_GET, "GET, POST")) return;
+    return sendVoteQuestions();
+  }
+  JsonDocument doc;
+  if (!readBody(doc, "GET, POST")) return;
+  JsonObject obj = doc.as<JsonObject>();
+  if (obj.size() != 1) return sendError(400, "validation_failed", "Genau eines von „add“ oder „remove“ angeben.");
+  JsonPair kv = *obj.begin();
+  const char* k = kv.key().c_str();
+  JsonVariant v = kv.value();
+  if (!strcmp(k, "add")) {
+    const char* text = nullptr;
+    size_t len = 0;
+    if (!readStr(v, k, &text, &len)) return;
+    const VoteErr e = ctx->vote.addQuestion(millis(), text, len);
+    if (e != VoteErr::None) return sendVoteError(e);
+  } else if (!strcmp(k, "remove")) {
+    if (!v.is<uint16_t>()) return sendError(400, "invalid_type", "Fragen-ID erwartet.", k);
+    ctx->vote.removeQuestion(millis(), v.as<uint16_t>());
+  } else {
+    return sendError(400, "unknown_field", "Unbekanntes Feld.", k);
+  }
+  sendVoteQuestions();
 }
 
 }  // namespace
@@ -940,6 +1269,11 @@ void webBegin(WebContext* c) {
   server.on("/api/roulette/cards", HTTP_ANY, handleRouletteCards);
   server.on("/api/duel", HTTP_ANY, handleDuel);
   server.on("/api/duel/action", HTTP_ANY, handleDuelAction);
+  server.on("/api/vote", HTTP_ANY, handleVote);
+  server.on("/api/vote/join", HTTP_ANY, handleVoteJoin);
+  server.on("/api/vote/action", HTTP_ANY, handleVoteAction);
+  server.on("/api/vote/settings", HTTP_ANY, handleVoteSettings);
+  server.on("/api/vote/questions", HTTP_ANY, handleVoteQuestions);
   server.onNotFound([] { sendError(404, "not_found", "Pfad unbekannt."); });
   server.begin();
 }

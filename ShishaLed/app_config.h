@@ -6,7 +6,7 @@
 
 namespace app {
 
-constexpr const char* FW_VERSION  = "0.8.0";
+constexpr const char* FW_VERSION  = "0.9.0";
 constexpr const char* DEVICE_NAME = "Smart Shisha LED-Untersetzer";
 constexpr const char* AP_SSID     = "ShishaLed";  // offenes WLAN (Nutzer 2026-10-25, statt 06: Shisha-LED-Control)
 // Optionales WLAN-Passwort (WPA2). Leer = offenes Netz wie entschieden; sonst 8 bis 63 Zeichen,
@@ -125,6 +125,24 @@ constexpr uint32_t DUEL_SLEEP_MS        = 15UL * 60UL * 1000UL;
 // Der LIS2DW12 meldet das Zugende etwas zu spät (Pegel gleitend über 0,5 s). Grob ausgeglichen,
 // am echten Untersetzer nachmessen; beide Spieler betrifft es gleich.
 constexpr uint32_t DUEL_ACCEL_END_LAG_MS = 250;
+
+// Wer würde eher? (FW 0.9.0, vote.h): alle stimmen geheim am Handy ab, der Ring löst auf
+constexpr uint8_t  VOTE_MAX_PLAYERS     = 8;     // Farben wie beim Roulette
+constexpr uint8_t  VOTE_MIN_PLAYERS     = 3;     // zur Wahl stehen mindestens 3 (auch ohne Handy)
+constexpr uint8_t  VOTE_MIN_VOTERS      = 2;     // mindestens 2 Stimmen zum Auflösen
+constexpr uint32_t VOTE_LEAD_MS         = 1200;  // Auflösung: Ring dunkel, Spannung
+constexpr uint32_t VOTE_STEP_MS         = 700;   // … dann je Stimme ein Schritt
+constexpr uint32_t VOTE_FINALE_MS       = 1800;  // … Sieger blinkt, danach Ergebnis
+constexpr uint32_t VOTE_AUTO_MS         = 6000;  // alle haben abgestimmt: so lange Trommelwirbel, dann Auflösung
+constexpr uint32_t VOTE_SLEEP_MS        = 15UL * 60UL * 1000UL;
+constexpr uint8_t  VOTE_HISTORY         = 40;    // Rückblick: so viele Fragen merkt sich der Untersetzer
+constexpr uint16_t VOTE_OWN_BASE        = 1000;  // Fragennummer: < 1000 Katalog der Web-App, ab 1000 eigene
+constexpr uint16_t VOTE_Q_MAX           = 1999;
+constexpr uint16_t VOTE_DEFAULT_CATS    = 0x007F;  // Fragenarten (Bits, Bedeutung in der Web-App): alle 7
+constexpr uint8_t  VOTE_MAX_QUESTIONS   = 15;    // eigene Fragen
+constexpr uint8_t  VOTE_Q_MIN_CODEPOINTS = 3;
+constexpr uint8_t  VOTE_Q_MAX_CODEPOINTS = 100;
+constexpr size_t   VOTE_Q_BUF           = VOTE_Q_MAX_CODEPOINTS * 4 + 1;
 
 // Konfiguration: Standardwerte und Bereiche (01 §9, D-09)
 constexpr uint16_t DEFAULT_YELLOW_MS  = 3000;
