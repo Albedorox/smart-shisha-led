@@ -123,6 +123,7 @@ Zentrale Statusabfrage, Polling standardmäßig alle 250 ms (nur solange die Sei
   "player": { "current": "Alex" },
   "roulette": { "rv": 41, "state": "ready", "asleep": false, "players": 3, "seq": 6, "winner": null },
   "duel": { "dv": 12, "state": "ready", "asleep": false, "side": 1 },
+  "vote": { "vv": 7, "state": "voting", "asleep": false, "players": 4, "round": 3, "votes": 2, "voters": 3 },
   "session": {
     "pullCount": 12,
     "lbVersion": 9,
@@ -166,9 +167,10 @@ Feldregeln:
 | `sensor.accel.flat` | `false`, wenn der Sensor stark geneigt sitzt (weniger als 85 % der Schwerkraft auf der Hochachse des Chips) |
 | `sensor.accel.rebases` | wie oft ein Dauerpegel (über 60 s) als neue Ruhe übernommen wurde |
 | `sensor.accel.i2cErrors`, `fifoOverruns` | Zähler seit dem Start, für die Fehlersuche |
-| `led.effect` | `none` \| `boot` \| `record` (laufender Lichteffekt, 04 §6.6; seit FW 0.5.0) \| `roulette` (seit FW 0.7.0: der Ring zeigt gerade das Shisha-Roulette, §7c) \| `duel` (seit FW 0.8.0: Wolken-Duell, §7d) |
+| `led.effect` | `none` \| `boot` \| `record` (laufender Lichteffekt, 04 §6.6; seit FW 0.5.0) \| `roulette` (seit FW 0.7.0: der Ring zeigt gerade das Shisha-Roulette, §7c) \| `duel` (seit FW 0.8.0: Wolken-Duell, §7d) \| `vote` (seit FW 0.9.0: Wer würde eher?, §7e) |
 | `roulette` | Kurzfassung des Shisha-Roulettes (seit FW 0.7.0, §7c): `rv` Änderungszähler, `state` `off` \| `ready` \| `spinning` \| `result`, `asleep`, `players` (Anzahl), `seq` letzte Runde, `winner` Spieler-ID während `spinning`/`result`, sonst `null`. Ändert sich `rv`, lädt der Client `GET /api/roulette` |
 | `duel` | Kurzfassung des Wolken-Duells (seit FW 0.8.0, §7d): `dv` Änderungszähler, `state` `off` \| `ready` \| `pulling` \| `scored` \| `over`, `asleep`, `side` (0 = links/A, 1 = rechts/B, wer dran ist). Ändert sich `dv`, lädt der Client `GET /api/duel` |
+| `vote` | Kurzfassung von „Wer würde eher?“ (seit FW 0.9.0, §7e): `vv` Änderungszähler, `state` `off` \| `lobby` \| `voting` \| `reveal` \| `result`, `asleep`, `players`, `round`, `votes` (abgegeben), `voters` (Spieler mit Handy). Ändert sich `vv`, lädt der Client `GET /api/vote?id=…` |
 | `session.lastPull` | `null`, wenn noch kein Zug abgeschlossen. Seit FW 0.5.0 zusätzlich `seq` (Zugnummer) und `record` (`true`, wenn dieser Zug Platz 1 übernommen und einen früheren Bestwert geschlagen hat; der erste Zug einer Sitzung zählt nicht) |
 | `system.clients` | Anzahl verbundener WLAN-Stationen laut WLAN-Treiber; nur aufnehmen, wenn in B3 zuverlässig verfügbar, sonst Feld weglassen (WEB-08) |
 
@@ -501,6 +503,24 @@ Roulette und Duell schließen sich aus: `start` bei laufendem Roulette und ein n
 | `{"action": "end", "confirm": true}` | Duell beenden |
 
 Fehler: 400 `invalid_name`, `out_of_range`, `confirmation_required`; 409 `name_taken`, `color_taken`, `not_over`, `no_duel`, `stale`, `other_game`. Antwort sonst wie `GET /api/duel`.
+
+## 7e. Wer würde eher? (ab FW 0.9.0)
+
+Gruppenspiel für 3 bis 8 Personen (mindestens 2 mit eigenem Handy). Jede Person hat eine Farbe und ein Segment am Ring (Palette wie beim Roulette). Spieler ohne Handy (`guest`) stehen zur Wahl, stimmen aber nicht ab. Die Fragen stehen in der Web-App (Katalog, Index = Fragennummer `q` < 1000, nur hinten anhängen) bzw. als eigene Fragen im Untersetzer (`q` = 1000 + id). Das Handy, das „Nächste Frage“ drückt, wählt `q`.
+
+Ablauf: `lobby` → `voting` → `reveal` → `result` → `voting` … Beim Abstimmen zeigt der Ring nur, **wer** gestimmt hat. Haben alle mit Handy gestimmt (`allIn`), läuft ein Trommelwirbel; ein Zugbeginn (Einstellung `pullReveal`) oder `reveal` löst sofort auf, sonst nach `autoMs` (6 s). Auflösung: `leadMs` dunkel, dann je Stimme `stepMs` (Reihenfolge `order` gemischt), dann `finaleMs` Sieger blinkt. Blöcke am Ring nach Stimmenanteil. Wertung beim Start der Auflösung: `wins` (meiste Stimmen, bei Gleichstand alle), `sense` (für einen Sieger gestimmt), `streak`/`best` (Serie), `unanimousCount`. Kein Wert hängt vom Ziehen ab. 15 min ohne Aktion → `asleep`.
+
+Geheimhaltung: Spieler sind öffentlich nur über `uid` (1 … 255) bekannt. Die geheime 8-Zeichen-ID (dieselbe wie beim Roulette) braucht man zum Abstimmen; `GET /api/vote?id=…` liefert damit unter `me` die eigene `uid` und Stimme. Wer wen gewählt hat (`players[].for`), steht nur im Zustand `result` und nur mit Einstellung `open`.
+
+| Endpunkt | Inhalt |
+|---|---|
+| `GET /api/vote[?id=…]` | voller Zustand: `vv`, `state`, `asleep`, `sleepInMs`, `stateMs`, `round`, `q`, `voters`, `votes`, `allIn`, `autoInMs`, `autoMs`, `leadMs`, `stepMs`, `finaleMs`, `by` (`button`\|`pull`\|`auto`), `top`, `unanimous`, `unanimousCount`, `me`, `players[]` (`uid`, `name`, `color`, `guest`, `voted`, `first`, `count`, `wins`, `sense`, `streak`, `best`, `tally`, ggf. `for`), `order[]` (uid je Stimme), `history[]` (`[q, Stimmen, Stimmen der Sieger, uid…]`, letzte 40), `settings` (`pullReveal`, `open`, `cats`), `qv`, `qCount` |
+| `POST /api/vote/join` | `{"id", "name", "guest"?, "color"?}` wie beim Roulette; 409 `other_game`, solange Roulette oder Duell laufen (und umgekehrt) |
+| `POST /api/vote/action` | `next` (`q`, `round`), `vote` (`id`, `for` = uid, `round`), `reveal` (`round`), `remove` (`uid`), `wake`, `end` (`confirm: true`). Optional `id`, damit die Antwort `me` enthält. `round` schützt gegen Doppeldruck (409 `stale`) |
+| `POST /api/vote/settings` | Teil-Update `pullReveal`, `open`, `cats` (Bits der Fragenarten, ≥ 1) |
+| `GET/POST /api/vote/questions` | eigene Fragen: `{"add": "Text"}` (3 … 100 Zeichen, höchstens 15) oder `{"remove": id}` |
+
+Fehler: `too_few_players`, `not_player`, `guest`, `not_voting`, `few_votes`, `busy` (während der Auflösung kein Beitritt/Entfernen/keine neue Frage), `stale`, `invalid_question`, `questions_full`.
 
 ## 8. Polling-Strategie des Clients
 
