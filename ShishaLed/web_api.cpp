@@ -213,6 +213,19 @@ const char* voteStateName(VoteState s) {
   return "off";
 }
 
+const char* feelStateName(FeelState s) {
+  switch (s) {
+    case FeelState::Off: return "off";
+    case FeelState::Lobby: return "lobby";
+    case FeelState::Guess: return "guess";
+    case FeelState::Locked: return "locked";
+    case FeelState::Reveal: return "reveal";
+    case FeelState::Result: return "result";
+    case FeelState::Over: return "over";
+  }
+  return "off";
+}
+
 void handleRoot() {
   if (!requireMethod(HTTP_GET, "GET")) return;
   if (server.header("If-None-Match") == WEB_PAGE_ETAG) {
@@ -259,7 +272,7 @@ void handleStatus() {
   led["glow"] = f.glow;
   const Effect fxNow = ctx->fx.current(now);
   led["effect"] = fxNow != Effect::None ? effectName(fxNow) : ctx->duelOnRing ? "duel" : ctx->rouOnRing ? "roulette"
-                  : ctx->voteOnRing ? "vote" : "none";
+                  : ctx->voteOnRing ? "vote" : ctx->feelOnRing ? "feel" : "none";
 
   fillConfig(doc["config"].to<JsonObject>());
   doc["configVersion"] = ctx->cfg.version();
@@ -296,6 +309,16 @@ void handleStatus() {
   vk["round"] = vo.round();
   vk["votes"] = vo.votesCast();
   vk["voters"] = vo.voters();
+
+  // Kurzfassung von „Bauchgefühl“; die Web-App lädt /api/feel, wenn sich fv ändert
+  const Feel& fe = ctx->feel;
+  JsonObject fk = doc["feel"].to<JsonObject>();
+  fk["fv"] = fe.version();
+  fk["state"] = feelStateName(fe.state());
+  fk["asleep"] = fe.asleep();
+  fk["players"] = fe.playerCount();
+  fk["round"] = fe.round();
+  if (fe.seerIndex() >= 0) fk["seer"] = fe.player((uint8_t)fe.seerIndex()).uid; else fk["seer"] = nullptr;
 
   JsonObject ses = doc["session"].to<JsonObject>();
   ses["pullCount"] = ctx->ses.pullCount();
@@ -685,6 +708,9 @@ void handleRouletteJoin() {
   if (ctx->vote.state() != VoteState::Off && ctx->rou.state() == RouState::Off) {
     return sendError(409, "other_game", "Gerade läuft „Wer würde eher?“. Erst dieses Spiel beenden.");
   }
+  if (ctx->feel.state() != FeelState::Off && ctx->rou.state() == RouState::Off) {
+    return sendError(409, "other_game", "Gerade läuft „Bauchgefühl“. Erst dieses Spiel beenden.");
+  }
   const RouErr e = ctx->rou.join(millis(), id, idLen, name, nameLen, guest, color);
   if (e != RouErr::None) return sendRouError(e, "color");
   sendRoulette();
@@ -923,6 +949,9 @@ void handleDuelAction() {
     if (ctx->vote.state() != VoteState::Off) {
       return sendError(409, "other_game", "Gerade läuft „Wer würde eher?“. Erst dieses Spiel beenden.");
     }
+    if (ctx->feel.state() != FeelState::Off) {
+      return sendError(409, "other_game", "Gerade läuft „Bauchgefühl“. Erst dieses Spiel beenden.");
+    }
     e = d.start(now, a, aLen, b, bLen, colorA, colorB, rounds);
   } else if (!strcmp(action, "rematch")) {
     e = d.rematch(now);
@@ -1114,6 +1143,9 @@ void handleVoteJoin() {
     if (ctx->duel.state() != DuelState::Off) {
       return sendError(409, "other_game", "Gerade läuft ein Wolken-Duell. Erst das Duell beenden.");
     }
+    if (ctx->feel.state() != FeelState::Off) {
+      return sendError(409, "other_game", "Gerade läuft „Bauchgefühl“. Erst dieses Spiel beenden.");
+    }
   }
   const VoteErr e = ctx->vote.join(millis(), id, idLen, name, nameLen, guest, color);
   if (e != VoteErr::None) return sendVoteError(e, "color");
@@ -1241,6 +1273,357 @@ void handleVoteQuestions() {
   sendVoteQuestions();
 }
 
+// ---- Bauchgefühl (ab FW 0.10.0) -----------------------------------------------
+
+void sendFeelError(FeelErr e, const char* field = nullptr) {
+  switch (e) {
+    case FeelErr::InvalidId: return sendError(400, "invalid_id", "Ungültige Spieler-ID.", "id");
+    case FeelErr::InvalidName:
+      return sendError(400, "invalid_name", "Bitte einen Namen mit 1 bis 24 Zeichen eingeben, ohne Steuerzeichen.",
+                       "name");
+    case FeelErr::NameTaken: return sendError(409, "name_taken", "Diesen Namen hat schon jemand in der Runde.", "name");
+    case FeelErr::Full: return sendError(409, "full", "Schon 8 Spieler – mehr Farben hat der Ring nicht.");
+    case FeelErr::ColorTaken: return sendError(409, "color_taken", "Die Farbe hat schon jemand.", "color");
+    case FeelErr::OutOfRange: return sendError(400, "out_of_range", "Wert außerhalb des Bereichs.", field);
+    case FeelErr::Busy: return sendError(409, "busy", "Gerade nicht möglich – erst die Runde zu Ende spielen.");
+    case FeelErr::TooFew:
+      return sendError(409, "too_few_players",
+                       ctx->feel.settings().teams ? "Im Team-Modus braucht jedes Team mindestens 2 Leute."
+                                                  : "Es braucht mindestens 2 Spieler mit eigenem Handy.");
+    case FeelErr::NotPlayer: return sendError(409, "not_player", "Erst mitspielen.");
+    case FeelErr::Psychic: return sendError(409, "psychic", "Du bist Hellseher – du gibst nur den Hinweis.");
+    case FeelErr::NotPsychic: return sendError(409, "not_psychic", "Das darf nur der Hellseher.");
+    case FeelErr::WrongTeam: return sendError(409, "wrong_team", "Das macht gerade das andere Team.");
+    case FeelErr::WrongState: return sendError(409, "wrong_state", "Gerade nicht möglich.");
+    case FeelErr::NoSide: return sendError(409, "no_side", "Das andere Team tippt noch: links oder rechts?");
+    case FeelErr::Stale: return sendError(409, "stale", "Die Runde ist schon weiter.");
+    case FeelErr::InvalidCard:
+      return sendError(400, "invalid_card", "Karte: zwei Begriffe mit je 1 bis 30 Zeichen.", field ? field : "add");
+    case FeelErr::CardsFull: return sendError(409, "cards_full", "Schon 15 eigene Karten. Erst eine löschen.");
+    case FeelErr::InvalidClue: return sendError(400, "invalid_clue", "Hinweis: höchstens 40 Zeichen.", "text");
+    case FeelErr::EmptyPatch: return sendError(400, "empty_patch", "Keine änderbaren Felder übergeben.");
+    case FeelErr::None: break;
+  }
+  sendError(500, "internal_error", "Unerwarteter Zustand.");
+}
+
+const char* feelByName(FeelBy b) { return b == FeelBy::Pull ? "pull" : b == FeelBy::Auto ? "auto" : "button"; }
+
+// Voller Zustand. me = geheime ID des fragenden Handys (aus ?id=…). Das Ziel steht nur für den
+// Hellseher drin, bis aufgelöst ist.
+void sendFeel(const char* me) {
+  const Feel& f = ctx->feel;
+  const uint32_t now = millis();
+  const FeelState st = f.state();
+  const bool shown = st == FeelState::Reveal || st == FeelState::Result || st == FeelState::Over;
+  const bool inRound = st == FeelState::Guess || st == FeelState::Locked || shown;
+  JsonDocument doc;
+  doc["ok"] = true;
+  doc["fv"] = f.version();
+  doc["state"] = feelStateName(st);
+  doc["asleep"] = f.asleep();
+  doc["sleepInMs"] = f.sleepInMs(now);
+  doc["stateMs"] = f.stateElapsed(now);
+  doc["round"] = f.round();
+  doc["turn"] = f.turn();
+  doc["partie"] = f.partie();
+  doc["q"] = f.question();
+  doc["maxPlayers"] = app::FEEL_MAX_PLAYERS;
+  doc["enough"] = f.enough();
+  const int si = f.seerIndex();
+  if (si >= 0 && inRound) doc["seer"] = f.player((uint8_t)si).uid; else doc["seer"] = nullptr;
+  doc["seerTeam"] = f.seerTeam();
+  doc["pos"] = f.pos();
+  doc["mover"] = f.mover();
+  doc["clue"] = f.clueText();
+  if (f.sideTip() >= 0) doc["side"] = f.sideTip(); else doc["side"] = nullptr;
+  doc["sideBy"] = f.sideBy();
+  doc["ready"] = f.ready();
+  doc["autoInMs"] = f.autoInMs(now);
+  doc["autoMs"] = app::FEEL_AUTO_MS;
+  doc["leadMs"] = app::FEEL_LEAD_MS;
+  doc["zoneMs"] = app::FEEL_ZONE_STEP_MS;
+  doc["finaleMs"] = app::FEEL_FINALE_MS;
+  doc["by"] = feelByName(f.revealBy());
+  doc["points"] = shown ? f.points() : 0;
+  doc["sidePts"] = shown ? f.sidePoints() : 0;
+  JsonArray sc = doc["score"].to<JsonArray>();
+  sc.add(f.score(0));
+  sc.add(f.score(1));
+  doc["best"] = f.best();
+  doc["newBest"] = st == FeelState::Over && f.newBest();
+  doc["maxScore"] = f.maxScore();
+  const int mi = me ? f.findById(me) : -1;
+  if (mi >= 0) {
+    JsonObject m = doc["me"].to<JsonObject>();
+    m["uid"] = f.player((uint8_t)mi).uid;
+    m["seer"] = mi == si && inRound;
+  } else {
+    doc["me"] = nullptr;
+  }
+  // Ziel: dem Hellseher während der Runde, allen nach der Auflösung
+  if ((mi >= 0 && mi == si && inRound) || shown) doc["target"] = f.target(); else doc["target"] = nullptr;
+  JsonArray ps = doc["players"].to<JsonArray>();
+  for (uint8_t i = 0; i < f.playerCount(); i++) {
+    const FeelPlayer& p = f.player(i);
+    uint8_t first, count;
+    f.segment(i, &first, &count);
+    JsonObject j = ps.add<JsonObject>();
+    j["uid"] = p.uid;
+    j["name"] = p.name;
+    j["color"] = p.color;
+    j["team"] = p.team;
+    j["first"] = first;
+    j["count"] = count;
+    j["seer"] = p.seer;
+    j["bulls"] = p.bulls;
+    j["turns"] = p.turns;
+  }
+  // Rückblick der Partie: [Karte, Ziel, Zeiger, Punkte, uid Hellseher, Team, Tipp (−1/0/1), Tipp-Punkt, Hinweis]
+  JsonArray hs = doc["history"].to<JsonArray>();
+  for (uint8_t i = 0; i < f.turnCount(); i++) {
+    const FeelTurn& t = f.turnAt(i);
+    JsonArray a = hs.add<JsonArray>();
+    a.add(t.q);
+    a.add(t.target);
+    a.add(t.pos);
+    a.add(t.points);
+    a.add(t.seer);
+    a.add(t.team);
+    a.add(t.side);
+    a.add(t.sidePts);
+    a.add(t.clue);
+  }
+  JsonObject se = doc["settings"].to<JsonObject>();
+  se["pullReveal"] = f.settings().pullReveal;
+  se["mirror"] = f.settings().mirror;
+  se["teams"] = f.settings().teams;
+  se["rounds"] = f.settings().rounds;
+  se["cats"] = f.settings().cats;
+  doc["cv"] = f.cardsVersion();
+  doc["cardCount"] = f.cardCount();
+  sendJson(200, doc);
+}
+
+void sendFeelCards() {
+  const Feel& f = ctx->feel;
+  JsonDocument doc;
+  doc["ok"] = true;
+  doc["cv"] = f.cardsVersion();
+  doc["max"] = app::FEEL_MAX_CARDS;
+  doc["base"] = app::FEEL_OWN_BASE;
+  JsonArray arr = doc["cards"].to<JsonArray>();
+  for (uint8_t i = 0; i < f.cardCount(); i++) {
+    JsonObject c = arr.add<JsonObject>();
+    c["id"] = f.ownCard(i).id;
+    c["text"] = f.ownCard(i).text;
+  }
+  sendJson(200, doc);
+}
+
+void handleFeel() {
+  if (!requireMethod(HTTP_GET, "GET")) return;
+  const String id = server.arg("id");
+  char buf[app::ROU_ID_LEN + 1];
+  sendFeel(voteMeId(id.c_str(), id.length(), buf));
+}
+
+// {"id": "k3j9x0ab", "name": "Mia", "color": 5, "team": 0}
+void handleFeelJoin() {
+  JsonDocument doc;
+  if (!readBody(doc)) return;
+  const char *id = nullptr, *name = nullptr;
+  size_t idLen = 0, nameLen = 0;
+  int32_t color = -1, team = -1;
+  for (JsonPair kv : doc.as<JsonObject>()) {
+    const char* k = kv.key().c_str();
+    JsonVariant v = kv.value();
+    if (!strcmp(k, "id")) {
+      if (!readStr(v, k, &id, &idLen)) return;
+    } else if (!strcmp(k, "name")) {
+      if (!readStr(v, k, &name, &nameLen)) return;
+    } else if (!strcmp(k, "color")) {
+      if (!readInt(v, k, &color)) return;
+    } else if (!strcmp(k, "team")) {
+      if (!readInt(v, k, &team)) return;
+    } else {
+      return sendError(400, "unknown_field", "Unbekanntes Feld.", k);
+    }
+  }
+  if (!id) return sendError(400, "invalid_id", "Spieler-ID fehlt.", "id");
+  if (!name) return sendError(400, "invalid_name", "Name fehlt.", "name");
+  if (ctx->feel.state() == FeelState::Off) {
+    if (ctx->rou.state() != RouState::Off) {
+      return sendError(409, "other_game", "Gerade läuft das Shisha-Roulette. Erst das Roulette beenden.");
+    }
+    if (ctx->duel.state() != DuelState::Off) {
+      return sendError(409, "other_game", "Gerade läuft ein Wolken-Duell. Erst das Duell beenden.");
+    }
+    if (ctx->vote.state() != VoteState::Off) {
+      return sendError(409, "other_game", "Gerade läuft „Wer würde eher?“. Erst dieses Spiel beenden.");
+    }
+  }
+  const FeelErr e = ctx->feel.join(millis(), id, idLen, name, nameLen, color, team);
+  if (e != FeelErr::None) return sendFeelError(e, team < -1 || team > 1 ? "team" : "color");
+  char buf[app::ROU_ID_LEN + 1];
+  sendFeel(voteMeId(id, idLen, buf));
+}
+
+// {"action": "next" (q, round) | "card" (id, q, round) | "clue" (id, text, round) | "move" (id, pos, round)
+//  | "lock" / "unlock" (id, round) | "side" (id, side, round) | "reveal" (round) | "remove" (uid) | "wake"
+//  | "end" (confirm)}
+void handleFeelAction() {
+  JsonDocument doc;
+  if (!readBody(doc)) return;
+  const char *action = nullptr, *id = nullptr, *text = nullptr;
+  size_t actionLen = 0, idLen = 0, textLen = 0;
+  bool hasRound = false, hasQ = false, hasPos = false, hasSide = false, hasUid = false, confirm = false;
+  uint32_t round = 0;
+  int32_t q = 0, pos = 0, sd = 0, uid = 0;
+  for (JsonPair kv : doc.as<JsonObject>()) {
+    const char* k = kv.key().c_str();
+    JsonVariant v = kv.value();
+    if (!strcmp(k, "action")) {
+      if (!readStr(v, k, &action, &actionLen)) return;
+    } else if (!strcmp(k, "id")) {
+      if (!readStr(v, k, &id, &idLen)) return;
+    } else if (!strcmp(k, "text")) {
+      if (!readStr(v, k, &text, &textLen)) return;
+    } else if (!strcmp(k, "round")) {
+      if (!v.is<uint32_t>()) return sendError(400, "invalid_type", "Ganze Zahl ≥ 0 erwartet.", k);
+      round = v.as<uint32_t>();
+      hasRound = true;
+    } else if (!strcmp(k, "q")) {
+      if (!readInt(v, k, &q)) return;
+      hasQ = true;
+    } else if (!strcmp(k, "pos")) {
+      if (!readInt(v, k, &pos)) return;
+      hasPos = true;
+    } else if (!strcmp(k, "side")) {
+      if (!readInt(v, k, &sd)) return;
+      hasSide = true;
+    } else if (!strcmp(k, "uid")) {
+      if (!readInt(v, k, &uid)) return;
+      hasUid = true;
+    } else if (!strcmp(k, "confirm")) {
+      if (!readBool(v, k, &confirm)) return;
+    } else {
+      return sendError(400, "unknown_field", "Unbekanntes Feld.", k);
+    }
+  }
+  if (!action) return sendError(400, "invalid_type", "Aktion fehlt.", "action");
+  const uint32_t now = millis();
+  Feel& f = ctx->feel;
+  FeelErr e = FeelErr::None;
+  const char* field = nullptr;
+  const bool needsRound = strcmp(action, "remove") && strcmp(action, "wake") && strcmp(action, "end");
+  if (needsRound && !hasRound) return sendError(400, "invalid_type", "Rundennummer „round“ fehlt.", "round");
+  const bool qOk = hasQ && q >= 0 && q <= app::FEEL_Q_MAX;
+  if (!strcmp(action, "next")) {
+    if (!qOk) return sendError(400, "out_of_range", "Kartennummer „q“ 0 bis 1999.", "q");
+    e = f.next(now, round, (uint16_t)q);
+  } else if (!strcmp(action, "card")) {
+    if (!qOk) return sendError(400, "out_of_range", "Kartennummer „q“ 0 bis 1999.", "q");
+    e = f.card(now, id, idLen, round, (uint16_t)q);
+  } else if (!strcmp(action, "clue")) {
+    e = f.clue(now, id, idLen, round, text ? text : "", textLen);
+  } else if (!strcmp(action, "move")) {
+    if (!hasPos) return sendError(400, "out_of_range", "Zeigerposition „pos“ 0 bis 100.", "pos");
+    field = "pos";
+    e = f.move(now, id, idLen, round, pos);
+  } else if (!strcmp(action, "lock")) {
+    e = f.lock(now, id, idLen, round);
+  } else if (!strcmp(action, "unlock")) {
+    e = f.unlock(now, id, idLen, round);
+  } else if (!strcmp(action, "side")) {
+    if (!hasSide) return sendError(400, "out_of_range", "Links (0) oder rechts (1)? („side“ fehlt)", "side");
+    field = "side";
+    e = f.side(now, id, idLen, round, sd);
+  } else if (!strcmp(action, "reveal")) {
+    e = f.reveal(now, round, FeelBy::Button);
+  } else if (!strcmp(action, "remove")) {
+    if (!hasUid || uid < 1 || uid > 255) return sendError(400, "out_of_range", "Spieler „uid“ fehlt.", "uid");
+    e = f.remove(now, (uint8_t)uid);
+  } else if (!strcmp(action, "wake")) {
+    f.wake(now);
+  } else if (!strcmp(action, "end")) {
+    if (!confirm) return sendError(400, "confirmation_required", "Bestätigung fehlt ({\"confirm\": true}).", "confirm");
+    f.end();
+  } else {
+    return sendError(400, "out_of_range", "Unbekannte Aktion.", "action");
+  }
+  if (e != FeelErr::None) return sendFeelError(e, field);
+  char buf[app::ROU_ID_LEN + 1];
+  sendFeel(voteMeId(id, idLen, buf));
+}
+
+// Teil-Update: {"pullReveal": true, "mirror": false, "teams": false, "rounds": 7, "cats": 127}
+void handleFeelSettings() {
+  JsonDocument doc;
+  if (!readBody(doc)) return;
+  FeelSettingsPatch p;
+  for (JsonPair kv : doc.as<JsonObject>()) {
+    const char* k = kv.key().c_str();
+    JsonVariant v = kv.value();
+    if (!strcmp(k, "pullReveal")) {
+      if (!readBool(v, k, &p.pullReveal)) return;
+      p.hasPullReveal = true;
+    } else if (!strcmp(k, "mirror")) {
+      if (!readBool(v, k, &p.mirror)) return;
+      p.hasMirror = true;
+    } else if (!strcmp(k, "teams")) {
+      if (!readBool(v, k, &p.teams)) return;
+      p.hasTeams = true;
+    } else if (!strcmp(k, "rounds")) {
+      if (!readInt(v, k, &p.rounds)) return;
+      p.hasRounds = true;
+    } else if (!strcmp(k, "cats")) {
+      if (!readInt(v, k, &p.cats)) return;
+      p.hasCats = true;
+    } else {
+      return sendError(400, "unknown_field", "Unbekanntes Feld.", k);
+    }
+  }
+  const FeelErr e = ctx->feel.applySettings(millis(), p);
+  if (e == FeelErr::OutOfRange) {
+    return p.hasRounds && (p.rounds < app::FEEL_MIN_ROUNDS || p.rounds > app::FEEL_MAX_ROUNDS)
+               ? sendError(400, "out_of_range", "Runden je Partie: 3 bis 15.", "rounds")
+               : sendError(400, "out_of_range", "Mindestens eine Kartenart.", "cats");
+  }
+  if (e == FeelErr::Busy) return sendError(409, "busy", "Teams erst nach der Partie umstellen.", "teams");
+  if (e != FeelErr::None) return sendFeelError(e);
+  sendFeel(nullptr);
+}
+
+// GET: eigene Karten. POST {"add": "links|rechts"} oder {"remove": 3}.
+void handleFeelCards() {
+  if (server.method() == HTTP_GET) {
+    if (!requireMethod(HTTP_GET, "GET, POST")) return;
+    return sendFeelCards();
+  }
+  JsonDocument doc;
+  if (!readBody(doc, "GET, POST")) return;
+  JsonObject obj = doc.as<JsonObject>();
+  if (obj.size() != 1) return sendError(400, "validation_failed", "Genau eines von „add“ oder „remove“ angeben.");
+  JsonPair kv = *obj.begin();
+  const char* k = kv.key().c_str();
+  JsonVariant v = kv.value();
+  if (!strcmp(k, "add")) {
+    const char* text = nullptr;
+    size_t len = 0;
+    if (!readStr(v, k, &text, &len)) return;
+    const FeelErr e = ctx->feel.addCard(millis(), text, len);
+    if (e != FeelErr::None) return sendFeelError(e);
+  } else if (!strcmp(k, "remove")) {
+    if (!v.is<uint16_t>()) return sendError(400, "invalid_type", "Karten-ID erwartet.", k);
+    ctx->feel.removeCard(millis(), v.as<uint16_t>());
+  } else {
+    return sendError(400, "unknown_field", "Unbekanntes Feld.", k);
+  }
+  sendFeelCards();
+}
+
+
 }  // namespace
 
 void webBegin(WebContext* c) {
@@ -1274,6 +1657,11 @@ void webBegin(WebContext* c) {
   server.on("/api/vote/action", HTTP_ANY, handleVoteAction);
   server.on("/api/vote/settings", HTTP_ANY, handleVoteSettings);
   server.on("/api/vote/questions", HTTP_ANY, handleVoteQuestions);
+  server.on("/api/feel", HTTP_ANY, handleFeel);
+  server.on("/api/feel/join", HTTP_ANY, handleFeelJoin);
+  server.on("/api/feel/action", HTTP_ANY, handleFeelAction);
+  server.on("/api/feel/settings", HTTP_ANY, handleFeelSettings);
+  server.on("/api/feel/cards", HTTP_ANY, handleFeelCards);
   server.onNotFound([] { sendError(404, "not_found", "Pfad unbekannt."); });
   server.begin();
 }

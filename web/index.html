@@ -268,6 +268,41 @@ nav.tabs [aria-current=page]{color:var(--accent)}
 .vres.win{color:var(--yellow);animation:pop2 .5s cubic-bezier(.2,1.6,.4,1)}
 .vstat{display:flex;justify-content:center;gap:18px;font-size:.82rem;color:var(--muted);margin:2px 0 8px;flex-wrap:wrap}
 .vstat b{color:var(--text)}
+.bcard{position:relative;background:linear-gradient(160deg,#1f2a44,#2a1d24);border:1px solid var(--line);border-radius:16px;padding:10px 14px 12px;margin:0 0 10px;text-align:center;box-shadow:0 8px 30px #0007}
+.bcard.pop{animation:cardIn .55s cubic-bezier(.2,1.3,.4,1)}
+.bcard small{display:block;color:var(--muted);font-size:.78rem}
+.bends{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-top:4px}
+.bends b{font-size:clamp(1.05rem,5vw,1.35rem);line-height:1.2;overflow-wrap:anywhere}
+.bends span{color:var(--muted);font-size:1.2rem}
+.bl{color:#7FA8FF;text-align:right}.br{color:#FF8A5C;text-align:left}
+.bclue{font-size:clamp(1.2rem,6vw,1.6rem);font-weight:800;margin:8px 0 0;overflow-wrap:anywhere}
+.bclue.pop{animation:pop2 .45s cubic-bezier(.2,1.6,.4,1)}
+.bwheel{touch-action:none;cursor:default}
+.bwheel.drag{cursor:grab}
+.bend{position:absolute;bottom:3%;font-size:.78rem;font-weight:700;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.bend.l{left:2%;color:#7FA8FF}.bend.r{right:2%;color:#FF8A5C;text-align:right}
+.bslide{margin:8px 4px 0}
+.bslide input{width:100%;height:44px;margin:0;-webkit-appearance:none;appearance:none;background:transparent}
+.bslide input::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,#1e5aff,#8e4b84,#ff3c0a)}
+.bslide input::-moz-range-track{height:12px;border-radius:6px;background:linear-gradient(90deg,#1e5aff,#8e4b84,#ff3c0a)}
+.bslide input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;margin-top:-9px;box-shadow:0 0 14px #fff9}
+.bslide input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 14px #fff9}
+.bslide-l{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted)}
+.bseer{background:linear-gradient(160deg,#2c2440,#1a1d22);border:1px solid #7c5cff66;border-radius:14px;padding:12px 14px;margin:10px 0}
+.bseer p{font-size:.92rem}
+.bres{text-align:center;font-weight:800;font-size:1.15rem;margin:10px 0 2px;min-height:1.4em}
+.bres.p4{color:var(--yellow);animation:pop2 .5s cubic-bezier(.2,1.6,.4,1)}
+.bres.p3,.bres.p2{color:var(--green)}
+.bres.p0{color:var(--muted)}
+.bscore{margin:8px 0 2px}
+.bscore .bs-row{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+.bscore .bs-row b{color:var(--text)}
+.bscore .bs-tr{height:12px;border-radius:6px;background:var(--surface-2);overflow:hidden;display:flex}
+.bscore .bs-tr i{display:block;height:100%;transition:width .5s cubic-bezier(.2,1.4,.4,1)}
+.seg.two{grid-template-columns:repeat(2,1fr);margin-top:10px}
+.bownin input{flex:1;min-width:0}
+.bownin span{color:var(--muted);flex:none}
+#bSideL,#bSideR{flex:1 1 40%;padding:0 10px;font-size:1rem}
 .vhist{list-style:none;margin:0;padding:0}
 .vhist li{padding:8px 0;border-top:1px solid var(--line);color:var(--text);font-size:.92rem}
 .vhist li:first-child{border-top:0}
@@ -335,7 +370,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
     <div class="stats"><div><b id="stAvg">–</b><span>Schnitt</span></div><div><b id="stBest">–</b><span id="stBestBy">Rekord</span></div><div><b id="stTotal">–</b><span>gesamt gezogen</span></div></div>
   </div>
   <a class="card link hidden" href="#/roulette" id="rouLive" style="padding:12px 16px"><span><b>🎰 Shisha-Roulette läuft</b><br><span class="small muted" id="rouLiveTxt"></span></span></a>
-  <a class="link" href="#/spiele">🎮 Spiele: Wer würde eher?, Roulette, Wolken-Duell, Rauchvogel</a>
+  <a class="link" href="#/spiele">🎮 Spiele: Bauchgefühl, Wer würde eher?, Roulette, Wolken-Duell, Rauchvogel</a>
   <div class="row"><span class="muted">Spieler:</span><a class="chip" href="#/spieler" id="playerChip" style="text-decoration:none;color:var(--text)">Unbekannt ✎</a></div>
 </section>
 
@@ -497,6 +532,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
 <!-- 10 Spiele -->
 <section data-route="spiele" data-title="Spiele" data-sub>
   <a class="gcard" href="#/wer"><span class="gicon" aria-hidden="true">🗳️</span><span class="grow"><b>Wer würde eher?</b><span class="small muted">Eine Frage, alle stimmen geheim am Handy ab, der Ring löst spannend auf. Titel, Gespür-Serien und viel Gelächter. Ab 3 Leuten.</span><span class="small glive hidden" id="gVoteState"></span></span></a>
+  <a class="gcard" href="#/bauch"><span class="gicon" aria-hidden="true">🔮</span><span class="grow"><b>Bauchgefühl</b><span class="small muted">Der Ring wird zur Skala zwischen zwei Gegensätzen. Einer kennt das Ziel und gibt einen Hinweis, alle anderen schieben zusammen den Zeiger. Gemeinsam oder in zwei Teams, ab 2 Leuten.</span><span class="small glive hidden" id="gFeelState"></span></span></a>
   <a class="gcard" href="#/roulette"><span class="gicon" aria-hidden="true">🎰</span><span class="grow"><b>Shisha-Roulette</b><span class="small muted">Das Lichtrad am Untersetzer wählt, wer dran ist. Aufgaben und Fragen kommen aufs Handy. Für 2 bis 8 Leute, auch ohne eigenes Handy.</span><span class="small glive hidden" id="gRouState"></span></span></a>
   <a class="gcard" href="#/duell"><span class="gicon" aria-hidden="true">☁️</span><span class="grow"><b>Wolken-Duell</b><span class="small muted">Zwei Schläuche, abwechselnd: Wer die angesagte Zeit am genauesten trifft, schiebt die Wolke auf dem Ring zu sich. Zeitgefühl statt Lunge.</span><span class="small glive hidden" id="gDuelState"></span></span></a>
   <a class="gcard" href="#/spiel"><span class="gicon" aria-hidden="true">🐦</span><span class="grow"><b>Rauchvogel</b><span class="small muted">Solange du ziehst, steigt der Vogel. Allein gegen den eigenen Bestwert.</span></span></a>
@@ -647,6 +683,91 @@ nav.tabs [aria-current=page]{color:var(--accent)}
   <div class="btns"><button class="btn hidden" type="button" id="vLeave">Runde verlassen</button><button class="btn danger hidden" type="button" id="vEnd">Spiel beenden</button></div>
 </section>
 
+<!-- 14 Bauchgefühl -->
+<section data-route="bauch" data-title="Bauchgefühl" data-sub>
+  <div class="stalenote">Stand vor <span class="ageS">0</span> s</div>
+  <div class="hint hidden" id="bSleep">Pause: 15 Minuten ohne Runde. Der Ring zeigt wieder das normale Licht.<div class="btns" style="margin-top:8px"><button class="btn primary" type="button" id="bWake">Weiterspielen</button></div></div>
+  <div class="bcard hidden" id="bCard" aria-live="polite">
+    <small id="bCardN"></small>
+    <div class="bends"><b class="bl" id="bL"></b><span aria-hidden="true">↔</span><b class="br" id="bR"></b></div>
+    <p class="bclue hidden" id="bClue"></p>
+  </div>
+  <div class="rwheel bwheel" id="bWheel">
+    <svg id="bSvg" viewBox="0 0 100 100" aria-hidden="true"></svg>
+    <div class="rw-c"><div class="rw-t" id="bT">Bauchgefühl</div><div class="rw-s" id="bS"></div></div>
+    <span class="bend l" id="bEndL"></span><span class="bend r" id="bEndR"></span>
+  </div>
+  <div class="bslide hidden" id="bSlideBox">
+    <input type="range" id="bSlide" min="0" max="100" step="1" value="50" aria-label="Zeiger">
+    <div class="bslide-l"><span id="bSlL"></span><span class="num" id="bSlV"></span><span id="bSlR"></span></div>
+  </div>
+  <div class="bseer hidden" id="bSeer">
+    <p><b>🔮 Du bist Hellseher.</b> Nur du siehst das Ziel am Ring oben. Nenne laut einen Begriff, der für dich genau dort liegt. Zahlen und Zeigen sind tabu!</p>
+    <div class="row"><input type="text" id="bClueIn" autocomplete="off" enterkeyhint="send" placeholder="Hinweis eintippen (optional)" aria-label="Hinweis" maxlength="60"><button class="btn primary" type="button" id="bClueBtn" style="flex:none">Zeigen</button></div>
+    <div class="field-err" id="bClueErr"></div>
+    <div class="btns"><button class="btn" type="button" id="bCardBtn">🔄 Andere Karte</button></div>
+  </div>
+  <p class="bres" id="bRes"></p>
+  <div class="bscore hidden" id="bScore"></div>
+  <div class="rbtns">
+    <button class="btn primary rbig" type="button" id="bNext">▶ Los geht's</button>
+    <button class="btn primary rbig hidden" type="button" id="bLock">🔒 Einloggen</button>
+    <button class="btn rbig hidden" type="button" id="bSideL">◀ Ziel liegt links</button>
+    <button class="btn rbig hidden" type="button" id="bSideR">Ziel liegt rechts ▶</button>
+    <button class="btn primary rbig hidden" type="button" id="bReveal">Auflösen</button>
+    <button class="btn hidden" type="button" id="bUnlock">Doch nicht</button>
+  </div>
+  <p class="small muted rcenter" id="bHint"></p>
+
+  <div class="card" id="bMeCard">
+    <div id="bJoinForm">
+      <h2 id="bJoinH">Mitspielen</h2>
+      <input type="text" id="bName" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Dein Name" aria-label="Dein Name" aria-describedby="bJoinErr">
+      <div class="rcolors" id="bColors" role="radiogroup" aria-label="Deine Farbe"></div>
+      <p class="small muted" style="margin:0" id="bColorTxt">Farbe: automatisch</p>
+      <div class="seg two hidden" id="bTeamSeg" role="group" aria-label="Dein Team"><button type="button" data-t="0">Team Blau</button><button type="button" data-t="1">Team Pink</button></div>
+      <div class="field-err" id="bJoinErr"></div>
+      <div class="btns"><button class="btn primary" type="button" id="bJoinBtn">Mitspielen</button><button class="btn hidden" type="button" id="bJoinCancel">Abbrechen</button></div>
+    </div>
+    <div class="row between hidden" id="bMe"><span class="row" style="gap:10px"><span class="rdot" id="bMeDot"></span><span class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Du spielst als <b id="bMeName"></b></span></span><button class="btn" type="button" id="bEdit">Ändern</button></div>
+  </div>
+
+  <h2>Spieler <span class="num" id="bCount"></span></h2>
+  <div class="card">
+    <ul class="rplayers" id="bPlayers"></ul>
+    <p class="muted small hidden" id="bNoPlayers" style="margin:0">Noch niemand dabei. Jeder tritt am eigenen Handy bei, ab 2 Leuten geht es los.</p>
+  </div>
+
+  <details id="bHistBox"><summary>Rückblick der Partie&nbsp;<span class="muted num" id="bHistN"></span></summary><div><ul class="vhist" id="bHist"></ul></div></details>
+
+  <details><summary>Einstellungen</summary><div class="stack" style="color:var(--text)">
+    <div><span>Runden je Partie</span><div class="seg four" id="bRoundSeg" role="group" aria-label="Runden je Partie"><button type="button" data-r="5">5</button><button type="button" data-r="7">7</button><button type="button" data-r="10">10</button><button type="button" data-r="15">15</button></div></div>
+    <label class="switch"><span>Team-Modus<br><span class="small muted">Zwei Teams spielen gegeneinander. Nach dem Einloggen tippt das andere Team: Ziel links oder rechts vom Zeiger? Umstellen nur zwischen den Partien.</span></span><input type="checkbox" id="bTeams"></label>
+    <label class="switch"><span>Ziehen löst auf<br><span class="small muted">Nach dem Einloggen deckt ein Zug an der Shisha das Ziel auf</span></span><input type="checkbox" id="bPull"></label>
+    <label class="switch"><span>Ring spiegeln<br><span class="small muted">Falls „links“ am Untersetzer rechts erscheint</span></span><input type="checkbox" id="bMirror"></label>
+    <div><span>Kartenarten</span><div class="rcats" id="bCats"></div></div>
+    <label class="switch"><span>Ton auf diesem Handy<br><span class="small muted">Klicken beim Schieben, Trommelwirbel, Jubel</span></span><input type="checkbox" id="bSound" data-lockable="0"></label>
+  </div></details>
+
+  <details id="bOwn"><summary>Eigene Karten&nbsp;<span class="muted num" id="bOwnN"></span></summary><div style="color:var(--text)">
+    <p class="small muted">Eure eigenen Gegensatzpaare. Sie liegen im Untersetzer und gelten für alle Handys, bis er ausgeschaltet wird.</p>
+    <ul class="rown" id="bOwnList"></ul>
+    <div class="row bownin"><input type="text" id="bOwnL" autocomplete="off" enterkeyhint="next" placeholder="links, z. B. Peinlich" aria-label="Linker Begriff" maxlength="40"><span aria-hidden="true">↔</span><input type="text" id="bOwnR" autocomplete="off" enterkeyhint="done" placeholder="rechts, z. B. Legendär" aria-label="Rechter Begriff" maxlength="40"></div>
+    <div class="field-err" id="bOwnErr"></div>
+    <div class="btns"><button class="btn" type="button" id="bOwnAdd" disabled>Karte hinzufügen</button></div>
+  </div></details>
+
+  <details><summary>So geht's</summary><div>
+    <p>1. Jeder tritt am eigenen Handy bei. Reihum ist eine Person <b>Hellseher</b>: Nur ihr Handy zeigt, wo das Ziel auf der Skala liegt.</p>
+    <p>2. Der Ring wird zur Skala zwischen zwei Gegensätzen, zum Beispiel „kalt ↔ heiß“: links unten fängt sie an, oben ist die Mitte, rechts unten das andere Ende. Die drei LEDs unten leuchten in der Farbe des Hellsehers.</p>
+    <p>3. Der Hellseher nennt einen Begriff, der für ihn genau an der Stelle des Ziels liegt, etwa „Kaffee“. Alle anderen diskutieren und schieben den weißen Zeiger gemeinsam: am Ring auf dem Handy, am Schieberegler oder per Tipp.</p>
+    <p>4. Einig? „Einloggen“. Ein Trommelwirbel läuft, ein Zug an der Shisha oder „Auflösen“ deckt auf. Volltreffer 4 Punkte, knapp daneben 3 oder 2.</p>
+    <p>Zusammen spielt ihr eine Partie von 7 Runden und jagt euren Bestwert. Im Team-Modus spielen zwei Teams gegeneinander. Der Zug ist nur ein Auflöse-Knopf, belohnt wird nie langes oder vieles Ziehen.</p>
+  </div></details>
+
+  <div class="btns"><button class="btn hidden" type="button" id="bLeave">Runde verlassen</button><button class="btn danger hidden" type="button" id="bEnd">Spiel beenden</button></div>
+</section>
+
 <!-- 12 Wolken-Duell -->
 <section data-route="duell" data-title="Wolken-Duell" data-sub>
   <div class="stalenote">Stand vor <span class="ageS">0</span> s</div>
@@ -723,6 +844,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
 <canvas class="fxc hidden" id="fxc" aria-hidden="true"></canvas>
 <div class="rec hidden" id="rec" role="status"><b>🏆 Neuer Rekord!</b><span id="recTxt"></span></div>
 <a class="rturn hidden" id="rTurn" href="#/roulette" role="status">🎰 Du bist dran! <span>Zur Aufgabe ›</span></a>
+<a class="rturn hidden" id="bTurn" href="#/bauch" role="status">🔮 Du bist Hellseher! <span>Zum Ziel ›</span></a>
 <a class="rturn hidden" id="vTurn" href="#/wer" role="status">🗳️ Neue Frage! <span>Jetzt abstimmen ›</span></a>
 <div class="toast hidden" id="toast" role="status" aria-live="polite"><span id="toastTxt"></span><button class="btn hidden" type="button" id="toastRetry" style="min-height:36px">Wiederholen</button></div>
 
@@ -730,9 +852,9 @@ nav.tabs [aria-current=page]{color:var(--accent)}
 "use strict";
 const $ = id => document.getElementById(id);
 const $$ = sel => Array.from(document.querySelectorAll(sel));
-const ROUTES = ["start", "licht", "spieler", "rangliste", "farbverlauf", "sensor", "system", "hilfe", "spiel", "spiele", "roulette", "duell", "wer"];
-const MORE = ["farbverlauf", "sensor", "system", "hilfe", "spiel", "spiele", "roulette", "duell", "wer"];
-const NAV_OF = {spiel: "spiele", roulette: "spiele", duell: "spiele", wer: "spiele"};  // Unterseiten markieren ihren Eintrag in der Seitenleiste
+const ROUTES = ["start", "licht", "spieler", "rangliste", "farbverlauf", "sensor", "system", "hilfe", "spiel", "spiele", "roulette", "duell", "wer", "bauch"];
+const MORE = ["farbverlauf", "sensor", "system", "hilfe", "spiel", "spiele", "roulette", "duell", "wer", "bauch"];
+const NAV_OF = {spiel: "spiele", roulette: "spiele", duell: "spiele", wer: "spiele", bauch: "spiele"};  // Unterseiten markieren ihren Eintrag in der Seitenleiste
 const MODE_TXT = {smart: "Smart", steady: "Dauerlicht", off: "Aus"};
 const MODE_EXPL = {smart: "Leuchtet nur beim Zug, Farbe nach Zugdauer.", steady: "Feste Farbe, Messung läuft weiter.", off: "LEDs aus, Messung läuft weiter."};
 const SWATCHES = [["Warmweiß", 255, 160, 60], ["Weiß", 255, 255, 255], ["Rot", 255, 0, 0], ["Orange", 255, 100, 0], ["Gelb", 255, 220, 0], ["Grün", 0, 255, 0], ["Cyan", 0, 255, 255], ["Blau", 0, 60, 255]];
@@ -861,6 +983,7 @@ function route() {
   Rou.setVisible(r === "roulette");
   Duel.setVisible(r === "duell");
   Wer.setVisible(r === "wer");
+  Bauch.setVisible(r === "bauch");
   window.scrollTo(0, 0);
   if (S) render();
 }
@@ -1006,6 +1129,7 @@ function onStatus(j) {
   Rou.onStatus(j.roulette);
   Duel.onStatus(j.duel);
   Wer.onStatus(j.vote);
+  Bauch.onStatus(j.feel);
   // Sensor-Historie für Mini-Balken
   sensorHist.push(j.sensor.pulsesInWindow);
   if (sensorHist.length > 20) sensorHist.shift();
@@ -1103,11 +1227,11 @@ function renderStart() {
   const n = S.session.pullCount;
   set("pullCount", n === 1 ? "1 Zug in dieser Sitzung" : `${n} Züge in dieser Sitzung`);
   set("playerChip", S.player.current + " ✎");
-  const rl = Rou.summary(), vl = Wer.summary();
-  show("rouLive", !!(rl || vl));
-  $("rouLive").href = rl ? "#/roulette" : "#/wer";
-  set($("rouLive").querySelector("b"), rl ? "🎰 Shisha-Roulette läuft" : "🗳️ Wer würde eher? läuft");
-  if (rl || vl) set("rouLiveTxt", rl || vl);
+  const rl = Rou.summary(), vl = Wer.summary(), fl = Bauch.summary();
+  show("rouLive", !!(rl || vl || fl));
+  $("rouLive").href = rl ? "#/roulette" : vl ? "#/wer" : "#/bauch";
+  set($("rouLive").querySelector("b"), rl ? "🎰 Shisha-Roulette läuft" : vl ? "🗳️ Wer würde eher? läuft" : "🔮 Bauchgefühl läuft");
+  if (rl || vl || fl) set("rouLiveTxt", rl || vl || fl);
 }
 
 // Alles, was sich während eines Zuges flüssig bewegt (läuft auch per requestAnimationFrame)
@@ -1141,6 +1265,7 @@ function renderLive() {
   else if (led.effect === "roulette" && Rou.paint(ring)) Rou.paint($("ringLicht"));
   else if (led.effect === "duel" && Duel.paint(ring)) Duel.paint($("ringLicht"));
   else if (led.effect === "vote" && Wer.paint(ring)) Wer.paint($("ringLicht"));
+  else if (led.effect === "feel" && Bauch.paint(ring)) Bauch.paint($("ringLicht"));
   else { paintRing(ring, led); paintRing($("ringLicht"), led); }
   const span = c.redMs * 1.25;
   $("ptr").style.left = Math.min(100, el * 100 / span).toFixed(2) + "%";
@@ -1163,7 +1288,7 @@ function setTimer(ms) {
 // Animationsschleife nur, solange sich etwas bewegt (Zug läuft oder Rekord-Effekt)
 let rafOn = false;
 function animate() {
-  const moving = S && (S.pull.active || S.led.effect === "record" || (S.led.effect === "roulette" && Rou.moving()) || (S.led.effect === "duel" && Duel.moving()) || (S.led.effect === "vote" && Wer.moving())) && document.visibilityState === "visible";
+  const moving = S && (S.pull.active || S.led.effect === "record" || (S.led.effect === "roulette" && Rou.moving()) || (S.led.effect === "duel" && Duel.moving()) || (S.led.effect === "vote" && Wer.moving()) || (S.led.effect === "feel" && Bauch.moving())) && document.visibilityState === "visible";
   if (!moving) { rafOn = false; return; }
   renderLive();
   requestAnimationFrame(animate);
@@ -3473,6 +3598,771 @@ const Wer = (() => {
   return {
     onStatus, setVisible, summary,
     paint(svg) { if (!W || !W.players.length) return false; paintSvg(svg, frame(performance.now())); return true; },
+    moving() { const ph = phase(performance.now()); return ph !== "off" && ph !== "asleep"; },
+  };
+})();
+
+// ---------- Bauchgefühl ----------
+// Zustand im Untersetzer (GET /api/feel?id=…, Formeln wie feel.cpp). /api/status meldet nur fv.
+// Karten: [Kategorie, links, rechts], Index = Kartennummer q. Nur hinten anhängen, nie umsortieren,
+// sonst zeigt der Rückblick falsche Karten. Nichts, was langes oder vieles Ziehen belohnt, kein Alkohol.
+const FQ_CATS = [["🏠", "Alltag"], ["🍕", "Essen"], ["🎬", "Kultur"], ["🧠", "Kopfsache"], ["💛", "Menschen"], ["💨", "Shisha"], ["✍️", "Eigene"]];
+const FQ_OWN = 6;
+const FQ = [
+  [0, "Kalt", "Heiß"], [0, "Nutzlos", "Unverzichtbar"], [0, "Leise", "Laut"], [0, "Billig", "Teuer"],
+  [0, "Langweilig", "Aufregend"], [0, "Einfach", "Schwierig"], [0, "Hässlich", "Wunderschön"], [0, "Ungefährlich", "Lebensgefährlich"],
+  [0, "Altmodisch", "Modern"], [0, "Klein", "Riesig"], [0, "Selten", "Überall"], [0, "Weich", "Hart"],
+  [0, "Entspannend", "Stressig"], [0, "Schnell erledigt", "Dauert ewig"], [0, "Sauber", "Dreckig"],
+  [1, "Ekelhaft", "Köstlich"], [1, "Gesund", "Ungesund"], [1, "Frühstück", "Mitternachtssnack"], [1, "Mild", "Scharf"],
+  [1, "Kinderessen", "Sterneküche"], [1, "Süß", "Herzhaft"], [1, "Überbewertet", "Unterschätzt"], [1, "Leicht", "Liegt schwer im Magen"],
+  [1, "Schnell gekocht", "Stundenlang gekocht"], [1, "Alltagsessen", "Festessen"], [1, "Fingerfood", "Messer und Gabel"], [1, "Sommeressen", "Winteressen"],
+  [1, "Geheimtipp", "Kennt jeder"], [1, "Nie wieder", "Jeden Tag"],
+  [2, "Schlechter Film", "Meisterwerk"], [2, "Kinderserie", "Nur für Erwachsene"], [2, "Bösewicht", "Held"], [2, "Unbekannt", "Weltberühmt"],
+  [2, "Peinlicher Song", "Hymne"], [2, "Flop", "Kult"], [2, "Gruselig", "Niedlich"], [2, "Realistisch", "Völlig unrealistisch"],
+  [2, "Langweiliges Hobby", "Spannendes Hobby"], [2, "Schlechte Fortsetzung", "Besser als das Original"], [2, "Uncool", "Cool"], [2, "Nerdig", "Mainstream"],
+  [2, "Würde ich nie anschauen", "Würde ich sofort anschauen"], [2, "Schlechter Superheld", "Bester Superheld"],
+  [3, "Schlechte Idee", "Geniale Idee"], [3, "Unmöglich", "Ganz leicht"], [3, "Fakt", "Meinung"], [3, "Vergangenheit", "Zukunft"],
+  [3, "Glück", "Können"], [3, "Natürlich", "Künstlich"], [3, "Unwichtig", "Weltbewegend"], [3, "Kurzfristig", "Für immer"],
+  [3, "Unlogisch", "Total logisch"], [3, "Überflüssige Erfindung", "Beste Erfindung"], [3, "Verboten sollte es sein", "Pflicht sollte es sein"], [3, "Mythos", "Wahr"],
+  [3, "Leicht zu lernen", "Schwer zu lernen"], [3, "Ordnung", "Chaos"],
+  [4, "Schlechte Eigenschaft", "Gute Eigenschaft"], [4, "Introvertiert", "Extrovertiert"], [4, "Schlechter Rat", "Bester Rat"], [4, "Unhöflich", "Höflich"],
+  [4, "Unromantisch", "Romantisch"], [4, "Faul", "Fleißig"], [4, "Schlechter Mitbewohner", "Perfekter Mitbewohner"], [4, "Peinlich", "Legendär"],
+  [4, "Schnell vergessen", "Unvergesslich"], [4, "Schlechtes erstes Date", "Perfektes erstes Date"], [4, "Kindisch", "Erwachsen"], [4, "Spießig", "Wild"],
+  [4, "Schlechte Ausrede", "Glaubwürdige Ausrede"], [4, "Rote Flagge", "Grüne Flagge"], [4, "Schlechtes Geschenk", "Traumgeschenk"],
+  [5, "Schlechter Shisha-Abend", "Perfekter Shisha-Abend"], [5, "Langweilige Sorte", "Verrückte Sorte"], [5, "Gemütlich", "Partystimmung"], [5, "Schlechte Musik zum Chillen", "Perfekte Musik zum Chillen"],
+  [5, "Anfängerfehler", "Profitrick"], [5, "Schlechter Lounge-Name", "Genialer Lounge-Name"], [5, "Kurzer Abend", "Bis zum Sonnenaufgang"], [5, "Ruhiger Gast", "Stimmungskanone"],
+  [5, "Unpassendes Gesprächsthema", "Perfektes Gesprächsthema"], [5, "Schlechter Snack dazu", "Perfekter Snack dazu"], [5, "Hässliche Shisha", "Schönste Shisha"], [5, "Kaum Geschmack", "Geschmacksexplosion"],
+  [5, "Unwichtig für den Abend", "Ohne geht nichts"], [5, "Schlechte Ausrede zum Gehen", "Beste Ausrede zum Gehen"],
+];
+
+const Bauch = (() => {
+  const N = 24, K = 21, FIRST = 14, GAP = [11, 12, 13];
+  const ID_KEY = "shishaled.roulette.id", NAME_KEY = "shishaled.roulette.name", SOUND_KEY = "shishaled.feel.sound";
+  const LEFT = {r: 30, g: 90, b: 255}, RIGHT = {r: 255, g: 60, b: 10}, Z2 = {r: 0, g: 170, b: 90}, Z3 = {r: 255, g: 150, b: 0};
+  const Z4 = {r: 255, g: 225, b: 130}, GOLD = {r: 255, g: 180, b: 20}, MISS = {r: 255, g: 20, b: 0}, TEAM = [{r: 0, g: 200, b: 255}, {r: 255, g: 0, b: 150}];
+  const TEAM_NAME = ["Team Blau", "Team Pink"];
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* privater Modus */ } },
+  };
+  const newId = () => { const a = new Uint8Array(8); crypto.getRandomValues(a); return Array.from(a, b => "0123456789abcdefghijklmnopqrstuvwxyz"[b % 36]).join(""); };
+  let me = store.get(ID_KEY);  // dieselbe Spieler-ID wie bei den anderen Spielen
+  if (!/^[0-9a-z]{8}$/.test(me || "")) { me = newId(); store.set(ID_KEY, me); }
+  let sound = store.get(SOUND_KEY) !== "0";
+
+  let F = null, fvSeen = -1, loading = false, again = false, visible = false, raf = 0, lastPaint = 0, lastPh = "", lastRender = 0;
+  let t0 = 0, ready0 = 0, keySeen = "", own = {cv: -1, cards: [], max: 15}, ownLoading = false;
+  let editing = false, pickColor = -1, pickTeam = -1, flash = {uid: 0, t: 0}, notifiedRound = -1, cheered = "", lastBeat = -1, lastStage = -1;
+  let drag = null, localPos = null, localUntil = 0, sendTimer = 0, lastSent = -1, lastTick = -1, actx = null;
+
+  const col = i => { const c = ROU_COLORS[i % 8]; return {r: c[1], g: c[2], b: c[3]}; };
+  const cssCol = i => css(col(i));
+  const byUid = u => (F && F.players.find(p => p.uid === u)) || null;
+  const mine = () => (F && F.me ? byUid(F.me.uid) : null);
+  const amSeer = () => !!(F && F.me && F.me.seer);
+  const nameOf = p => (F && F.me && p.uid === F.me.uid ? "Du" : p.name);
+  const breath = (t, per) => 0.5 + 0.5 * Math.cos(2 * Math.PI * (t % per) / per);
+  const mix = (a, b, f) => ({r: Math.round(a.r + (b.r - a.r) * f), g: Math.round(a.g + (b.g - a.g) * f), b: Math.round(a.b + (b.b - a.b) * f)});
+  const revealTotal = () => F.leadMs + 3 * F.zoneMs + F.finaleMs;
+  const zoneOf = d => d <= 3 ? 4 : d <= 8 ? 3 : d <= 13 ? 2 : 0;  // wie FEEL_ZONE4/3/2
+  const posOf = k => k * 100 / (K - 1);
+  const pointerW = (k, pos) => { const d = Math.abs(k - pos * (K - 1) / 100); return d < 1 ? 1 - d : 0; };
+  const scaleLed = k => { const led = (FIRST + k) % N; return F && F.settings.mirror ? (N - led) % N : led; };
+  const seerP = () => (F && F.seer ? byUid(F.seer) : null);
+  const canGuess = () => { const p = mine(); return !!(p && F.seer && !amSeer() && (!F.settings.teams || p.team === F.seerTeam)); };
+  const isOpp = () => { const p = mine(); return !!(p && F.settings.teams && F.seer && p.team !== F.seerTeam); };
+  const shownPos = () => (localPos != null && (drag || performance.now() < localUntil) ? localPos : F.pos);
+  function cardOf(q) {
+    if (q >= 1000) { const o = own.cards.find(k => k.id === q - 1000); return o ? o.text.split("|") : ["(eigene Karte,", "inzwischen gelöscht)"]; }
+    return FQ[q] ? [FQ[q][1], FQ[q][2]] : ["(Karte aus einer", "neueren Web-App)"];
+  }
+
+  // ----- Zeitachse -----
+  function phase(now) {
+    if (!F || F.state === "off") return "off";
+    if (F.asleep) return "asleep";
+    if (F.state === "reveal") return now - t0 >= revealTotal() ? (F.turn >= F.settings.rounds ? "over" : "result") : "reveal";
+    if (F.state === "locked") return F.ready ? "drum" : "side";
+    return F.state;
+  }
+  function stage(now) {  // Auflösung: 0 dunkel, 1–3 Zonen, 4 Finale
+    if (F.state !== "reveal") return 4;
+    const t = now - t0;
+    return t < F.leadMs ? 0 : t < F.leadMs + 3 * F.zoneMs ? 1 + Math.floor((t - F.leadMs) / F.zoneMs) : 4;
+  }
+
+  // ----- Ringbild wie feel.cpp -----
+  function frame(now) {
+    const cols = new Array(N).fill(null), lv = new Array(N).fill(0), wh = new Array(N).fill(0);
+    if (!F || !F.players.length) return {cols, lv, wh};
+    const ph = phase(now), P = F.players, pos = shownPos(), sp = seerP(), sc = sp ? col(sp.color) : {r: 255, g: 255, b: 255};
+    if (ph === "off" || ph === "asleep") { for (let i = 0; i < N; i++) { cols[i] = col(P[ownerOf(i)].color); lv[i] = 0.1; } return {cols, lv, wh}; }
+    const scale = base => { for (let k = 0; k < K; k++) { const led = scaleLed(k); cols[led] = mix(LEFT, RIGHT, k / (K - 1)); lv[led] = base; } };
+    const pointer = s => { for (let k = 0; k < K; k++) { const w = pointerW(k, pos); if (w <= 0) continue; const led = scaleLed(k); if (!cols[led]) cols[led] = {r: 0, g: 0, b: 0}; lv[led] = Math.max(lv[led], w); wh[led] = s * w; } };
+    const gap = (c, l) => GAP.forEach(g => { cols[g] = c; lv[g] = l; });
+    const zones = (upTo, l) => {
+      if (F.target == null) return;
+      for (let k = 0; k < K; k++) {
+        const z = zoneOf(Math.abs(posOf(k) - F.target));
+        if (z < 2 || z > upTo) continue;
+        const led = scaleLed(k);
+        cols[led] = z === 4 ? Z4 : z === 3 ? Z3 : Z2; lv[led] = l; wh[led] = z === 4 ? 0.25 * l : 0;
+      }
+    };
+    const t = now - t0;
+    if (ph === "lobby") {
+      const fp = now - flash.t < 1500 ? flash.uid : 0, ft = now - flash.t;
+      for (let i = 0; i < N; i++) {
+        const p = P[ownerOf(i)];
+        cols[i] = col(p.color); lv[i] = 0.28;
+        if (fp && p.uid === fp) { const on = Math.floor(ft / 250) % 2 === 0; lv[i] = on ? 1 : 0.12; wh[i] = on ? 0.45 : 0; }
+      }
+    } else if (ph === "guess") {
+      scale(0.22);
+      if (amSeer()) zones(4, 0.55);  // nur auf dem Handy des Hellsehers
+      pointer(0.85);
+      gap(sc, 0.25 + 0.5 * breath(now, 1800));
+    } else if (ph === "side") {
+      scale(0.1); pointer(1);
+      gap(TEAM[1 - F.seerTeam], Math.floor(now / 400) % 2 ? 0.8 : 0.2);
+    } else if (ph === "drum") {
+      scale(0.1);
+      const sec = (now - ready0) / 1000, k = Math.min(1.2, sec * 1000 / F.autoMs), cyc = sec * 0.6 + k * k * 2.2;
+      const tri = Math.abs((cyc % 2) - 1), head = (1 - tri) * (K - 1);
+      for (let q = 0; q < K; q++) { const d = Math.abs(q - head); if (d < 2) { const led = scaleLed(q); wh[led] = 0.5 * (1 - d / 2); lv[led] = Math.max(lv[led], 0.5); } }
+      const per = 220 - 140 * Math.min(1, k);
+      pointer(Math.floor((now - ready0) / per) % 2 ? 0.55 : 1);
+      gap(sc, 0.6);
+    } else if (ph === "reveal") {
+      const s = stage(now), za = F.leadMs + 3 * F.zoneMs;
+      if (s === 0) { const f = 1 - t / F.leadMs; scale(0.22 * f * f); pointer(1); }
+      else if (s < 4) { zones(1 + s, 0.85); pointer(1); }
+      else {
+        const ft = t - za;
+        if (F.points === 4) { for (let i = 0; i < N; i++) { cols[i] = wheel(Math.floor(i * 256 / N + ft * 256 / 700)); lv[i] = 1; } }
+        else if (F.points > 0) { zones(4, 0.6); if (Math.floor(ft / 220) % 2 === 0) pointer(1); }
+        else { zones(4, 0.35); if (Math.floor(ft / 220) % 2 === 0) for (let k = 0; k < K; k++) { const w = pointerW(k, pos); if (w > 0) { const led = scaleLed(k); cols[led] = MISS; lv[led] = w; } } }
+      }
+    } else if (ph === "result") {
+      zones(4, 0.5); pointer(0.4 + 0.5 * breath(t, 2000));
+      if (F.points === 0) { cols[GAP[1]] = MISS; lv[GAP[1]] = 0.6; }
+      else for (let g = 0; g < F.points - 1 && g < 3; g++) { cols[GAP[g]] = GOLD; lv[GAP[g]] = 0.7; }
+    } else if (ph === "over") {
+      const b = 0.45 + 0.55 * breath(t, 2400);
+      if (F.settings.teams) {
+        const [a, c] = F.score, sum = a + c, split = sum ? Math.floor((a * K + sum / 2) / sum) : Math.floor(K / 2), win = a === c ? -1 : a > c ? 0 : 1;
+        for (let k = 0; k < K; k++) { const tm = k < split ? 0 : 1, led = scaleLed(k); cols[led] = TEAM[tm]; lv[led] = win < 0 || win === tm ? b : 0.15; }
+      } else {
+        const fill = F.maxScore ? Math.floor((F.score[0] * K + F.maxScore / 2) / F.maxScore) : 0;
+        for (let k = 0; k < K; k++) {
+          const led = scaleLed(k);
+          if (F.newBest) { cols[led] = wheel(Math.floor(k * 256 / K + t * 256 / 2400)); lv[led] = k < fill ? 1 : 0.12; }
+          else { cols[led] = GOLD; lv[led] = k < fill ? b : 0.06; }
+        }
+      }
+      gap(GOLD, 0.3);
+    }
+    return {cols, lv, wh};
+  }
+  function ownerOf(led) { const n = F.players.length; let i = 0; while (i + 1 < n && Math.floor((i + 1) * N / n) <= led) i++; return i; }
+  function paintSvg(svg, f) {
+    for (let i = 0; i < N; i++) {
+      const c = f.cols[i], l = Math.min(1, f.lv[i]), w = Math.min(1, f.wh[i]) * 255;
+      if (!c || l <= 0) { setAttr(svg._dots[i], "fill", "#15181b"); setAttr(svg._halo[i], "opacity", "0"); continue; }
+      const k = 0.35 + 0.65 * l, ch = v => Math.min(255, Math.round(v * k + w)), rgb = `${ch(c.r)},${ch(c.g)},${ch(c.b)}`;
+      setAttr(svg._dots[i], "fill", `rgba(${rgb},${(0.3 + 0.7 * l).toFixed(2)})`);
+      setAttr(svg._halo[i], "fill", `rgb(${rgb})`);
+      setAttr(svg._halo[i], "opacity", (0.85 * l).toFixed(2));
+    }
+  }
+
+  // ----- Ton -----
+  function unlockAudio() {
+    if (!sound) return;
+    try {
+      if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; actx = new AC(); }
+      if (actx.state === "suspended") actx.resume();
+    } catch (e) { actx = null; }
+  }
+  function beep(freq, dur, vol, type, delay) {
+    if (!sound || !actx || actx.state !== "running") return;
+    const t = actx.currentTime + (delay || 0), o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const fanfare = big => [523, 659, 784, 1047, big ? 1319 : 0].forEach((f, i) => { if (f) beep(f, 0.5, 0.12, "triangle", i * 0.1); });
+  const sadTrombone = () => [392, 370, 349, 311].forEach((f, i) => beep(f, i === 3 ? 0.7 : 0.3, 0.09, "sawtooth", i * 0.3));
+
+  // ----- Laden und Senden -----
+  async function load() {
+    if (loading) { again = true; return; }
+    loading = true;
+    try { apply(await getJson("/api/feel?id=" + me, 1500)); } catch (e) { /* nächster Status versucht es erneut */ }
+    finally { loading = false; if (again) { again = false; load(); } }
+  }
+  function apply(j) {
+    const now = performance.now(), key = j.state + ":" + j.round;
+    const prev = F ? F.players.map(p => p.uid) : null;
+    F = j; fvSeen = j.fv;
+    if (key !== keySeen) { keySeen = key; t0 = now - j.stateMs; lastStage = -1; } else t0 = Math.min(t0, now - j.stateMs);
+    if (j.ready && j.autoInMs) { const r = now - (j.autoMs - j.autoInMs); ready0 = ready0 && Math.abs(ready0 - r) < 400 ? Math.min(ready0, r) : r; }
+    if (!j.ready) ready0 = 0;
+    if (prev) { const nw = j.players.find(p => !prev.includes(p.uid)); if (nw) flash = {uid: nw.uid, t: now}; }
+    if (j.cv !== own.cv) loadOwn();
+    render();
+    kick();
+  }
+  async function loadOwn() {
+    if (ownLoading) return;
+    ownLoading = true;
+    try { applyOwn(await getJson("/api/feel/cards", 1500)); } catch (e) { /* später erneut */ }
+    finally { ownLoading = false; }
+  }
+  function applyOwn(j) { own = {cv: j.cv, cards: j.cards, max: j.max}; renderOwn(); if (F) render(); }
+  let chain = Promise.resolve();
+  function post(path, body, opts) {
+    opts = opts || {};
+    const run = async () => {
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 3000);
+      try {
+        const r = await fetch("/api/feel/" + path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body), signal: ctl.signal});
+        const j = await r.json().catch(() => null);
+        if (r.ok && j && j.ok) { if (j.fv != null) { if (j.me == null && F && F.me) load(); else apply(j); } else if (j.cards) applyOwn(j); return j; }
+        const err = (j && j.error) || {code: "http", message: "Fehler " + r.status};
+        if ((opts.quiet || []).includes(err.code)) load();
+        else if (opts.onError) opts.onError(err);
+        else toast(err.message, true);
+        return {error: err};
+      } catch (e) {
+        if (!opts.noRetry) toast("Keine Verbindung zum Untersetzer", true, () => post(path, body, opts));
+        return {error: {code: "send_failed"}};
+      } finally { clearTimeout(to); }
+    };
+    const p = chain.then(run);
+    chain = p.catch(() => {});
+    return p;
+  }
+
+  // Nächste Karte: zufällig aus den gewählten Arten, möglichst in dieser Partie noch nicht dagewesen
+  const recent = [];
+  function pickQ() {
+    const m = F.settings.cats, pool = [];
+    FQ.forEach((v, i) => { if (m & (1 << v[0])) pool.push(i); });
+    if (m & (1 << FQ_OWN)) own.cards.forEach(k => pool.push(1000 + k.id));
+    if (!pool.length) return null;
+    const used = new Set([...F.history.map(h => h[0]), ...recent, F.q]);
+    let fresh = pool.filter(q => !used.has(q));
+    if (!fresh.length) fresh = pool.filter(q => q !== F.q);
+    if (!fresh.length) fresh = pool;
+    const ownFresh = fresh.filter(q => q >= 1000);
+    if (ownFresh.length && Math.random() < 0.35) fresh = ownFresh;
+    const q = fresh[Math.floor(Math.random() * fresh.length)];
+    recent.push(q); if (recent.length > 40) recent.shift();
+    return q;
+  }
+  function next() {
+    if (!F) return;
+    unlockAudio();
+    const q = pickQ();
+    if (q == null) { toast("Keine Karten aktiv. In den Einstellungen Kartenarten wählen.", true); return; }
+    post("action", {action: "next", q, round: F.round, id: me}, {quiet: ["stale", "busy", "wrong_state"]});
+  }
+  function otherCard() {
+    const q = pickQ();
+    if (q == null) return;
+    post("action", {action: "card", q, round: F.round, id: me}, {quiet: ["stale", "wrong_state"]});
+  }
+
+  // ----- Zeiger schieben -----
+  function sendPos(final) {
+    clearTimeout(sendTimer); sendTimer = 0;
+    if (localPos == null || !F) return;
+    if (localPos === lastSent && !final) return;
+    lastSent = localPos;
+    post("action", {action: "move", pos: localPos, round: F.round, id: me}, {quiet: ["stale", "wrong_state", "psychic", "wrong_team"], noRetry: !final});
+  }
+  function setLocal(pos, final) {
+    pos = Math.max(0, Math.min(100, Math.round(pos)));
+    if (pos !== localPos) {
+      const tick = Math.round(pos / 5);
+      if (tick !== lastTick) { lastTick = tick; beep(300 + pos * 6, 0.025, 0.05, "square"); if (navigator.vibrate) navigator.vibrate(5); }
+    }
+    localPos = pos; localUntil = performance.now() + 900;
+    renderSlider();
+    paintNow();
+    if (final) sendPos(true);
+    else if (!sendTimer) sendTimer = setTimeout(() => sendPos(false), 110);
+  }
+  // Winkel am Ring → Skalenposition: LED k sitzt bei k/24 · 360° ab oben im Uhrzeigersinn
+  function posFromPoint(e) {
+    const r = $("bSvg").getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+    let a = Math.atan2(x, -y) * 180 / Math.PI;  // 0° oben, im Uhrzeigersinn
+    if (F.settings.mirror) a = -a;
+    a = ((a % 360) + 360) % 360;
+    const start = FIRST * 15, span = (K - 1) * 15;  // 210° … 510°
+    let rel = a - start; if (rel < 0) rel += 360;
+    if (rel > span) rel = rel - span < (360 - span) / 2 ? span : 0;  // in der Lücke: nächstes Ende
+    return rel / span * 100;
+  }
+  function paintNow() { lastPaint = performance.now(); paintSvg($("bSvg"), frame(lastPaint)); }
+
+  // ----- Status-Kurzfassung (alle Seiten) -----
+  function onStatus(fk) {
+    if (!fk) return;
+    if (fk.fv !== fvSeen) load();
+    const mineSeer = F && F.me && fk.seer === F.me.uid && fk.state === "guess" && !fk.asleep;
+    if (mineSeer && !visible && notifiedRound !== fk.round) {
+      notifiedRound = fk.round;
+      show("bTurn", true);
+      if (navigator.vibrate) navigator.vibrate([60, 50, 60]);
+      announce("Bauchgefühl: Du bist Hellseher!");
+    }
+    if (!mineSeer || visible) show("bTurn", false);
+    const sm = summary();
+    set("gFeelState", sm); show("gFeelState", !!sm);
+  }
+  function summary() {
+    if (!F || F.state === "off") return "";
+    const n = F.players.length, sp = seerP();
+    let t = n === 1 ? "1 Spieler" : `${n} Spieler`;
+    if (F.asleep) t += " · Pause";
+    else if (F.state === "lobby") t += " · Warte auf den Start";
+    else if (F.state === "guess" || F.state === "locked") t += ` · Runde ${F.turn}/${F.settings.rounds}` + (sp ? ` · 🔮 ${sp.name}` : "");
+    else if (F.state === "reveal") t += " · Auflösung läuft …";
+    else if (F.state === "result") t += ` · Runde ${F.turn}: +${F.points}`;
+    else t += F.settings.teams ? ` · Endstand ${F.score[0]}:${F.score[1]}` : ` · ${F.score[0]} von ${F.maxScore} Punkten`;
+    return t;
+  }
+
+  // ----- Darstellung -----
+  function render() {
+    if (!F) return;
+    const now = performance.now(), ph = phase(now), meP = mine(), n = F.players.length, seer = amSeer(), sp = seerP();
+    lastPh = ph; lastRender = now;
+    show("bSleep", ph === "asleep");
+    const inRound = ["guess", "side", "drum", "reveal", "result", "over"].includes(ph) && F.turn > 0;
+    // Karte
+    show("bCard", inRound);
+    const [l, r] = cardOf(F.q);
+    set("bL", l); set("bR", r); set("bEndL", inRound ? l : ""); set("bEndR", inRound ? r : "");
+    set("bSlL", l); set("bSlR", r);
+    if (inRound) {
+      let cn = `Runde ${F.turn}/${F.settings.rounds}`;
+      if (ph === "over") cn = `Partie ${F.partie} vorbei · letzte Karte`;
+      else {
+        if (sp) cn += ` · 🔮 ${seer ? "Du bist" : sp.name + " ist"} Hellseher`;
+        if (F.settings.teams && sp) cn += ` · ${TEAM_NAME[F.seerTeam]}`;
+      }
+      set("bCardN", cn);
+      const box = $("bCard"), k = F.round + ":" + F.q;
+      if (box.dataset.key !== k) { box.dataset.key = k; box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop"); announce(`Neue Karte: ${l} bis ${r}`); }
+      const cl = $("bClue");
+      show(cl, !!F.clue);
+      if (F.clue && cl.dataset.v !== F.clue) { cl.dataset.v = F.clue; cl.textContent = "„" + F.clue + "“"; cl.classList.remove("pop"); void cl.offsetWidth; cl.classList.add("pop"); }
+      if (!F.clue) cl.dataset.v = "";
+    }
+    renderCenter(now, ph);
+    // Schieben
+    const guessing = ph === "guess" && canGuess();
+    $("bWheel").classList.toggle("drag", guessing);
+    show("bSlideBox", inRound && (ph === "guess" || ph === "side" || ph === "drum") && !seer);
+    $("bSlide").disabled = !guessing;
+    renderSlider();
+    // Hellseher
+    show("bSeer", ph === "guess" && seer);
+    // Ergebnis
+    renderRes(ph);
+    renderScore(ph);
+    // Knöpfe
+    const nextVis = ph === "lobby" || ph === "result" || ph === "over" || ph === "off";
+    show("bNext", nextVis);
+    $("bNext").disabled = !F.enough;
+    set("bNext", ph === "result" ? "Nächste Runde ›" : ph === "over" ? "▶ Neue Partie" : "▶ Los geht's");
+    show("bLock", ph === "guess" && canGuess());
+    show("bUnlock", (ph === "side" || ph === "drum") && canGuess());
+    show("bSideL", ph === "side" && isOpp()); show("bSideR", ph === "side" && isOpp());
+    const showReveal = ph === "drum" || (ph === "side" && F.side != null);
+    show("bReveal", showReveal);
+    set("bReveal", "🥁 Jetzt auflösen");
+    $("bSideL").setAttribute("aria-pressed", String(F.side === 0)); $("bSideR").setAttribute("aria-pressed", String(F.side === 1));
+    set("bHint", hintText(ph, meP, seer, sp));
+    if (ph !== "reveal") { renderPlayers(ph); renderHist(); }
+    renderMe(meP, n);
+    renderSettings();
+    show("bLeave", !!meP);
+    show("bEnd", n > 0);
+    if (S) renderStart();
+  }
+  function hintText(ph, meP, seer, sp) {
+    const teams = F.settings.teams;
+    if (ph === "off") return "Tritt unten bei. Ab 2 Leuten mit Handy geht es los.";
+    if (ph === "lobby") {
+      if (F.enough) return "Alle da? Dann los! Je mehr mitraten, desto lustiger die Diskussion.";
+      return teams ? "Im Team-Modus braucht jedes Team mindestens 2 Leute." : "Noch mindestens eine Person mehr.";
+    }
+    if (ph === "guess") {
+      if (!meP) return "Tritt unten bei, um mitzuraten.";
+      if (seer) return "Sag deinen Hinweis laut. Die anderen schieben, du schweigst und genießt.";
+      if (!canGuess()) return `${TEAM_NAME[F.seerTeam]} rät gerade. Hört gut zu: Gleich tippt ihr, ob das Ziel links oder rechts liegt.`;
+      return (sp ? sp.name : "Der Hellseher") + (F.clue ? " hat einen Hinweis gegeben." : " überlegt sich einen Hinweis.") + " Besprecht euch und schiebt den Zeiger am Ring, dann einloggen.";
+    }
+    if (ph === "side") return isOpp() ? "Liegt das Ziel links oder rechts vom Zeiger? Einigt euch und tippt. Richtig = 1 Punkt." : `${TEAM_NAME[1 - F.seerTeam]} überlegt: links oder rechts?`;
+    if (ph === "drum") return F.settings.pullReveal ? "Eingeloggt! Wer jetzt an der Shisha zieht, deckt auf." : "Eingeloggt! Gleich wird aufgedeckt …";
+    if (ph === "reveal") return "Wo liegt das Ziel …?";
+    if (ph === "result") { if (F.turn >= F.settings.rounds) return ""; const nx = nextSeerName(); return nx === null ? "Als Nächstes bist du Hellseher." : nx ? `Als Nächstes ist ${nx} Hellseher.` : ""; }
+    if (ph === "over") return F.settings.teams ? "Revanche? Teams bleiben, die Punkte starten neu." : "Noch eine Partie? Euer Bestwert bleibt stehen.";
+    return "";
+  }
+  function nextSeerName() {
+    const P = F.players; if (!P.length) return "";
+    const team = F.settings.teams ? (F.turn + 2) % 2 : 0;  // nächste Runde: turn+1, Team (turn+1+1)%2
+    const cand = P.filter(p => !F.settings.teams || p.team === team);
+    if (!cand.length) return "";
+    const last = F.history.filter(h => !F.settings.teams || h[5] === team).map(h => h[4]).pop() || 0;
+    const p = cand.find(x => x.uid > last) || cand[0];
+    return nameOf(p) === "Du" ? null : p.name;
+  }
+  function renderCenter(now, ph) {
+    const T = $("bT");
+    let tt = "Bauchgefühl", ts = "", tc = "";
+    const pos = shownPos();
+    if (ph === "asleep") { tt = "Pause"; ts = "Weiterspielen tippen"; }
+    else if (ph === "lobby") { tt = F.enough ? "Bereit" : "Warte …"; ts = `${F.players.length} Spieler`; }
+    else if (ph === "guess") {
+      if (amSeer() && F.target != null) { tt = "🔮"; ts = "Ziel: die helle Zone"; }
+      else { tt = String(pos); ts = F.mover ? `zuletzt: ${(() => { const p = byUid(F.mover); return p ? nameOf(p) : "?"; })()}` : "Zeiger schieben"; }
+    }
+    else if (ph === "side") { tt = "◀ ? ▶"; ts = "links oder rechts?"; }
+    else if (ph === "drum") { tt = "🥁"; ts = F.settings.pullReveal ? "Zug deckt auf" : "Gleich …"; const s = Math.ceil((F.autoMs - (now - ready0)) / 1000); if (ready0 && s > 0) ts += ` · ${s}`; }
+    else if (ph === "reveal" && stage(now) < 4) { tt = "…"; ts = "Achtung …"; }
+    else if (ph === "reveal" || ph === "result") {
+      tt = F.points ? "+" + F.points : "0"; tc = F.points === 4 ? "var(--yellow)" : F.points ? "var(--green)" : "var(--muted)";
+      ts = F.points === 4 ? "VOLLTREFFER!" : F.points === 3 ? "Ganz nah!" : F.points === 2 ? "Nicht schlecht" : "Daneben";
+    } else if (ph === "over") {
+      if (F.settings.teams) { const [a, b] = F.score; tt = `${a}:${b}`; ts = a === b ? "Unentschieden!" : `${TEAM_NAME[a > b ? 0 : 1]} gewinnt`; tc = a === b ? "" : css(TEAM[a > b ? 0 : 1]); }
+      else { tt = String(F.score[0]); ts = F.newBest ? "🏆 Neuer Bestwert!" : `von ${F.maxScore} Punkten`; tc = "var(--yellow)"; }
+    }
+    set(T, tt); T.style.color = tc;
+    set("bS", ts);
+  }
+  function renderSlider() {
+    if (!F) return;
+    const v = shownPos(), s = $("bSlide");
+    if (!drag || drag.src !== "slider") s.value = String(v);
+    set("bSlV", String(v));
+  }
+  function rating(sc, max) {
+    const f = max ? sc / max : 0;
+    return f >= 0.85 ? "🧠 Gedankenleser!" : f >= 0.65 ? "💞 Ihr seid auf einer Wellenlänge" : f >= 0.45 ? "👍 Gutes Bauchgefühl" : f >= 0.25 ? "🤔 Da geht noch was" : "🙈 Kennt ihr euch überhaupt?";
+  }
+  function renderRes(ph) {
+    const el = $("bRes");
+    el.className = "bres";
+    let t = "";
+    if (ph === "result" || ph === "over" || (ph === "reveal" && stage(performance.now()) >= 4)) {
+      const d = Math.abs(F.target - F.pos);
+      t = F.points === 4 ? "🎯 Volltreffer! +4" : F.points ? `+${F.points} · nur ${d} daneben` : `Daneben – Ziel lag bei ${F.target}`;
+      if (F.settings.teams && F.side != null) t += F.sidePts ? ` · ${TEAM_NAME[1 - F.seerTeam]} +1` : ` · ${TEAM_NAME[1 - F.seerTeam]} lag falsch`;
+      if (ph === "over") t = F.settings.teams ? t : rating(F.score[0], F.maxScore);
+      el.classList.add("p" + (ph === "over" ? 4 : F.points));
+    }
+    set(el, t);
+  }
+  function renderScore(ph) {
+    const box = $("bScore"), on = F.turn > 0 && ph !== "lobby" && ph !== "off";
+    show(box, on);
+    if (!on) return;
+    // Während der Auflösung noch der alte Stand, sonst wäre die Spannung dahin
+    const sc = F.score.slice();
+    if (ph === "reveal" && stage(performance.now()) < 4) {
+      const t = F.settings.teams ? F.seerTeam : 0;
+      sc[t] -= F.points;
+      if (F.settings.teams) sc[1 - t] -= F.sidePts;
+    }
+    let key;
+    if (F.settings.teams) {
+      key = JSON.stringify(["t", sc]);
+      if (box.dataset.key === key) return;
+      box.dataset.key = key; box.textContent = "";
+      const row = document.createElement("div"); row.className = "bs-row";
+      const a = document.createElement("span"), b = document.createElement("span");
+      a.append(TEAM_NAME[0] + " "); const ab = document.createElement("b"); ab.textContent = sc[0]; a.append(ab);
+      const bb = document.createElement("b"); bb.textContent = sc[1]; b.append(bb, " " + TEAM_NAME[1]);
+      row.append(a, b);
+      const tr = document.createElement("div"); tr.className = "bs-tr";
+      const sum = sc[0] + sc[1];
+      [0, 1].forEach(t => { const i = document.createElement("i"); i.style.background = css(TEAM[t]); i.style.width = (sum ? sc[t] / sum * 100 : 50) + "%"; tr.appendChild(i); });
+      box.append(row, tr);
+    } else {
+      key = JSON.stringify(["k", sc[0], F.maxScore, F.best]);
+      if (box.dataset.key === key) return;
+      box.dataset.key = key; box.textContent = "";
+      const row = document.createElement("div"); row.className = "bs-row";
+      const a = document.createElement("span"); a.append("Gruppe: "); const ab = document.createElement("b"); ab.textContent = `${sc[0]} / ${F.maxScore}`; a.append(ab, " Punkte");
+      const b = document.createElement("span"); b.textContent = F.best ? `🏆 Bestwert ${F.best}` : "";
+      row.append(a, b);
+      const tr = document.createElement("div"); tr.className = "bs-tr";
+      const i = document.createElement("i"); i.style.background = "linear-gradient(90deg,#ffb414,#ffe082)"; i.style.width = (F.maxScore ? sc[0] / F.maxScore * 100 : 0) + "%"; tr.appendChild(i);
+      box.append(row, tr);
+    }
+  }
+  function renderMe(p, n) {
+    const full = n >= F.maxPlayers, form = !p || editing;
+    show("bJoinForm", form); show("bMe", !!p && !editing);
+    if (p) { $("bMeDot").style.background = $("bMeDot").style.color = cssCol(p.color); set("bMeName", p.name + (F.settings.teams ? ` · ${TEAM_NAME[p.team]}` : "")); }
+    if (!p) editing = false;
+    set("bJoinH", p ? "Name, Farbe oder Team ändern" : "Mitspielen");
+    set("bJoinBtn", p ? "Speichern" : "Mitspielen");
+    show("bJoinCancel", !!p);
+    $("bJoinBtn").disabled = !p && full;
+    if (!p && full) set("bJoinErr", "Schon 8 Spieler – mehr Farben hat der Ring nicht.");
+    const inp = $("bName");
+    if (form && !inp.value && document.activeElement !== inp && !inp.dataset.touched) inp.value = p ? p.name : store.get(NAME_KEY) || (S && S.player.current !== "Unbekannt" ? S.player.current : "");
+    if (p && !editing) { pickColor = p.color; pickTeam = p.team; }
+    const taken = new Map(F.players.filter(q => !p || q.uid !== p.uid).map(q => [q.color, q.name]));
+    $$("#bColors button").forEach(b => {
+      const i = +b.dataset.c, by = taken.get(i);
+      b.disabled = by != null;
+      b.title = by != null ? `${ROU_COLORS[i][0]}: vergeben an ${by}` : ROU_COLORS[i][0];
+      b.setAttribute("aria-checked", String(i === pickColor));
+    });
+    set("bColorTxt", pickColor >= 0 ? "Farbe: " + ROU_COLORS[pickColor][0] : "Farbe: automatisch");
+    show("bTeamSeg", F.settings.teams);
+    $$("#bTeamSeg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.t === pickTeam)));
+  }
+  function renderPlayers(ph) {
+    const list = $("bPlayers"), n = F.players.length;
+    set("bCount", n ? `(${n}/${F.maxPlayers})` : "");
+    show("bNoPlayers", n === 0);
+    const key = JSON.stringify([F.players, ph, F.me && F.me.uid, F.seer, F.settings.teams]);
+    if (list.dataset.key === key) return;
+    list.dataset.key = key; list.textContent = "";
+    const P = F.settings.teams ? F.players.slice().sort((a, b) => a.team - b.team) : F.players;
+    P.forEach(p => {
+      const li = document.createElement("li");
+      const dot = document.createElement("span"); dot.className = "rdot"; dot.style.background = dot.style.color = cssCol(p.color);
+      const mid = document.createElement("div"); mid.className = "grow";
+      const nm = document.createElement("div"); nm.className = "rp-n"; nm.appendChild(document.createTextNode(p.name));
+      const tag = (t, c, st) => { const x = document.createElement("span"); x.className = "rtag" + (c ? " " + c : ""); x.textContent = t; if (st) x.style.cssText = st; nm.appendChild(x); };
+      if (F.me && p.uid === F.me.uid) tag("du", "me");
+      if (F.settings.teams) tag(TEAM_NAME[p.team], "", `color:${css(TEAM[p.team])}`);
+      if (F.seer === p.uid && ph !== "lobby" && ph !== "off") tag("🔮 Hellseher", "me");
+      const meta = document.createElement("div"); meta.className = "rp-m num";
+      meta.textContent = p.turns ? `🔮 ${p.turns}× Hellseher · ${p.seer} Punkte` + (p.bulls ? ` · 🎯 ${p.bulls}` : "") : "noch nicht Hellseher gewesen";
+      mid.append(nm, meta);
+      const x = document.createElement("button"); x.type = "button"; x.className = "rp-x"; x.textContent = "✕";
+      x.setAttribute("aria-label", F.me && p.uid === F.me.uid ? "Runde verlassen" : p.name + " entfernen");
+      x.disabled = ph === "reveal";
+      x.onclick = () => removePlayer(p);
+      li.append(dot, mid, x);
+      list.appendChild(li);
+    });
+  }
+  function renderHist() {
+    const h = F.history, ul = $("bHist");
+    set("bHistN", h.length ? `(${h.length})` : "");
+    const key = JSON.stringify([h, own.cv, F.players.map(p => [p.uid, p.name])]);
+    if (ul.dataset.key === key) return;
+    ul.dataset.key = key; ul.textContent = "";
+    if (!h.length) { const li = document.createElement("li"); li.textContent = "Noch keine Runde aufgelöst."; ul.appendChild(li); return; }
+    h.slice().reverse().forEach((r, i) => {
+      const [q, tg, pos, pts, seer, team, side, sidePts, clue] = r, [l, rr] = cardOf(q), p = byUid(seer);
+      const li = document.createElement("li"), sp = document.createElement("span");
+      li.textContent = `${h.length - i}. ${l} ↔ ${rr}` + (clue ? ` · „${clue}“` : "");
+      let m = `🔮 ${p ? p.name : "(weg)"} · Ziel ${tg}, Zeiger ${pos} → ` + (pts === 4 ? "🎯 +4" : "+" + pts);
+      if (F.settings.teams) m += ` (${TEAM_NAME[team]})` + (side >= 0 ? ` · Tipp ${side ? "rechts" : "links"}${sidePts ? " +1" : ""}` : "");
+      sp.textContent = m;
+      li.appendChild(sp); ul.appendChild(li);
+    });
+  }
+  function renderSettings() {
+    const st = F.settings;
+    if (document.activeElement !== $("bPull")) $("bPull").checked = st.pullReveal;
+    if (document.activeElement !== $("bMirror")) $("bMirror").checked = st.mirror;
+    if (document.activeElement !== $("bTeams")) $("bTeams").checked = st.teams;
+    $$("#bRoundSeg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.r === st.rounds)));
+    $$("#bCats button").forEach(b => b.setAttribute("aria-pressed", String(!!(st.cats & (1 << +b.dataset.c)))));
+    $("bSound").checked = sound;
+    const b = document.querySelector(`#bCats button[data-c="${FQ_OWN}"]`);
+    if (b) set(b, `${FQ_CATS[FQ_OWN][0]} ${FQ_CATS[FQ_OWN][1]} (${own.cards.length})`);
+  }
+  function renderOwn() {
+    const ul = $("bOwnList");
+    ul.textContent = "";
+    own.cards.forEach(k => {
+      const li = document.createElement("li"), t = document.createElement("span");
+      t.textContent = k.text.replace("|", " ↔ ");
+      const x = document.createElement("button"); x.type = "button"; x.className = "rp-x"; x.textContent = "✕";
+      x.setAttribute("aria-label", "Karte löschen");
+      x.onclick = () => post("cards", {remove: k.id});
+      li.append(t, x); ul.appendChild(li);
+    });
+    set("bOwnN", own.cards.length ? `(${own.cards.length})` : "");
+    validateOwn();
+  }
+  const cleanSide = id => $(id).value.replace(/[\u0000-\u001F\u007F|]/g, " ").trim();
+  function validateOwn() {
+    const l = Array.from(cleanSide("bOwnL")).length, r = Array.from(cleanSide("bOwnR")).length, full = own.cards.length >= own.max;
+    $("bOwnAdd").disabled = !l || !r || l > 30 || r > 30 || full;
+    set("bOwnErr", full ? `Schon ${own.max} eigene Karten. Erst eine löschen.` : l > 30 || r > 30 ? "Höchstens 30 Zeichen je Seite." : "");
+  }
+
+  // ----- Animation -----
+  function loop(now) {
+    raf = 0;
+    if (!visible || document.visibilityState === "hidden" || !F) return;
+    const ph = phase(now);
+    if (ph !== lastPh) render();
+    if (ph === "drum" && ready0) {
+      const beat = Math.floor((now - ready0) / Math.max(90, 260 - (now - ready0) / 30));
+      if (beat !== lastBeat) { lastBeat = beat; beep(140 + (beat % 2) * 30, 0.05, 0.07, "square"); }
+    }
+    if (ph === "reveal" || ph === "result" || ph === "over") {
+      const s = stage(now);
+      if (s !== lastStage) {
+        if (lastStage >= 0 && s > lastStage && s >= 1 && s <= 3) { beep(330 + s * 110, 0.14, 0.1, "triangle"); if (navigator.vibrate) navigator.vibrate(20); }
+        lastStage = s;
+        render();
+      }
+      if (s >= 4 && cheered !== String(F.round)) {
+        cheered = String(F.round);
+        if (F.state === "reveal" || now - t0 < 4000) {
+          if (F.points === 4) { fanfare(true); if (navigator.vibrate) navigator.vibrate([80, 60, 80, 60, 200]); confetti(); }
+          else if (F.points) fanfare(false); else sadTrombone();
+          const T = $("bT"); T.classList.remove("win"); void T.offsetWidth; T.classList.add("win");
+        }
+        render();
+      }
+    }
+    if (ph === "drum" && now - lastRender > 250) render();
+    if (now - lastPaint >= 30) { lastPaint = now; paintSvg($("bSvg"), frame(now)); }
+    raf = requestAnimationFrame(loop);
+  }
+  function kick() {
+    if (visible && !raf) raf = requestAnimationFrame(loop);
+    if (S && S.led.effect === "feel") kickAnimation();
+  }
+  function setVisible(v) {
+    visible = v;
+    if (v) { show("bTurn", false); if (F) render(); load(); kick(); }
+  }
+
+  // ----- Aktionen -----
+  async function join() {
+    const inp = $("bName"), name = inp.value.replace(/[\u0000-\u001F\u007F]/g, "").trim();
+    if (!name) { set("bJoinErr", "Bitte einen Namen eingeben."); inp.focus(); return; }
+    if (Array.from(name).length > 24) { set("bJoinErr", "Höchstens 24 Zeichen."); return; }
+    set("bJoinErr", "");
+    unlockAudio();
+    const was = mine(), body = {id: me, name};
+    if (pickColor >= 0) body.color = pickColor;
+    if (F && F.settings.teams && pickTeam >= 0) body.team = pickTeam;
+    const r = await post("join", body, {onError: e => set("bJoinErr", e.message)});
+    if (r && r.ok) {
+      store.set(NAME_KEY, name);
+      editing = false; delete inp.dataset.touched;
+      toast(was ? "Gespeichert" : "Du bist dabei – schau auf den Ring!");
+      if (navigator.vibrate) navigator.vibrate(40);
+      inp.blur();
+      if (!was) window.scrollTo({top: 0, behavior: "smooth"});
+    }
+  }
+  async function removePlayer(p) {
+    const self = F.me && p.uid === F.me.uid;
+    const ok = await confirmDlg(self ? "Runde verlassen?" : p.name + " entfernen?", self ? "Dein Segment verschwindet vom Ring. Du kannst jederzeit wieder beitreten." : `${p.name} wird aus der Runde genommen. Ist ${p.name} gerade Hellseher, übernimmt die nächste Person mit neuem Ziel.`, self ? "Verlassen" : "Entfernen");
+    if (ok) post("action", {action: "remove", uid: p.uid, id: me});
+  }
+  async function sendClue() {
+    const v = $("bClueIn").value.replace(/[\u0000-\u001F\u007F]/g, "").trim();
+    if (Array.from(v).length > 40) { set("bClueErr", "Höchstens 40 Zeichen."); return; }
+    set("bClueErr", "");
+    const r = await post("action", {action: "clue", text: v, round: F.round, id: me}, {quiet: ["stale", "wrong_state"], onError: e => set("bClueErr", e.message)});
+    if (r && r.ok) { $("bClueIn").value = ""; $("bClueIn").blur(); toast(v ? "Hinweis wird auf allen Handys gezeigt" : "Hinweis entfernt"); }
+  }
+
+  function init() {
+    const svg = $("bSvg");
+    buildRing(svg);
+    ROU_COLORS.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.c = i; b.setAttribute("role", "radio"); b.setAttribute("aria-label", c[0]);
+      b.style.background = b.style.color = `rgb(${c[1]},${c[2]},${c[3]})`;
+      b.onclick = () => { pickColor = pickColor === i ? -1 : i; if (F) renderMe(mine(), F.players.length); };
+      $("bColors").appendChild(b);
+    });
+    $$("#bTeamSeg button").forEach(b => b.onclick = () => { pickTeam = +b.dataset.t; if (F) renderMe(mine(), F.players.length); });
+    FQ_CATS.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.dataset.c = i; b.textContent = c[0] + " " + c[1];
+      b.onclick = () => {
+        if (!F) return;
+        const m = F.settings.cats ^ (1 << i);
+        if (!(m & 0x7F)) { toast("Mindestens eine Kartenart", true); return; }
+        post("settings", {cats: m});
+      };
+      $("bCats").appendChild(b);
+    });
+    $$("#bRoundSeg button").forEach(b => b.onclick = () => post("settings", {rounds: +b.dataset.r}));
+    $("bPull").onchange = () => post("settings", {pullReveal: $("bPull").checked});
+    $("bMirror").onchange = () => post("settings", {mirror: $("bMirror").checked});
+    $("bTeams").onchange = () => post("settings", {teams: $("bTeams").checked}, {onError: e => { toast(e.message, true); load(); }});
+    $("bSound").onchange = () => { sound = $("bSound").checked; store.set(SOUND_KEY, sound ? "1" : "0"); if (sound) { unlockAudio(); setTimeout(() => fanfare(false), 60); } };
+    $("bNext").onclick = next;
+    $("bCardBtn").onclick = otherCard;
+    $("bClueBtn").onclick = sendClue;
+    $("bClueIn").onkeydown = e => { if (e.key === "Enter") sendClue(); };
+    $("bLock").onclick = () => { unlockAudio(); sendPos(true); if (navigator.vibrate) navigator.vibrate(30); post("action", {action: "lock", round: F.round, id: me}, {quiet: ["stale"]}); };
+    $("bUnlock").onclick = () => post("action", {action: "unlock", round: F.round, id: me}, {quiet: ["stale", "wrong_state"]});
+    $("bSideL").onclick = () => { unlockAudio(); post("action", {action: "side", side: 0, round: F.round, id: me}, {quiet: ["stale"]}); };
+    $("bSideR").onclick = () => { unlockAudio(); post("action", {action: "side", side: 1, round: F.round, id: me}, {quiet: ["stale"]}); };
+    $("bReveal").onclick = () => { unlockAudio(); if (F) post("action", {action: "reveal", round: F.round, id: me}, {quiet: ["stale", "no_side"]}); };
+    $("bWake").onclick = () => post("action", {action: "wake", id: me});
+    $("bEnd").onclick = async () => {
+      if (await confirmDlg("Spiel beenden?", "Alle Spieler, Punkte, der Bestwert und der Rückblick werden gelöscht, der Ring zeigt wieder das normale Licht. Eigene Karten bleiben.", "Beenden")) post("action", {action: "end", confirm: true, id: me});
+    };
+    $("bLeave").onclick = () => { const p = mine(); if (p) removePlayer(p); };
+    $("bJoinBtn").onclick = join;
+    $("bName").onkeydown = e => { if (e.key === "Enter") join(); };
+    $("bName").oninput = () => { $("bName").dataset.touched = "1"; set("bJoinErr", ""); };
+    $("bEdit").onclick = () => { editing = true; const p = mine(); $("bName").value = p ? p.name : ""; pickColor = p ? p.color : -1; pickTeam = p ? p.team : -1; render(); $("bName").focus(); };
+    $("bJoinCancel").onclick = () => { editing = false; set("bJoinErr", ""); render(); };
+    // Zeiger am Ring ziehen oder tippen
+    const wheel = $("bWheel");
+    wheel.addEventListener("pointerdown", e => {
+      unlockAudio();
+      if (!F || phase(performance.now()) !== "guess" || !canGuess()) return;
+      drag = {src: "ring", id: e.pointerId};
+      wheel.setPointerCapture(e.pointerId);
+      setLocal(posFromPoint(e), false);
+      e.preventDefault();
+    });
+    wheel.addEventListener("pointermove", e => { if (drag && drag.src === "ring" && drag.id === e.pointerId) setLocal(posFromPoint(e), false); });
+    const endDrag = e => { if (drag && drag.src === "ring" && drag.id === e.pointerId) { drag = null; setLocal(localPos, true); } };
+    wheel.addEventListener("pointerup", endDrag);
+    wheel.addEventListener("pointercancel", endDrag);
+    const sl = $("bSlide");
+    sl.addEventListener("input", () => { drag = {src: "slider"}; setLocal(+sl.value, false); });
+    sl.addEventListener("change", () => { drag = null; setLocal(+sl.value, true); });
+    $("bOwnL").oninput = validateOwn; $("bOwnR").oninput = validateOwn;
+    const addOwn = async () => {
+      const l = cleanSide("bOwnL"), r = cleanSide("bOwnR");
+      if (!l || !r) return;
+      const res = await post("cards", {add: l + "|" + r}, {onError: e => set("bOwnErr", e.message)});
+      if (res && res.ok) { $("bOwnL").value = ""; $("bOwnR").value = ""; validateOwn(); toast("Karte hinzugefügt"); }
+    };
+    $("bOwnAdd").onclick = addOwn;
+    $("bOwnL").onkeydown = e => { if (e.key === "Enter") $("bOwnR").focus(); };
+    $("bOwnR").onkeydown = e => { if (e.key === "Enter" && !$("bOwnAdd").disabled) addOwn(); };
+    $("bTurn").onclick = () => show("bTurn", false);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") kick(); });
+    validateOwn();
+  }
+  init();
+
+  return {
+    onStatus, setVisible, summary,
+    paint(svg) { if (!F || !F.players.length) return false; paintSvg(svg, frame(performance.now())); return true; },
     moving() { const ph = phase(performance.now()); return ph !== "off" && ph !== "asleep"; },
   };
 })();
