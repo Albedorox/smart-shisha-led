@@ -19,6 +19,9 @@
 // Wer würde eher? (vote.cpp, ab FW 0.9.0): alle stimmen geheim am Handy ab. Der Ring zeigt, wer schon
 // gestimmt hat, und löst auf. Haben alle gestimmt, startet ein Zugbeginn die Auflösung.
 //
+// Bauchgefühl (feel.cpp, ab FW 0.10.0): der Ring ist eine Skala zwischen zwei Gegensätzen. Ein Hellseher
+// kennt das Ziel, die anderen schieben den Zeiger. Nach dem Einloggen löst ein Zugbeginn auf.
+//
 // Bibliotheken: Adafruit NeoPixel, ArduinoJson (Bibliotheksverwalter); WiFi und
 // WebServer gehören zum ESP32-Arduino-Core.
 
@@ -29,6 +32,7 @@
 #include "app_config.h"
 #include "config_manager.h"
 #include "duel.h"
+#include "feel.h"
 #include "led_effects.h"
 #include "led_logic.h"
 #include "pull_detector.h"
@@ -54,10 +58,12 @@ Duel           duel;
 bool           duelOnRing = false;
 Vote           vote;
 bool           voteOnRing = false;
+Feel           feel;
+bool           feelOnRing = false;
 Uptime         up;
 IntervalTimer  evalTimer(app::SENSOR_EVAL_MS);
 IntervalTimer  frameTimer(app::LED_FRAME_MS);
-WebContext     web{cfg, det, ses, frame, fx, up, rou, rouOnRing, duel, duelOnRing, vote, voteOnRing};
+WebContext     web{cfg, det, ses, frame, fx, up, rou, rouOnRing, duel, duelOnRing, vote, voteOnRing, feel, feelOnRing};
 
 volatile bool     sensorLatch = false;
 volatile uint32_t sensorEdges = 0;
@@ -169,6 +175,7 @@ void setup() {
   rou.seed((uint32_t)random(0x7FFFFFFF) ^ micros());
   duel.seed((uint32_t)random(0x7FFFFFFF) ^ micros());  // Hardware-Zufall, mit laufendem Funk echt zufällig
   vote.seed((uint32_t)random(0x7FFFFFFF) ^ micros());
+  feel.seed((uint32_t)random(0x7FFFFFFF) ^ micros());
   fx.start(Effect::Boot, millis());  // nach dem WLAN-Start, damit der Komet ganz zu sehen ist
   Serial.printf("ShishaLed %s – WLAN \"%s\", http://192.168.4.1\n", app::FW_VERSION, app::AP_SSID);
 }
@@ -190,6 +197,8 @@ void loop() {
         Serial.printf("Roulette: Zug dreht das Rad (Runde %lu)\n", (unsigned long)rou.lastSpin().seq);
       } else if (vote.onPullStarted(now)) {
         Serial.printf("Wer würde eher: Zug löst Frage %lu auf\n", (unsigned long)vote.round());
+      } else if (feel.onPullStarted(now)) {
+        Serial.printf("Bauchgefühl: Zug löst Runde %u auf (%u Punkte)\n", feel.turn(), feel.points());
       }
     }
     PullRecord rec;
@@ -205,7 +214,8 @@ void loop() {
       Serial.printf("Zug %lu: %lu ms%s%s\n", (unsigned long)rec.seq, (unsigned long)rec.durationMs,
                     rec.truncated ? " (abgeschnitten)" : "", record ? " – neuer Rekord" : "");
       // Während eines Roulette-Spiels gehört der Ring dem Glücksrad; die Web-App feiert trotzdem.
-      if (record && cfg.get().mode == Mode::Smart && !rou.ownsRing() && !duel.ownsRing() && !vote.ownsRing()) fx.start(Effect::Record, now);
+      if (record && cfg.get().mode == Mode::Smart && !rou.ownsRing() && !duel.ownsRing() && !vote.ownsRing() &&
+          !feel.ownsRing()) fx.start(Effect::Record, now);
     }
   }
 
@@ -216,12 +226,14 @@ void loop() {
     rou.tick(now);
     duel.tick(now);
     vote.tick(now);
+    feel.tick(now);
     const uint8_t bri = cfg.get().brightness;
     // Vorrang: Effekt (Start-Komet) > Duell > Roulette > Wer würde eher (Spiele nicht im Modus „Aus“)
-    // > normale Anzeige. Es läuft ohnehin höchstens ein Spiel (die API lässt kein zweites zu).
+    // > Bauchgefühl > normale Anzeige. Es läuft ohnehin höchstens ein Spiel (die API lässt kein zweites zu).
     // Wartet das Rad auf den nächsten Dreh, zeigt ein Zug, der es nicht dreht, sein normales Licht.
     duelOnRing = false;
     voteOnRing = false;
+    feelOnRing = false;
     if (fx.render(now, bri, fxPixels, app::LED_COUNT)) {
       showPixels(fxPixels);
       rouOnRing = false;
@@ -236,6 +248,10 @@ void loop() {
       showPixels(fxPixels);
       rouOnRing = false;
       voteOnRing = true;
+    } else if (cfg.get().mode != Mode::Off && feel.render(now, bri, frame.phase != Phase::Idle, fxPixels)) {
+      showPixels(fxPixels);
+      rouOnRing = false;
+      feelOnRing = true;
     } else {
       showFrame(frame);
       rouOnRing = false;

@@ -6,7 +6,7 @@
 
 namespace app {
 
-constexpr const char* FW_VERSION  = "0.9.0";
+constexpr const char* FW_VERSION  = "0.10.0";
 constexpr const char* DEVICE_NAME = "Smart Shisha LED-Untersetzer";
 constexpr const char* AP_SSID     = "ShishaLed";  // offenes WLAN (Nutzer 2026-10-25, statt 06: Shisha-LED-Control)
 // Optionales WLAN-Passwort (WPA2). Leer = offenes Netz wie entschieden; sonst 8 bis 63 Zeichen,
@@ -143,6 +143,34 @@ constexpr uint8_t  VOTE_MAX_QUESTIONS   = 15;    // eigene Fragen
 constexpr uint8_t  VOTE_Q_MIN_CODEPOINTS = 3;
 constexpr uint8_t  VOTE_Q_MAX_CODEPOINTS = 100;
 constexpr size_t   VOTE_Q_BUF           = VOTE_Q_MAX_CODEPOINTS * 4 + 1;
+
+// Bauchgefühl (FW 0.10.0, feel.h): Ring = Skala zwischen zwei Gegensätzen, ein Hellseher kennt das Ziel
+constexpr uint8_t  FEEL_MAX_PLAYERS     = 8;     // Farben wie beim Roulette
+constexpr uint8_t  FEEL_MIN_PLAYERS     = 2;     // Hellseher + mindestens einer, der schiebt
+constexpr uint8_t  FEEL_SCALE_LEDS      = 21;    // Skala: 21 LEDs, unten 3 LEDs Lücke (zeigen den Hellseher)
+constexpr uint8_t  FEEL_SCALE_FIRST     = 14;    // linkes Ende (LED 0 = oben, Mitte der Skala)
+constexpr uint8_t  FEEL_POS_MAX         = 100;   // Zeiger und Ziel 0 … 100 (links … rechts)
+constexpr uint8_t  FEEL_TARGET_MIN      = 4;     // Ziel nie ganz am Rand, damit alle Zonen auf die Skala passen
+constexpr uint8_t  FEEL_TARGET_MAX      = 96;
+constexpr uint8_t  FEEL_ZONE4           = 3;     // Abstand Zeiger–Ziel bis 3 → 4 Punkte (Volltreffer)
+constexpr uint8_t  FEEL_ZONE3           = 8;     // bis 8 → 3
+constexpr uint8_t  FEEL_ZONE2           = 13;    // bis 13 → 2, darüber 0
+constexpr uint32_t FEEL_AUTO_MS         = 6000;  // eingeloggt: so lange Trommelwirbel, dann Auflösung
+constexpr uint32_t FEEL_LEAD_MS         = 900;   // Auflösung: Skala erlischt, nur der Zeiger bleibt
+constexpr uint32_t FEEL_ZONE_STEP_MS    = 650;   // … dann erscheinen die Zonen 2, 3, 4 nacheinander
+constexpr uint32_t FEEL_FINALE_MS       = 1800;  // … Jubel oder Daneben, danach Ergebnis
+constexpr uint32_t FEEL_SLEEP_MS        = 15UL * 60UL * 1000UL;
+constexpr uint8_t  FEEL_MIN_ROUNDS      = 3;
+constexpr uint8_t  FEEL_MAX_ROUNDS      = 15;
+constexpr uint8_t  FEEL_DEFAULT_ROUNDS  = 7;
+constexpr uint16_t FEEL_OWN_BASE        = 1000;  // Kartennummer: < 1000 Katalog der Web-App, ab 1000 eigene
+constexpr uint16_t FEEL_Q_MAX           = 1999;
+constexpr uint16_t FEEL_DEFAULT_CATS    = 0x007F;  // Kartenarten (Bits, Bedeutung in der Web-App): alle 7
+constexpr uint8_t  FEEL_MAX_CARDS       = 15;    // eigene Karten
+constexpr uint8_t  FEEL_SIDE_MAX_CODEPOINTS = 30;  // je Seite einer eigenen Karte
+constexpr size_t   FEEL_CARD_BUF        = (FEEL_SIDE_MAX_CODEPOINTS * 2 + 1) * 4 + 1;  // "links|rechts"
+constexpr uint8_t  FEEL_CLUE_MAX_CODEPOINTS = 40;  // Hinweis des Hellsehers (optional getippt)
+constexpr size_t   FEEL_CLUE_BUF        = FEEL_CLUE_MAX_CODEPOINTS * 4 + 1;
 
 // Konfiguration: Standardwerte und Bereiche (01 §9, D-09)
 constexpr uint16_t DEFAULT_YELLOW_MS  = 3000;

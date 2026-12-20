@@ -124,6 +124,7 @@ Zentrale Statusabfrage, Polling standardmäßig alle 250 ms (nur solange die Sei
   "roulette": { "rv": 41, "state": "ready", "asleep": false, "players": 3, "seq": 6, "winner": null },
   "duel": { "dv": 12, "state": "ready", "asleep": false, "side": 1 },
   "vote": { "vv": 7, "state": "voting", "asleep": false, "players": 4, "round": 3, "votes": 2, "voters": 3 },
+  "feel": { "fv": 12, "state": "guess", "asleep": false, "players": 3, "round": 4, "seer": 2 },
   "session": {
     "pullCount": 12,
     "lbVersion": 9,
@@ -167,10 +168,11 @@ Feldregeln:
 | `sensor.accel.flat` | `false`, wenn der Sensor stark geneigt sitzt (weniger als 85 % der Schwerkraft auf der Hochachse des Chips) |
 | `sensor.accel.rebases` | wie oft ein Dauerpegel (über 60 s) als neue Ruhe übernommen wurde |
 | `sensor.accel.i2cErrors`, `fifoOverruns` | Zähler seit dem Start, für die Fehlersuche |
-| `led.effect` | `none` \| `boot` \| `record` (laufender Lichteffekt, 04 §6.6; seit FW 0.5.0) \| `roulette` (seit FW 0.7.0: der Ring zeigt gerade das Shisha-Roulette, §7c) \| `duel` (seit FW 0.8.0: Wolken-Duell, §7d) \| `vote` (seit FW 0.9.0: Wer würde eher?, §7e) |
+| `led.effect` | `none` \| `boot` \| `record` (laufender Lichteffekt, 04 §6.6; seit FW 0.5.0) \| `roulette` (seit FW 0.7.0: der Ring zeigt gerade das Shisha-Roulette, §7c) \| `duel` (seit FW 0.8.0: Wolken-Duell, §7d) \| `vote` (seit FW 0.9.0: Wer würde eher?, §7e) \| `feel` (seit FW 0.10.0: Bauchgefühl, §7f) |
 | `roulette` | Kurzfassung des Shisha-Roulettes (seit FW 0.7.0, §7c): `rv` Änderungszähler, `state` `off` \| `ready` \| `spinning` \| `result`, `asleep`, `players` (Anzahl), `seq` letzte Runde, `winner` Spieler-ID während `spinning`/`result`, sonst `null`. Ändert sich `rv`, lädt der Client `GET /api/roulette` |
 | `duel` | Kurzfassung des Wolken-Duells (seit FW 0.8.0, §7d): `dv` Änderungszähler, `state` `off` \| `ready` \| `pulling` \| `scored` \| `over`, `asleep`, `side` (0 = links/A, 1 = rechts/B, wer dran ist). Ändert sich `dv`, lädt der Client `GET /api/duel` |
 | `vote` | Kurzfassung von „Wer würde eher?“ (seit FW 0.9.0, §7e): `vv` Änderungszähler, `state` `off` \| `lobby` \| `voting` \| `reveal` \| `result`, `asleep`, `players`, `round`, `votes` (abgegeben), `voters` (Spieler mit Handy). Ändert sich `vv`, lädt der Client `GET /api/vote?id=…` |
+| `feel` | Kurzfassung von „Bauchgefühl“ (seit FW 0.10.0, §7f): `fv` Änderungszähler, `state` `off` \| `lobby` \| `guess` \| `locked` \| `reveal` \| `result` \| `over`, `asleep`, `players`, `round`, `seer` (uid des Hellsehers oder `null`). Ändert sich `fv`, lädt der Client `GET /api/feel?id=…` |
 | `session.lastPull` | `null`, wenn noch kein Zug abgeschlossen. Seit FW 0.5.0 zusätzlich `seq` (Zugnummer) und `record` (`true`, wenn dieser Zug Platz 1 übernommen und einen früheren Bestwert geschlagen hat; der erste Zug einer Sitzung zählt nicht) |
 | `system.clients` | Anzahl verbundener WLAN-Stationen laut WLAN-Treiber; nur aufnehmen, wenn in B3 zuverlässig verfügbar, sonst Feld weglassen (WEB-08) |
 
@@ -521,6 +523,22 @@ Geheimhaltung: Spieler sind öffentlich nur über `uid` (1 … 255) bekannt. Die
 | `GET/POST /api/vote/questions` | eigene Fragen: `{"add": "Text"}` (3 … 100 Zeichen, höchstens 15) oder `{"remove": id}` |
 
 Fehler: `too_few_players`, `not_player`, `guest`, `not_voting`, `few_votes`, `busy` (während der Auflösung kein Beitritt/Entfernen/keine neue Frage), `stale`, `invalid_question`, `questions_full`.
+
+## 7f. Bauchgefühl (ab FW 0.10.0)
+
+Kooperatives Schätzspiel ab 2 Personen (alle mit eigenem Handy, höchstens 8). Der Ring ist eine Skala: 21 LEDs von LED 14 (links unten) über LED 0 (oben, Mitte) bis LED 10 (rechts unten), Farbverlauf Blau → Rotorange; die 3 LEDs unten (11 … 13) zeigen die Farbe des Hellsehers. Mit `mirror` läuft die Skala andersherum. Karten (zwei Gegensätze) stehen in der Web-App (`q` < 1000, nur hinten anhängen) bzw. als eigene Karten im Untersetzer (`q` = 1000 + id, Text `links|rechts`).
+
+Ablauf: `lobby` → `guess` → `locked` → `reveal` → `result` → `guess` … → `over` (nach `rounds` Runden) → `guess` (neue Partie). Je Runde ist reihum eine Person Hellseher (`seer`); das Ziel (`target`, 4 … 96) steht in `GET /api/feel?id=…` nur für sie, bis aufgelöst ist. Alle anderen schieben den Zeiger (`pos`, 0 … 100, Start 50) und loggen ein. Danach Trommelwirbel; ein Zugbeginn (`pullReveal`) oder `reveal` deckt sofort auf, sonst nach `autoMs` (6 s). Auflösung: `leadMs` Skala erlischt, dann je `zoneMs` die Zonen 2, 3, 4 Punkte, dann `finaleMs` Jubel (Volltreffer: Regenbogen) oder Daneben. Punkte nach Abstand Zeiger–Ziel: ≤ 3 → 4, ≤ 8 → 3, ≤ 13 → 2, sonst 0. Koop: alle sammeln `score[0]`, `best` ist der beste Gruppenwert für die aktuelle Rundenzahl. Team-Modus (`teams`): zwei Teams (`team` 0/1) wechseln sich ab, nur das Team des Hellsehers schiebt; nach dem Einloggen tippt das andere Team `side` (0 = Ziel links vom Zeiger, 1 = rechts) und bekommt 1 Punkt, wenn es stimmt und kein Volltreffer war. Kein Wert hängt vom Ziehen ab. 15 min ohne Aktion → `asleep`.
+
+| Endpunkt | Inhalt |
+|---|---|
+| `GET /api/feel[?id=…]` | voller Zustand: `fv`, `state`, `asleep`, `sleepInMs`, `stateMs`, `round`, `turn`, `partie`, `q`, `enough`, `seer`, `seerTeam`, `pos`, `mover`, `clue`, `side`, `sideBy`, `ready`, `autoInMs`, `autoMs`, `leadMs`, `zoneMs`, `finaleMs`, `by`, `points`, `sidePts`, `score` (`[A, B]`), `best`, `newBest`, `maxScore`, `me` (`uid`, `seer`), `target` (Hellseher bzw. nach der Auflösung), `players[]` (`uid`, `name`, `color`, `team`, `first`, `count`, `seer` = Punkte als Hellseher, `bulls`, `turns`), `history[]` (`[q, Ziel, Zeiger, Punkte, uid Hellseher, Team, Tipp, Tipp-Punkt, Hinweis]`, laufende Partie), `settings` (`pullReveal`, `mirror`, `teams`, `rounds`, `cats`), `cv`, `cardCount` |
+| `POST /api/feel/join` | `{"id", "name", "color"?, "team"?}`; Teamwechsel nur zwischen den Runden (409 `busy`); 409 `other_game`, solange ein anderes Spiel läuft (und umgekehrt) |
+| `POST /api/feel/action` | `next` (`q`, `round`), `card` (`id`, `q`, `round`; nur Hellseher, Ziel bleibt), `clue` (`id`, `text` ≤ 40 Zeichen, `round`; nur Hellseher), `move` (`id`, `pos`, `round`), `lock`/`unlock` (`id`, `round`), `side` (`id`, `side`, `round`), `reveal` (`round`), `remove` (`uid`), `wake`, `end` (`confirm: true`) |
+| `POST /api/feel/settings` | Teil-Update `pullReveal`, `mirror`, `teams` (nur zwischen den Partien, sonst 409 `busy`), `rounds` (3 … 15), `cats` (≥ 1) |
+| `GET/POST /api/feel/cards` | eigene Karten: `{"add": "links|rechts"}` (je Seite 1 … 30 Zeichen, höchstens 15) oder `{"remove": id}` |
+
+Fehler: `too_few_players`, `not_player`, `psychic` (Hellseher schiebt nicht), `not_psychic`, `wrong_team`, `wrong_state`, `no_side`, `busy`, `stale`, `invalid_card`, `cards_full`, `invalid_clue`.
 
 ## 8. Polling-Strategie des Clients
 

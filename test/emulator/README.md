@@ -8,6 +8,7 @@ test/emulator/build/shishaled_emu 8080       # dann http://127.0.0.1:8080 öffne
 python3 test/emulator/api_test_roulette.py   # Vertragstest der Roulette-API (frisch gestarteter Emulator)
 python3 test/emulator/api_test_duel.py      # Vertragstest der Duell-API (frisch gestarteter Emulator)
 python3 test/emulator/api_test_vote.py      # Vertragstest von „Wer würde eher?“ (frisch gestarteter Emulator)
+python3 test/emulator/api_test_feel.py      # Vertragstest von „Bauchgefühl“ (frisch gestarteter Emulator)
 ```
 
 | Was | Wie im Emulator |

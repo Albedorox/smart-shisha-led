@@ -6,6 +6,7 @@
 
 #include "config_manager.h"
 #include "duel.h"
+#include "feel.h"
 #include "led_effects.h"
 #include "led_logic.h"
 #include "pull_detector.h"
@@ -27,6 +28,8 @@ struct WebContext {
   const bool&     duelOnRing; // Wolken-Duell zeigt gerade auf dem Ring (led.effect = "duel")
   Vote&           vote;
   const bool&     voteOnRing; // Wer würde eher? zeigt gerade auf dem Ring (led.effect = "vote")
+  Feel&           feel;
+  const bool&     feelOnRing; // Bauchgefühl zeigt gerade auf dem Ring (led.effect = "feel")
 };
 
 void webBegin(WebContext* ctx);
