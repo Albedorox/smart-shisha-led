@@ -131,7 +131,8 @@ Für jeden Screen: Zweck, Elemente mit Datenquelle, Zustände, Interaktionen, Va
 | Element | Inhalt / Datenquelle | Format |
 |---|---|---|
 | Moduswahl | `config.mode` | Segment-Schalter + Erklärung je Modus (eine Zeile) |
-| RGB-Farbwähler (Dauerlicht) | `config.steadyColor` | drei Slider R/G/B (0–255) mit Zahlenfeldern + 8 Farbvorschläge (Warmweiß, Weiß, Rot, Orange, Gelb, Grün, Cyan, Blau); zusätzlich `<input type="color">` als Komfortwähler, sofern vom Browser unterstützt |
+| Effektauswahl und Tempo (nur Modus Effekte, ab FW 0.11.0) | `config.effect`, `config.effectSpeed` | zehn Schaltflächen; Tempo-Slider 1–100 + Zahl. Die LED-Vorschau rechnet dieselben Formeln wie die Firmware (`make -C test/host parity`) |
+| RGB-Farbwähler (Dauerlicht und Effekte Funkeln, Meteor, Lauflicht, Atmen) | `config.steadyColor` | drei Slider R/G/B (0–255) mit Zahlenfeldern + 8 Farbvorschläge (Warmweiß, Weiß, Rot, Orange, Gelb, Grün, Cyan, Blau); zusätzlich `<input type="color">` als Komfortwähler, sofern vom Browser unterstützt |
 | Farbvorschau | lokal berechnet aus gewählter Farbe × Helligkeit | große Fläche + Hex-Wert |
 | Helligkeitsregler | `config.brightness` 0–255 | Slider + Zahl + Prozent |
 | Aktuelle LED-Farbe | `led.*` (S) | LED-Vorschau-Ring (zeigt Realzustand, nicht die Auswahl) |
@@ -145,7 +146,7 @@ Für jeden Screen: Zweck, Elemente mit Datenquelle, Zustände, Interaktionen, Va
 - Farbwahl: Vorschlag-Tap sendet sofort; Slider senden beim Loslassen (`{"steadyColor": {...}}`).
 - Helligkeit: gedrosselt alle 300 ms während des Ziehens, final beim Loslassen.
 - Moduswechsel wie Screen 1.
-- Zurücksetzen → Bestätigungsdialog „Modus, Helligkeit und Dauerlichtfarbe auf Standard setzen?“ → `{"reset": "lighting"}`.
+- Zurücksetzen → Bestätigungsdialog „Modus, Effekt, Tempo, Helligkeit und Farbe auf Standard setzen?“ → `{"reset": "lighting"}`.
 
 **Validierung:** Zahlenfelder nur Ganzzahlen 0–255; außerhalb → Feldfehler „Wert zwischen 0 und 255 eingeben“, nichts senden.
 

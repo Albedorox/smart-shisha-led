@@ -8,7 +8,8 @@ namespace {
 bool sameConfig(const Config& a, const Config& b) {
   return a.mode == b.mode && a.yellowMs == b.yellowMs && a.redMs == b.redMs && a.tailMs == b.tailMs &&
          a.brightness == b.brightness && a.steadyColor == b.steadyColor && a.diagnostic == b.diagnostic &&
-         a.idleGlow == b.idleGlow && a.thresholdPct == b.thresholdPct && a.allAxes == b.allAxes;
+         a.idleGlow == b.idleGlow && a.thresholdPct == b.thresholdPct && a.allAxes == b.allAxes &&
+         a.effect == b.effect && a.effectSpeed == b.effectSpeed;
 }
 
 }  // namespace
@@ -115,6 +116,32 @@ TEST("Konfiguration: alles oder nichts (API-02)") {
   p.hasBrightness = true; p.brightness = 100;
   p.hasTailMs = true; p.tailMs = 99;  // ungültig
   CHECK(!m.apply(p).ok());
+  CHECK(sameConfig(m.get(), Config()));
+}
+
+TEST("Konfiguration: Effekt und Tempo 1 … 100, Reset Beleuchtung") {
+  ConfigManager m;
+  CHECK(m.get().effect == Ambient::Rainbow);
+  CHECK_EQ(m.get().effectSpeed, 50);
+  ConfigPatch p;
+  p.hasMode = true; p.mode = Mode::Effect;
+  p.hasEffect = true; p.effect = Ambient::Balls;
+  p.hasEffectSpeed = true;
+  for (int32_t bad : {0, 101, -5, 300}) {
+    p.effectSpeed = bad;
+    const ApplyResult r = m.apply(p);
+    CHECK(r.error == ConfigError::OutOfRange);
+    CHECK(std::string(configFieldName(r.field)) == "effectSpeed");
+    CHECK(m.get().mode == Mode::Smart);
+  }
+  for (int32_t good : {1, 100}) {
+    p.effectSpeed = good;
+    CHECK(m.apply(p).ok());
+    CHECK_EQ(m.get().effectSpeed, good);
+  }
+  CHECK(m.get().mode == Mode::Effect);
+  CHECK(m.get().effect == Ambient::Balls);
+  m.reset(ResetScope::Lighting);
   CHECK(sameConfig(m.get(), Config()));
 }
 

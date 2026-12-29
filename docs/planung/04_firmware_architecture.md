@@ -223,6 +223,7 @@ Zeitbudget: Ein HTTP-Request (Status-JSON ≈ 0,8 KB) muss in < 10 ms bearbeitet
 | Smart | nein | ja (`elapsed(now, pullEnd) < 1000`) | `lastPullColor × fadeFactor` | `fade` |
 | Smart | nein | nein | aus | `idle` |
 | Steady | egal | – | `steadyColor` | `pull` wenn Zug aktiv, sonst `idle` |
+| Effekte (ab FW 0.11.0) | egal | – | Bild aus `ambient_fx.cpp` (zehn Effekte, Tempo `effectSpeed`), Spiele haben Vorrang | `pull` wenn Zug aktiv, sonst `idle` |
 | Off | egal | – | aus | `pull` wenn Zug aktiv, sonst `idle` |
 
 - Wechsel zu Smart während eines aktiven Zuges zeigt sofort die zur bisherigen Dauer passende Farbe.

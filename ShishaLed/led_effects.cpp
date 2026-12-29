@@ -21,16 +21,6 @@ uint8_t envelope(uint32_t t, uint32_t dur, uint32_t in, uint32_t out) {
   return 255;
 }
 
-// Kleiner Hash für reproduzierbares Funkeln (kein Zufall nötig)
-uint32_t hash(uint32_t x) {
-  x ^= x >> 16;
-  x *= 0x7feb352dU;
-  x ^= x >> 15;
-  x *= 0x846ca68bU;
-  x ^= x >> 16;
-  return x;
-}
-
 }  // namespace
 
 namespace color {
@@ -43,6 +33,15 @@ Rgb wheel(uint8_t pos) {
   }
   pos -= 170;
   return {(uint8_t)(pos * 3), 0, (uint8_t)(255 - pos * 3)};
+}
+
+uint32_t hash(uint32_t x) {
+  x ^= x >> 16;
+  x *= 0x7feb352dU;
+  x ^= x >> 15;
+  x *= 0x846ca68bU;
+  x ^= x >> 16;
+  return x;
 }
 
 }  // namespace color
@@ -93,7 +92,7 @@ bool LedEffects::render(uint32_t now, uint8_t brightness, Rgb* px, uint16_t ledC
   for (uint16_t i = 0; i < ledCount; i++) {
     const uint8_t pos = (uint8_t)((uint32_t)i * 256 / ledCount + spin);
     Rgb c = color::wheel(pos);
-    if (hash(frame * 131u + i) % 11u == 0) c = {255, 255, 255};
+    if (color::hash(frame * 131u + i) % 11u == 0) c = {255, 255, 255};
     px[i] = color::scale(c, level);
   }
   return true;

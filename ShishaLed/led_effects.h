@@ -35,4 +35,7 @@ const char* effectName(Effect e);
 namespace color {
 // Farbkreis 0 … 255: Rot → Grün → Blau → Rot, Kanalsumme immer 255
 Rgb wheel(uint8_t pos);
+
+// Kleiner Hash für reproduzierbares Funkeln (kein Zufall nötig)
+uint32_t hash(uint32_t x);
 }  // namespace color

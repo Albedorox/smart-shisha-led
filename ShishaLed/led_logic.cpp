@@ -36,6 +36,8 @@ LedFrame LedLogic::update(uint32_t now, const Config& cfg, const PullState& pull
   switch (cfg.mode) {
     case Mode::Steady:
       return output(busy, cfg.steadyColor, cfg.brightness);
+    case Mode::Effect:  // das Bild malt AmbientFx; Phase und Farbe wie beim Dauerlicht
+      return output(busy, cfg.steadyColor, cfg.brightness);
     case Mode::Off:
       return output(busy, {0, 0, 0}, cfg.brightness);
     case Mode::Smart:

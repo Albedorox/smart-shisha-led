@@ -22,6 +22,9 @@
 // Bauchgefühl (feel.cpp, ab FW 0.10.0): der Ring ist eine Skala zwischen zwei Gegensätzen. Ein Hellseher
 // kennt das Ziel, die anderen schieben den Zeiger. Nach dem Einloggen löst ein Zugbeginn auf.
 //
+// Effekte (ambient_fx.cpp, ab FW 0.11.0): Modus mit zehn Dauereffekten, Helligkeit und Tempo einstellbar.
+// Züge werden dabei weiter gemessen; ein laufendes Spiel hat am Ring Vorrang.
+//
 // Bibliotheken: Adafruit NeoPixel, ArduinoJson (Bibliotheksverwalter); WiFi und
 // WebServer gehören zum ESP32-Arduino-Core.
 
@@ -29,6 +32,7 @@
 #include <string.h>
 
 #include "accel_sensor.h"
+#include "ambient_fx.h"
 #include "app_config.h"
 #include "config_manager.h"
 #include "duel.h"
@@ -60,10 +64,12 @@ Vote           vote;
 bool           voteOnRing = false;
 Feel           feel;
 bool           feelOnRing = false;
+AmbientFx      amb;
+bool           ambOnRing = false;
 Uptime         up;
 IntervalTimer  evalTimer(app::SENSOR_EVAL_MS);
 IntervalTimer  frameTimer(app::LED_FRAME_MS);
-WebContext     web{cfg, det, ses, frame, fx, up, rou, rouOnRing, duel, duelOnRing, vote, voteOnRing, feel, feelOnRing};
+WebContext     web{cfg, det, ses, frame, fx, up, rou, rouOnRing, duel, duelOnRing, vote, voteOnRing, feel, feelOnRing, amb, ambOnRing};
 
 volatile bool     sensorLatch = false;
 volatile uint32_t sensorEdges = 0;
@@ -102,7 +108,7 @@ void showFrame(const LedFrame& f) {
   hasShownPixels = false;
 }
 
-// Effekt oder Roulette: Bild schreiben, wenn es sich geändert hat; danach zeichnet showFrame() wieder
+// Effekt oder Spiel: Bild schreiben, wenn es sich geändert hat; danach zeichnet showFrame() wieder
 // vollständig.
 void showPixels(const Rgb* px) {
   if (hasShownPixels && !memcmp(px, shownPixels, sizeof(shownPixels))) return;
@@ -229,11 +235,12 @@ void loop() {
     feel.tick(now);
     const uint8_t bri = cfg.get().brightness;
     // Vorrang: Effekt (Start-Komet) > Duell > Roulette > Wer würde eher (Spiele nicht im Modus „Aus“)
-    // > Bauchgefühl > normale Anzeige. Es läuft ohnehin höchstens ein Spiel (die API lässt kein zweites zu).
+    // > Bauchgefühl > Dauereffekt > normale Anzeige. Es läuft ohnehin höchstens ein Spiel (die API lässt kein zweites zu).
     // Wartet das Rad auf den nächsten Dreh, zeigt ein Zug, der es nicht dreht, sein normales Licht.
     duelOnRing = false;
     voteOnRing = false;
     feelOnRing = false;
+    ambOnRing = false;
     if (fx.render(now, bri, fxPixels, app::LED_COUNT)) {
       showPixels(fxPixels);
       rouOnRing = false;
@@ -252,6 +259,14 @@ void loop() {
       showPixels(fxPixels);
       rouOnRing = false;
       feelOnRing = true;
+    } else if (cfg.get().mode == Mode::Effect) {
+      amb.tick(now, cfg.get().effectSpeed);
+      const color::Limited l = amb.render(cfg.get().effect, cfg.get().steadyColor, bri, fxPixels, app::LED_COUNT);
+      frame.brightness = l.brightness;
+      frame.limited = l.limited;
+      showPixels(fxPixels);
+      rouOnRing = false;
+      ambOnRing = true;
     } else {
       showFrame(frame);
       rouOnRing = false;

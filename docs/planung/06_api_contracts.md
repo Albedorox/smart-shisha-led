@@ -89,6 +89,8 @@ Zentrale Statusabfrage, Polling standardmäßig alle 250 ms (nur solange die Sei
     "tailMs": 1000,
     "brightness": 64,
     "steadyColor": { "r": 255, "g": 160, "b": 60 },
+    "effect": "rainbow",
+    "effectSpeed": 50,
     "diagnostic": false,
     "idleGlow": true,
     "thresholdPct": 400,
@@ -168,7 +170,7 @@ Feldregeln:
 | `sensor.accel.flat` | `false`, wenn der Sensor stark geneigt sitzt (weniger als 85 % der Schwerkraft auf der Hochachse des Chips) |
 | `sensor.accel.rebases` | wie oft ein Dauerpegel (über 60 s) als neue Ruhe übernommen wurde |
 | `sensor.accel.i2cErrors`, `fifoOverruns` | Zähler seit dem Start, für die Fehlersuche |
-| `led.effect` | `none` \| `boot` \| `record` (laufender Lichteffekt, 04 §6.6; seit FW 0.5.0) \| `roulette` (seit FW 0.7.0: der Ring zeigt gerade das Shisha-Roulette, §7c) \| `duel` (seit FW 0.8.0: Wolken-Duell, §7d) \| `vote` (seit FW 0.9.0: Wer würde eher?, §7e) \| `feel` (seit FW 0.10.0: Bauchgefühl, §7f) |
+| `led.effect` | `none` \| `boot` \| `record` (laufender Lichteffekt, 04 §6.6; seit FW 0.5.0) \| `roulette` (seit FW 0.7.0: der Ring zeigt gerade das Shisha-Roulette, §7c) \| `duel` (seit FW 0.8.0: Wolken-Duell, §7d) \| `vote` (seit FW 0.9.0: Wer würde eher?, §7e) \| `feel` (seit FW 0.10.0: Bauchgefühl, §7f) \| `ambient` (seit FW 0.11.0: Modus Effekte; dann enthält `led.t` die Effektzeit in ms, mit der die Vorschau im Takt bleibt) |
 | `roulette` | Kurzfassung des Shisha-Roulettes (seit FW 0.7.0, §7c): `rv` Änderungszähler, `state` `off` \| `ready` \| `spinning` \| `result`, `asleep`, `players` (Anzahl), `seq` letzte Runde, `winner` Spieler-ID während `spinning`/`result`, sonst `null`. Ändert sich `rv`, lädt der Client `GET /api/roulette` |
 | `duel` | Kurzfassung des Wolken-Duells (seit FW 0.8.0, §7d): `dv` Änderungszähler, `state` `off` \| `ready` \| `pulling` \| `scored` \| `over`, `asleep`, `side` (0 = links/A, 1 = rechts/B, wer dran ist). Ändert sich `dv`, lädt der Client `GET /api/duel` |
 | `vote` | Kurzfassung von „Wer würde eher?“ (seit FW 0.9.0, §7e): `vv` Änderungszähler, `state` `off` \| `lobby` \| `voting` \| `reveal` \| `result`, `asleep`, `players`, `round`, `votes` (abgegeben), `voters` (Spieler mit Handy). Ändert sich `vv`, lädt der Client `GET /api/vote?id=…` |
@@ -213,6 +215,8 @@ Beliebige Teilmenge (mindestens ein Feld):
 ```json
 {
   "mode": "steady",
+  "effect": "fireworks",
+  "effectSpeed": 50,
   "brightness": 80,
   "steadyColor": { "r": 0, "g": 120, "b": 255 },
   "yellowMs": 2500,
@@ -227,7 +231,9 @@ Beliebige Teilmenge (mindestens ein Feld):
 
 | Feld | Typ | Bereich | Zusatzregel |
 |---|---|---|---|
-| `mode` | String | `smart`, `steady`, `off` | – |
+| `mode` | String | `smart`, `steady`, `effect` (ab FW 0.11.0), `off` | – |
+| `effect` | String | `rainbow`, `fireworks`, `balls`, `fire`, `ocean`, `sparkle`, `meteor`, `chase`, `breathe`, `colorloop` | Dauereffekt im Modus `effect` (Standard `rainbow`). `sparkle`, `meteor`, `chase` und `breathe` nutzen `steadyColor` |
+| `effectSpeed` | Integer | 1–100 | Tempo: 50 = normal (Standard), 25 = halb, 75 = doppelt, 100 = vierfach |
 | `brightness` | Integer | 0–255 | – |
 | `steadyColor` | Objekt `{r,g,b}` | je 0–255, alle drei Pflicht | – |
 | `yellowMs` | Integer | 500–30.000, Vielfaches von 100 | – |
@@ -248,7 +254,7 @@ Bereiche siehe D-09.
 
 | `reset` | setzt zurück |
 |---|---|
-| `lighting` | `mode`, `brightness`, `steadyColor`, `idleGlow` |
+| `lighting` | `mode`, `brightness`, `steadyColor`, `idleGlow`, `effect`, `effectSpeed` |
 | `gradient` | `yellowMs`, `redMs` |
 | `sensor` | `tailMs`, `diagnostic`, `thresholdPct`, `sensorAxes` |
 | `all` | gesamte Konfiguration (nicht Spielername, nicht Rangliste) |

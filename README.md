@@ -11,7 +11,7 @@
 | `docs/planung/fotos/` | Fotos und Skizzen der realen Bauteile |
 | `ShishaLed/` | Firmware (Arduino-Sketch): Sensor, LED-Ring, WLAN „ShishaLed“, HTTP-API nach 06 |
 | `web/` | Quelle der Web-App; `python3 tools/gen_web_page.py` erzeugt daraus `ShishaLed/web_page.h` |
-| `test/host/` | Host-Tests der Kernlogik (`make` im Ordner, braucht nur g++) |
+| `test/host/` | Host-Tests der Kernlogik (`make` im Ordner, braucht nur g++; `make parity` vergleicht die Effekt-Vorschau der Web-App mit der Firmware, braucht node) |
 | `test/emulator/` | echte Firmware als PC-Programm, um die Web-App ohne Untersetzer zu testen |
 | `test/b0_hardware/` | Testsketches für die Hardware-Verifikation (B0) |
 | `cad/` | SolidCraft-Modell, Parameter, Ansichten, STL |

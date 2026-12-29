@@ -68,6 +68,12 @@ button.chip{border:0;cursor:pointer;min-height:44px}
 .seg button{min-height:44px;border:0;border-radius:8px;background:none;cursor:pointer;font-size:.95rem;padding:0 4px}
 .seg button[aria-pressed=true]{background:var(--accent);color:#06222E;font-weight:600}
 .seg.busy{opacity:.6}
+.seg.modes{grid-template-columns:.85fr 1.25fr 1fr .7fr}
+.seg.modes button{font-size:.88rem;padding:0 2px}
+.fxgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fxgrid button{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border:2px solid transparent;border-radius:10px;background:var(--surface-2);cursor:pointer;text-align:left;font-size:.92rem}
+.fxgrid button[aria-pressed=true]{border-color:var(--accent);font-weight:600}
+@media (min-width:700px){.fxgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .big{font-size:3.5rem;font-weight:600;line-height:1.1;text-align:center;margin:8px 0}
 .hint{border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:8px;background:#3A3214;color:#FFE9A8}
 .hint.err{background:#3D1717;color:#FFC9C9}
@@ -82,6 +88,7 @@ input[type=color]{width:56px;height:44px;border:0;padding:0;background:none;flex
 .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 .switch input{width:48px;height:28px;flex:none;accent-color:var(--accent)}
 .swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:12px 0}
+@media (max-width:339px){.swatches{gap:4px}}
 .swatches button{aspect-ratio:1;min-height:32px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .preview{height:72px;border-radius:10px;display:flex;align-items:flex-end;padding:8px 12px;font-size:.85rem;text-shadow:0 1px 2px #000}
 .ring{display:block;margin:8px auto;width:180px;height:180px}
@@ -356,7 +363,8 @@ nav.tabs [aria-current=page]{color:var(--accent)}
   </div>
   <div id="startHints"></div>
   <h2>Modus</h2>
-  <div class="seg" data-mode-seg role="group" aria-label="Lichtmodus"><button type="button" data-mode="smart">Smart</button><button type="button" data-mode="steady">Dauerlicht</button><button type="button" data-mode="off">Aus</button></div>
+  <div class="seg modes" data-mode-seg role="group" aria-label="Lichtmodus"><button type="button" data-mode="smart">Smart</button><button type="button" data-mode="steady">Dauerlicht</button><button type="button" data-mode="effect">Effekte</button><button type="button" data-mode="off">Aus</button></div>
+  <a class="link hidden" href="#/licht" id="fxLine"><span id="fxLineTxt"></span></a>
   <a class="link" href="#/licht"><span class="num" id="briLine">Helligkeit</span></a>
   <div class="card live">
     <h2>Letzter Zug</h2>
@@ -377,10 +385,23 @@ nav.tabs [aria-current=page]{color:var(--accent)}
 <!-- 2 Licht -->
 <section data-route="licht" data-title="Licht">
   <h2>Modus</h2>
-  <div class="seg" data-mode-seg role="group" aria-label="Lichtmodus"><button type="button" data-mode="smart">Smart</button><button type="button" data-mode="steady">Dauerlicht</button><button type="button" data-mode="off">Aus</button></div>
+  <div class="seg modes" data-mode-seg role="group" aria-label="Lichtmodus"><button type="button" data-mode="smart">Smart</button><button type="button" data-mode="steady">Dauerlicht</button><button type="button" data-mode="effect">Effekte</button><button type="button" data-mode="off">Aus</button></div>
   <p class="small muted" id="modeExpl" style="margin-top:8px"></p>
-  <h2>Dauerlichtfarbe</h2>
-  <div class="hint hidden" id="colorOnlySteady">Wirkt nur im Modus Dauerlicht. Die Farbe kann vorab eingestellt werden.</div>
+  <div class="row live" style="margin-top:12px"><svg class="ring small" id="ringLicht" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="muted small" id="ledTxt"></span></div>
+  <div class="hidden" id="fxBox">
+    <h2>Effekt</h2>
+    <div class="fxgrid" id="fxGrid" role="group" aria-label="Effekt"></div>
+    <h2>Tempo</h2>
+    <div class="row"><input type="range" id="spdR" min="1" max="100" aria-label="Tempo"><input type="number" id="spdN" min="1" max="100" inputmode="numeric" aria-label="Tempo Zahl"><span class="muted small" id="spdTxt" style="width:3.5em;flex:none;text-align:right"></span></div>
+    <div class="field-err" id="spdErr"></div>
+  </div>
+  <h2>Helligkeit</h2>
+  <div class="row"><input type="range" id="briR" min="0" max="255" aria-label="Helligkeit"><input type="number" id="briN" min="0" max="255" inputmode="numeric" aria-label="Helligkeit Zahl"><span class="num muted small" id="briPct" style="width:3.5em;flex:none;text-align:right"></span></div>
+  <div class="field-err" id="briErr"></div>
+  <div class="hint hidden" id="briLimited">Helligkeit durch Stromgrenze reduziert.</div>
+  <div class="hint hidden" id="briZero">Helligkeit 0: LEDs bleiben dunkel.</div>
+  <h2>Farbe</h2>
+  <div class="hint hidden" id="colorOnlySteady"></div>
   <div class="preview" id="colPrev"><span id="colHex">#FFA03C</span></div>
   <div class="swatches" id="swatches"></div>
   <div class="stack">
@@ -390,14 +411,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
   </div>
   <div class="field-err" id="colErr"></div>
   <div class="row" style="margin-top:8px"><input type="color" id="colPick" aria-label="Farbwähler"><span class="muted small">Farbwähler öffnen</span></div>
-  <h2>Helligkeit</h2>
-  <div class="row"><input type="range" id="briR" min="0" max="255" aria-label="Helligkeit"><input type="number" id="briN" min="0" max="255" inputmode="numeric" aria-label="Helligkeit Zahl"><span class="num muted small" id="briPct" style="width:3.5em;flex:none;text-align:right"></span></div>
-  <div class="field-err" id="briErr"></div>
-  <div class="hint hidden" id="briLimited">Helligkeit durch Stromgrenze reduziert.</div>
-  <div class="hint hidden" id="briZero">Helligkeit 0: LEDs bleiben dunkel.</div>
   <label class="switch"><span>Bereitschaftsglimmen<br><span class="small muted">eine LED leuchtet schwach, wenn kein Zug läuft</span></span><input type="checkbox" id="glow"></label>
-  <h2>Aktuelle LED-Ausgabe</h2>
-  <div class="row live"><svg class="ring small" id="ringLicht" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="muted small" id="ledTxt"></span></div>
   <h2>Farbgrenzen</h2>
   <a class="link" href="#/farbverlauf"><span id="limitsTxt">Gelb ab – · Rot ab –</span></a>
   <div class="btns"><button class="btn danger" type="button" id="resetLight">Beleuchtung auf Standard</button></div>
@@ -518,7 +532,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
 <!-- 8 Hilfe -->
 <section data-route="hilfe" data-title="Hilfe" data-sub>
   <details><summary>Verbinden</summary><div><p>WLAN <b class="ssid">ShishaLed</b> wählen (offen, ohne Passwort), Browser öffnen und <b>192.168.4.1</b> eingeben.</p><p>Manche Smartphones melden „Kein Internet“. Verbindung trotzdem halten; lädt die Seite nicht, mobile Daten kurz ausschalten.</p></div></details>
-  <details><summary>Lichtmodi</summary><div><p><b>Smart:</b> leuchtet nur beim Zug, Farbe wechselt mit der Zugdauer.</p><p><b>Dauerlicht:</b> feste Farbe, Züge werden weiter gemessen.</p><p><b>Aus:</b> dunkel, die Messung läuft weiter.</p></div></details>
+  <details><summary>Lichtmodi</summary><div><p><b>Smart:</b> leuchtet nur beim Zug, Farbe wechselt mit der Zugdauer.</p><p><b>Dauerlicht:</b> feste Farbe, Züge werden weiter gemessen.</p><p><b>Effekte:</b> zehn bewegte Lichter von Regenbogen bis Feuerwerk. Effekt, Tempo, Helligkeit und Farbe unter „Licht“ einstellen. Läuft ein Spiel, zeigt der Ring das Spiel.</p><p><b>Aus:</b> dunkel, die Messung läuft weiter.</p></div></details>
   <details><summary>Farbgrenzen</summary><div><p id="helpLimits">Grün → Gelb → Rot.</p></div></details>
   <details><summary>Zugerkennung</summary><div><p>Der Sensor erkennt die Vibration des Blubberns, nicht den Luftstrom. Mit dem Beschleunigungssensor LIS2DW12 zählt ein Zug ab etwa 0,3 s gleichmäßigem Blubbern über der Schwelle; einzelne Stöße lösen nicht aus. Einstellen unter Mehr → Sensor.</p><p>Mit dem älteren SW-420 können Abstellen des Glases oder Stöße Züge auslösen.</p></div></details>
   <details><summary>Nachlaufzeit</summary><div><p>So lange gilt ein Zug nach der letzten Erschütterung noch als aktiv. Sie ist in der gemessenen Zugdauer enthalten.</p></div></details>
@@ -855,8 +869,8 @@ const $$ = sel => Array.from(document.querySelectorAll(sel));
 const ROUTES = ["start", "licht", "spieler", "rangliste", "farbverlauf", "sensor", "system", "hilfe", "spiel", "spiele", "roulette", "duell", "wer", "bauch"];
 const MORE = ["farbverlauf", "sensor", "system", "hilfe", "spiel", "spiele", "roulette", "duell", "wer", "bauch"];
 const NAV_OF = {spiel: "spiele", roulette: "spiele", duell: "spiele", wer: "spiele", bauch: "spiele"};  // Unterseiten markieren ihren Eintrag in der Seitenleiste
-const MODE_TXT = {smart: "Smart", steady: "Dauerlicht", off: "Aus"};
-const MODE_EXPL = {smart: "Leuchtet nur beim Zug, Farbe nach Zugdauer.", steady: "Feste Farbe, Messung läuft weiter.", off: "LEDs aus, Messung läuft weiter."};
+const MODE_TXT = {smart: "Smart", steady: "Dauerlicht", effect: "Effekte", off: "Aus"};
+const MODE_EXPL = {smart: "Leuchtet nur beim Zug, Farbe nach Zugdauer.", steady: "Feste Farbe, Messung läuft weiter.", effect: "Bewegtes Licht, Messung läuft weiter.", off: "LEDs aus, Messung läuft weiter."};
 const SWATCHES = [["Warmweiß", 255, 160, 60], ["Weiß", 255, 255, 255], ["Rot", 255, 0, 0], ["Orange", 255, 100, 0], ["Gelb", 255, 220, 0], ["Grün", 0, 255, 0], ["Cyan", 0, 255, 255], ["Blau", 0, 60, 255]];
 
 let S = null, statusAt = 0, fails = 0, pollMs = 250, pollTimer = 0, backoff = 0;
@@ -962,6 +976,121 @@ function paintArc(svg, frac, col, op) {
   setAttr(a, "stroke-dasharray", `${len.toFixed(1)} ${ARC_LEN.toFixed(1)}`);
   setAttr(a, "stroke", col);
   setAttr(a, "opacity", String(op));
+}
+
+// ---------- Effekte (Modus „Effekte“) ----------
+// [Name in der API, Emoji, Titel, nutzt die eingestellte Farbe]
+const EFFECTS = [["rainbow", "🌈", "Regenbogen"], ["fireworks", "🎆", "Feuerwerk"], ["balls", "🏀", "Bouncing Balls"], ["fire", "🔥", "Feuer"], ["ocean", "🌊", "Ozean"], ["sparkle", "✨", "Funkeln", 1], ["meteor", "☄️", "Meteor", 1], ["chase", "🏃", "Lauflicht", 1], ["breathe", "🌬️", "Atmen", 1], ["colorloop", "🎨", "Farbwechsel"]];
+const effectOf = c => EFFECTS.find(e => e[0] === c.effect) || EFFECTS[0];
+// Vorschau: dieselben Ganzzahlformeln wie ShishaLed/ambient_fx.cpp (Prüfung: test/host/ambient_parity.js)
+/*AMB-ANFANG*/
+const Amb = (() => {
+  const N = 24, LEN = N * 256, I = Math.floor;
+  const hash = x => {
+    x = (x ^ x >>> 16) >>> 0; x = Math.imul(x, 0x7feb352d) >>> 0;
+    x = (x ^ x >>> 15) >>> 0; x = Math.imul(x, 0x846ca68b) >>> 0;
+    return (x ^ x >>> 16) >>> 0;
+  };
+  const whl = p => {
+    p &= 255;
+    if (p < 85) return [255 - p * 3, p * 3, 0];
+    if (p < 170) { p -= 85; return [0, 255 - p * 3, p * 3]; }
+    p -= 170; return [p * 3, 0, 255 - p * 3];
+  };
+  const wave = x => { x &= 255; const t = x < 128 ? x * 2 : (255 - x) * 2; return I(t * t * (765 - 2 * t) / 65025); };
+  const phase = (t, per) => I((t % per) * 256 / per);
+  const scale = (c, k) => c.map(v => I(v * k / 255));
+  const add = (p, c, k) => { for (let j = 0; j < 3; j++) p[j] = Math.min(255, p[j] + I(c[j] * k / 255)); };
+  const dist = (a, b, len) => { const d = Math.abs(a - b); return d * 2 > len ? len - d : d; };
+  const noise = (seed, i, t, step) => {
+    const k = I(t / step), f = I((t % step) * 255 / step);
+    return I(((hash(seed + k * 64 + i) & 255) * (255 - f) + (hash(seed + (k + 1) * 64 + i) & 255) * f) / 255);
+  };
+  const W = [255, 255, 255];
+  const FX = {
+    rainbow: (t, c, i) => whl(I(i * 256 / N) + phase(t, 6000)),
+    colorloop: t => whl(phase(t, 24000)),
+    breathe: (t, c) => { const w = wave(phase(t, 4000)); return scale(c, 18 + I(I(w * w / 255) * 237 / 255)); },
+    chase: (t, c, i) => { const d = dist(i * 256 % 768, I((t % 540) * 768 / 540), 768); return d < 256 ? scale(c, 255 - I(d * 255 / 256)) : [0, 0, 0]; },
+    ocean: (t, c, i) => {
+      const x = I(i * 256 / N), a = wave(x * 2 + phase(t, 5900)), b = wave(x * 3 + 256 - phase(t, 4300)), d = wave(x + phase(t, 9100));
+      const v = I((a + b) / 2), s = a + b + d, p = [0, 8 + I(v * 150 / 255), 50 + I((d * 115 + v * 90) / 255)];
+      if (s > 580) add(p, W, s - 580);
+      return p;
+    },
+    fire: (t, c, i) => {
+      const slow = I((noise(1000, (i + N - 1) % N, t, 260) + 2 * noise(1000, i, t, 260) + noise(1000, (i + 1) % N, t, 260)) / 4);
+      const v = I((slow * 5 + noise(500000, i, t, 110) * 3) / 8), h = v <= 64 ? 0 : v >= 191 ? 255 : (v - 64) * 2;
+      return [70 + I(h * 185 / 255), I(I(h * h / 255) * 115 / 255), h > 225 ? I((h - 225) / 2) : 0];
+    },
+    sparkle: (t, c, i) => {
+      const px = scale(c, 22), ti = t + hash(i + 77) % 1200, p = ti % 1200;
+      if (p >= 700 || hash(I(ti / 1200) * 64 + i) % 5 >= 2) return px;
+      const l = p < 150 ? I(255 * p / 150) : I(255 * (700 - p) / 550), k = I(l * l / 255);
+      add(px, c, k);
+      if (k > 170) add(px, W, (k - 170) * 2);
+      return px;
+    },
+    meteor: (t, c, i) => {
+      const tail = LEN * 5 / 8, back = (I((t % 1800) * LEN / 1800) + LEN - i * 256) % LEN;
+      let k = 0;
+      if (LEN - back < 256) k = 255 - I((LEN - back) * 255 / 256);
+      else if (back < 256) k = 255;
+      else if (back < tail) { const l = 255 - I(back * 255 / tail); k = I(I(l * l / 255) * (110 + hash(I(t / 90) * 64 + i) % 146) / 255); }
+      return scale(c, k);
+    },
+    balls: (t, c, i) => {
+      const px = [0, 0, 0], at = dist(i * 256, LEN / 2, LEN);
+      [[255, 30, 60, 84], [40, 255, 60, 79], [40, 90, 255, 74]].forEach((b, n) => {
+        const keep = b[3];
+        let cyc = 0, d = 1100, h = LEN / 2;
+        for (let x = 1100; x >= 200; x = I(x * keep / 100)) cyc += x;
+        let p = (t + n * 700) % cyc;
+        while (p >= d) { p -= d; d = I(d * keep / 100); h = I(I(h * keep / 100) * keep / 100); }
+        const off = Math.abs(at - I(4 * I(h * p / d) * (d - p) / d));
+        if (off < 384) add(px, b, I(255 * (384 - off) / 384));
+      });
+      return px;
+    },
+    fireworks: (t, c, i) => {
+      const px = [0, 0, 0];
+      for (let s = 0; s < 3; s++) {
+        const ts = t + s * 700, h = hash(I(ts / 2100) * 3 + s + 7919), p = ts % 2100 - (h >>> 20) % 400;
+        if (p < 0 || p >= 1600) continue;
+        const col = (h >>> 8) % 5 === 0 ? [255, 190, 90] : whl(h >>> 12), q = p < 600 ? 600 - p : 0;
+        const rad = 1408 - I(1075 * I(q * q / 600) / 600), l = p < 200 ? 255 : I(255 * (1600 - p) / 1400), fade = I(l * l / 255);
+        const d = dist(i * 256, h % N * 256, LEN);
+        if (d > rad) continue;
+        if (p < 120) { add(px, W, 255 - I(255 * d / (rad + 1))); continue; }
+        const k = I(fade * (128 + I(127 * d / rad)) / 255);
+        if (p < 450) add(px, col, k);
+        else if (hash(I(t / 45) * 64 + i + s * 4099) % 4 === 0) add(px, W, I(l * 3 / 4));
+        else add(px, col, I(k * (p < 700 ? 255 - I((p - 450) / 2) : 130) / 255));
+      }
+      return px;
+    },
+  };
+  const speedFactor = v => { const a = [48, 128, 256, 512, 1024], i = I(v / 25); return v >= 100 ? 1024 : a[i] + I((a[i + 1] - a[i]) * (v % 25) / 25); };
+  const draw = (name, t, c) => { const f = FX[name] || FX.rainbow, o = []; for (let i = 0; i < N; i++) o.push(f(t, c, i)); return o; };
+  return {draw, speedFactor};
+})();
+/*AMB-ENDE*/
+// Eigene Effektzeit zwischen zwei Abfragen weiterdrehen; nur bei deutlicher Abweichung nachstellen
+const ambClock = {t: 0, at: 0, seen: 0};
+function paintAmbient(svgs) {
+  const c = S.config, led = S.led, now = performance.now(), f = Amb.speedFactor(c.effectSpeed) / 256;
+  ambClock.t += Math.min(now - ambClock.at, 1000) * f; ambClock.at = now;
+  if (ambClock.seen !== statusAt) {
+    ambClock.seen = statusAt;
+    const dev = led.t + (now - statusAt) * f;
+    if (Math.abs(dev - ambClock.t) > 250 * f) ambClock.t = dev;
+  }
+  const s = c.steadyColor, px = Amb.draw(c.effect, Math.max(0, Math.floor(ambClock.t)), [s.r, s.g, s.b]);
+  // LEDs wirken heller als gleiche Bildschirmwerte: dunkle Töne anheben
+  const g = v => Math.round(255 * Math.pow(v / 255, 0.6));
+  const vis = 0.5 + 0.5 * led.effectiveBrightness / 255;
+  const cols = px.map(p => led.effectiveBrightness > 0 && Math.max(...p) > 3 ? {r: g(p[0]), g: g(p[1]), b: g(p[2])} : null);
+  svgs.forEach(svg => paintDots(svg, cols, vis));
 }
 
 // ---------- Routing ----------
@@ -1205,6 +1334,7 @@ function renderStart() {
   // Hinweise
   const hints = [];
   if (c.mode === "steady") hints.push(["", "LEDs zeigen Dauerlicht – Züge werden weiter gemessen."]);
+  if (c.mode === "effect") hints.push(["", "LEDs zeigen einen Effekt – Züge werden weiter gemessen."]);
   if (c.mode === "off") hints.push(["", "LEDs aus – Messung läuft weiter."]);
   if (c.diagnostic) hints.push(["", "Diagnosemodus aktiv: Züge zählen nicht für die Rangliste."]);
   if (S.sensor.fault === "stuck_active") hints.push(["err", "Sensor meldet Dauersignal – solange zählen keine Züge. LIS2DW12-Litzen prüfen und Untersetzer neu einstecken (Mehr → Sensor)."]);
@@ -1218,6 +1348,8 @@ function renderStart() {
     box.dataset.key = key; box.textContent = "";
     hints.forEach(([cls, t]) => { const d = document.createElement("div"); d.className = "hint " + cls; d.textContent = t; box.appendChild(d); });
   }
+  show("fxLine", c.mode === "effect");
+  if (c.mode === "effect") { const e = effectOf(c); set("fxLineTxt", `Effekt: ${e[1]} ${e[2]} · Tempo ${c.effectSpeed}`); }
   set("briLine", `Helligkeit ${c.brightness}/255 (${pct(c.brightness)})`);
   const lp = S.session.lastPull;
   if (lp) {
@@ -1266,6 +1398,7 @@ function renderLive() {
   else if (led.effect === "duel" && Duel.paint(ring)) Duel.paint($("ringLicht"));
   else if (led.effect === "vote" && Wer.paint(ring)) Wer.paint($("ringLicht"));
   else if (led.effect === "feel" && Bauch.paint(ring)) Bauch.paint($("ringLicht"));
+  else if (led.effect === "ambient") paintAmbient([ring, $("ringLicht")]);
   else { paintRing(ring, led); paintRing($("ringLicht"), led); }
   const span = c.redMs * 1.25;
   $("ptr").style.left = Math.min(100, el * 100 / span).toFixed(2) + "%";
@@ -1289,7 +1422,14 @@ function setTimer(ms) {
 let rafOn = false;
 function animate() {
   const moving = S && (S.pull.active || S.led.effect === "record" || (S.led.effect === "roulette" && Rou.moving()) || (S.led.effect === "duel" && Duel.moving()) || (S.led.effect === "vote" && Wer.moving()) || (S.led.effect === "feel" && Bauch.moving())) && document.visibilityState === "visible";
-  if (!moving) { rafOn = false; return; }
+  if (!moving) {
+    // Dauereffekt: läuft stundenlang, darum nur der sichtbare Ring und höchstens 25 Bilder je Sekunde
+    const r = document.querySelector("section.active").dataset.route, ring = r === "start" ? "ringStart" : r === "licht" ? "ringLicht" : "";
+    if (!S || S.led.effect !== "ambient" || !ring || document.visibilityState !== "visible" || performance.now() - statusAt > 3000) { rafOn = false; return; }
+    if (performance.now() - ambClock.at >= 38) paintAmbient([$(ring)]);
+    requestAnimationFrame(animate);
+    return;
+  }
   renderLive();
   requestAnimationFrame(animate);
 }
@@ -1383,7 +1523,13 @@ function paintColorPreview() {
 function renderLicht() {
   const c = S.config, led = S.led;
   set("modeExpl", MODE_EXPL[c.mode] || "");
-  show("colorOnlySteady", c.mode !== "steady");
+  const fx = effectOf(c), isFx = c.mode === "effect";
+  show("colorOnlySteady", !(c.mode === "steady" || isFx && fx[3]));
+  set("colorOnlySteady", isFx ? `${fx[2]} hat eigene Farben. Die Farbe gilt für Dauerlicht, ${COLOR_FX}.` : `Wirkt im Modus Dauerlicht und bei den Effekten ${COLOR_FX}.`);
+  show("fxBox", isFx);
+  $$("#fxGrid button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.fx === c.effect)));
+  if (!editing($("spdR")) && !editing($("spdN")) && (+$("spdR").value !== c.effectSpeed || $("spdN").value === "")) $("spdR").value = $("spdN").value = c.effectSpeed;
+  set("spdTxt", spdTxt(+$("spdR").value));
   const chans = {r: ["rR", "nR"], g: ["rG", "nG"], b: ["rB", "nB"]};
   let changed = false;
   for (const ch in chans) {
@@ -1400,10 +1546,43 @@ function renderLicht() {
   show("briLimited", led.limited);
   show("briZero", +$("briR").value === 0);
   if (!editing($("glow"))) $("glow").checked = c.idleGlow;
-  set("ledTxt", led.on ? `${hex(led.r, led.g, led.b)} · wirksam ${led.effectiveBrightness}/255` : "dunkel");
+  set("ledTxt", led.effect === "ambient" ? `${fx[2]} · wirksam ${led.effectiveBrightness}/255` : led.on ? `${hex(led.r, led.g, led.b)} · wirksam ${led.effectiveBrightness}/255` : "dunkel");
   set("limitsTxt", `Gelb ab ${sec1(c.yellowMs)} · Rot ab ${sec1(c.redMs)} – anpassen`);
 }
+const COLOR_FX = EFFECTS.filter(e => e[3]).map(e => e[2]).join(", ").replace(/, (?=[^,]*$)/, " und ");
+const spdTxt = v => v < 20 ? "gemütlich" : v < 40 ? "ruhig" : v <= 60 ? "normal" : v <= 80 ? "flott" : "wild";
 function initLicht() {
+  EFFECTS.forEach(([id, icon, name]) => {
+    const b = document.createElement("button"), i = document.createElement("span"), t = document.createElement("span");
+    b.type = "button"; b.dataset.fx = id; i.textContent = icon; i.setAttribute("aria-hidden", "true"); t.textContent = name;
+    b.append(i, t);
+    b.onclick = () => {
+      $$("#fxGrid button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      postConfig({mode: "effect", effect: id}, {ok: "Effekt: " + name});
+    };
+    $("fxGrid").appendChild(b);
+  });
+  // Tempo: wie die Helligkeit beim Ziehen gedrosselt, final beim Loslassen
+  let spdLast = 0, spdTimer = 0;
+  const sendSpd = final => {
+    spdLast = performance.now();
+    if (final) { delete $("spdR").dataset.dirty; delete $("spdN").dataset.dirty; }
+    postConfig({effectSpeed: +$("spdR").value}, final ? {onError: e => set("spdErr", e.message)} : {});
+  };
+  $("spdR").oninput = () => {
+    $("spdR").dataset.dirty = "1";
+    $("spdN").value = $("spdR").value; set("spdTxt", spdTxt(+$("spdR").value));
+    clearTimeout(spdTimer);
+    const wait = 300 - (performance.now() - spdLast);
+    if (wait <= 0) sendSpd(false); else spdTimer = setTimeout(() => sendSpd(false), wait);
+  };
+  $("spdR").onchange = () => { clearTimeout(spdTimer); set("spdErr", ""); $("spdN").classList.remove("invalid"); sendSpd(true); };
+  $("spdN").oninput = () => { $("spdN").dataset.dirty = "1"; };
+  $("spdN").onchange = () => {
+    const v = $("spdN").value.trim();
+    if (!/^\d+$/.test(v) || +v < 1 || +v > 100) { $("spdN").classList.add("invalid"); set("spdErr", "Wert zwischen 1 und 100 eingeben"); return; }
+    $("spdN").classList.remove("invalid"); set("spdErr", ""); $("spdR").value = v; sendSpd(true);
+  };
   SWATCHES.forEach(([name, r, g, b]) => {
     const btn = document.createElement("button");
     btn.type = "button"; btn.style.background = `rgb(${r},${g},${b})`; btn.title = name; btn.setAttribute("aria-label", name);
@@ -1461,8 +1640,8 @@ function initLicht() {
   };
   $("glow").onchange = () => postConfig({idleGlow: $("glow").checked}, {ok: $("glow").checked ? "Bereitschaftsglimmen an" : "Bereitschaftsglimmen aus"});
   $("resetLight").onclick = async () => {
-    if (await confirmDlg("Beleuchtung zurücksetzen?", "Modus, Helligkeit und Dauerlichtfarbe auf Standard setzen?", "Zurücksetzen")) {
-      ["rR", "rG", "rB", "nR", "nG", "nB", "briR", "briN", "colPick"].forEach(id => delete $(id).dataset.dirty);
+    if (await confirmDlg("Beleuchtung zurücksetzen?", "Modus, Effekt, Tempo, Helligkeit und Farbe auf Standard setzen?", "Zurücksetzen")) {
+      ["rR", "rG", "rB", "nR", "nG", "nB", "briR", "briN", "spdR", "spdN", "colPick"].forEach(id => delete $(id).dataset.dirty);
       postConfig({reset: "lighting"}, {ok: "Standardwerte wiederhergestellt"});
     }
   };
