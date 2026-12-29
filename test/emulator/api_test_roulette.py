@@ -48,6 +48,7 @@ sp = j["spin"]
 check("Ziel im Segment des Gewinners", any(p["id"] == sp["winner"] and p["first"] <= sp["toLed"] < p["first"] + p["count"] for p in j["players"]))
 check("nochmal drehen → busy", err(*call("POST", "/api/roulette/action", {"action": "spin"})) == (409, "busy"))
 check("beitreten beim Drehen → busy", err(*call("POST", "/api/roulette/join", {"id": "ddddddd4", "name": "Tom"})) == (409, "busy"))
+time.sleep(0.05)  # das nächste Ring-Bild (alle 20 ms) abwarten
 s = call("GET", "/api/status")[1]["roulette"]
 check("Status-Kurzfassung", s["state"] == "spinning" and s["seq"] == sp["seq"] and s["winner"] == sp["winner"], s)
 ring = json.loads(urllib.request.urlopen(B + "/emu/ring").read())

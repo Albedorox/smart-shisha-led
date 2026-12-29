@@ -6,7 +6,6 @@ TEST("Smart: Ruhe mit Bereitschaftsglimmen bzw. aus (D-30)") {
   s.idle(100);
   CHECK(s.frame.phase == Phase::Idle);
   CHECK(s.frame.glow);
-  CHECK(s.frame.pixel == (Rgb{0, app::IDLE_GLOW_LEVEL, 0}));
   ConfigPatch p;
   p.hasIdleGlow = true;
   p.idleGlow = false;
@@ -14,6 +13,58 @@ TEST("Smart: Ruhe mit Bereitschaftsglimmen bzw. aus (D-30)") {
   s.idle(10);
   CHECK(!s.frame.glow);
   CHECK(s.frame.pixel == (Rgb{0, 0, 0}));
+}
+
+TEST("Bereitschaftsglimmen: ganzer Ring, sehr langsam, ohne sichtbare Stufen") {
+  Sim s;
+  Rgb px[app::LED_COUNT];
+  const auto sum = [&] {
+    glowPixels(s.frame.glowQ8, px, app::LED_COUNT);
+    int v = 0;
+    for (const Rgb& p : px) v += p.g;
+    return v;
+  };
+  s.idle(app::GLOW_FADE_IN_MS);
+  int lo = 1 << 30, hi = 0, prev = sum();
+  for (uint32_t t = 0; t < 2 * app::GLOW_PERIOD_MS; t += 20) {
+    s.idle(20);
+    const int v = sum();
+    CHECK(v - prev <= 1 && prev - v <= 1);  // je Bild höchstens eine LED um eine Stufe
+    uint8_t mn = 255, mx = 0;
+    for (const Rgb& p : px) {
+      CHECK(p.r == 0 && p.b == 0);
+      mn = p.g < mn ? p.g : mn;
+      mx = p.g > mx ? p.g : mx;
+    }
+    CHECK(mn >= 1 && mx - mn <= 1);  // alle LEDs an, praktisch gleich hell
+    lo = v < lo ? v : lo;
+    hi = v > hi ? v : hi;
+    prev = v;
+  }
+  CHECK_NEAR(hi, 24 * 64 / 5, 8);  // Standardhelligkeit 64: Spitze 12,8
+  CHECK_NEAR(lo, hi / 2, 8);
+}
+
+TEST("Bereitschaftsglimmen: nach dem Zug aus dem Dunkeln, folgt der Helligkeit, 0 = dunkel") {
+  Sim s;
+  s.pullFor(3000);
+  s.idle(app::FADE_MS + 20);
+  CHECK(s.frame.glow);
+  CHECK(s.frame.glowQ8 < 64);
+  s.idle(app::GLOW_FADE_IN_MS + app::GLOW_PERIOD_MS / 2);
+  CHECK(s.frame.glowQ8 > 6 * 256);
+  ConfigPatch p;
+  p.hasBrightness = true;
+  for (int b : {0, 1, 255}) {
+    p.brightness = b;
+    CHECK(s.cfg.apply(p).ok());
+    uint16_t top = 0;
+    for (uint32_t t = 0; t < app::GLOW_PERIOD_MS; t += 100) {
+      s.idle(100);
+      top = s.frame.glowQ8 > top ? s.frame.glowQ8 : top;
+    }
+    CHECK_NEAR(top, (b == 0 ? 0 : b == 1 ? app::GLOW_PEAK_MIN : app::GLOW_PEAK_MAX) * 256, 4);
+  }
 }
 
 TEST("LED-02 Smart: Verlauf im Zug, danach Fade-out") {

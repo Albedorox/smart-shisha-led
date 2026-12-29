@@ -95,20 +95,15 @@ bool sensorLevelActive() {
 
 // Schreibt den Ring nur, wenn sich die Ausgabe geändert hat.
 void showFrame(const LedFrame& f) {
-  if (hasShown && f.pixel == shown.pixel && f.glow == shown.glow) return;
-  ring.clear();
-  if (f.glow) {
-    ring.setPixelColor(0, f.pixel.r, f.pixel.g, f.pixel.b);
-  } else {
-    for (uint16_t i = 0; i < app::LED_COUNT; i++) ring.setPixelColor(i, f.pixel.r, f.pixel.g, f.pixel.b);
-  }
+  if (hasShown && f.pixel == shown.pixel) return;
+  for (uint16_t i = 0; i < app::LED_COUNT; i++) ring.setPixelColor(i, f.pixel.r, f.pixel.g, f.pixel.b);
   ring.show();
   shown = f;
   hasShown = true;
   hasShownPixels = false;
 }
 
-// Effekt oder Spiel: Bild schreiben, wenn es sich geändert hat; danach zeichnet showFrame() wieder
+// Effekt, Spiel oder Bereitschaftsglimmen: Bild schreiben, wenn es sich geändert hat; danach zeichnet showFrame() wieder
 // vollständig.
 void showPixels(const Rgb* px) {
   if (hasShownPixels && !memcmp(px, shownPixels, sizeof(shownPixels))) return;
@@ -267,6 +262,10 @@ void loop() {
       showPixels(fxPixels);
       rouOnRing = false;
       ambOnRing = true;
+    } else if (frame.glow) {
+      glowPixels(frame.glowQ8, fxPixels, app::LED_COUNT);
+      showPixels(fxPixels);
+      rouOnRing = false;
     } else {
       showFrame(frame);
       rouOnRing = false;

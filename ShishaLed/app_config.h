@@ -68,7 +68,12 @@ constexpr uint8_t  AP_MAX_CLIENTS     = 8;
 constexpr uint16_t LED_COUNT            = 24;
 constexpr uint16_t LED_MA_PER_CHANNEL   = 20;    // Annahme, nach M-05 anpassen
 constexpr uint16_t LED_CURRENT_LIMIT_MA = 500;
-constexpr uint8_t  IDLE_GLOW_LEVEL      = 2;     // Bereitschaftsglimmen, eine LED (D-30)
+// Bereitschaftsglimmen (D-30, Nutzer 2026-12-29: ganzer Ring atmet kaum merklich statt einer LED)
+constexpr uint32_t GLOW_PERIOD_MS       = 16000; // einmal heller und wieder dunkler
+constexpr uint32_t GLOW_FADE_IN_MS      = 3000;  // nach einem Zug weich aus dem Dunkeln
+constexpr uint8_t  GLOW_PEAK_DIV        = 5;     // hellster Punkt = Helligkeit / 5 (64 → 12,8 von 255) …
+constexpr uint8_t  GLOW_PEAK_MIN        = 4;     // … aber mindestens 4 und höchstens 24; dunkelster Punkt = Hälfte
+constexpr uint8_t  GLOW_PEAK_MAX        = 24;
 constexpr uint32_t LED_FRAME_MS         = 20;    // höchstens 50 Hz
 constexpr uint32_t FADE_MS              = 1000;  // fest (D-10)
 constexpr uint32_t BOOT_FX_MS           = 1600;  // Startanimation: grüner Komet, 1,5 Runden

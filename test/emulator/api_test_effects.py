@@ -21,11 +21,19 @@ def check(name, cond, info=""):
 def err(st, j): return (st, j.get("error", {}).get("code"), j.get("error", {}).get("field"))
 def cfg(**b): return call("POST", "/api/config", b)
 def status(): return call("GET", "/api/status")[1]
-def ring(): return raw("GET", "/emu/ring")[1]
+def ring(): return json.dumps(call("GET", "/emu/ring")[1]["px"])
 
 c = status()["config"]
 check("Standard", c["mode"] == "smart" and c["effect"] == "rainbow" and c["effectSpeed"] == 50, c)
 check("ohne Effekt keine Effektzeit", "t" not in status()["led"])
+time.sleep(1.5)
+g, px = status()["led"], json.loads(ring())
+green = [p[1] for p in px]
+check("Glimmen: ganzer Ring, gleich hell", g["glow"] and 2 < g["glowLevel"] < 13 and min(green) >= 2
+      and max(green) - min(green) <= 1 and all(p[0] == p[2] == 0 for p in px), (g, px))
+cfg(idleGlow=False); time.sleep(0.05)
+check("Glimmen abschaltbar", not status()["led"]["on"] and json.loads(ring()) == [[0, 0, 0]] * 24)
+cfg(idleGlow=True)
 check("unbekannter Effekt", err(*cfg(effect="strobe")) == (400, "out_of_range", "effect"))
 check("Effekt kein Text", err(*cfg(effect=3)) == (400, "invalid_type", "effect"))
 for v in (0, 101, -1): check("Tempo %d" % v, err(*cfg(effectSpeed=v)) == (400, "out_of_range", "effectSpeed"))

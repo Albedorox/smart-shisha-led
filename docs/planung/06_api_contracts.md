@@ -240,7 +240,7 @@ Beliebige Teilmenge (mindestens ein Feld):
 | `redMs` | Integer | 600–60.000, Vielfaches von 100 | `redMs ≥ yellowMs + 100`, geprüft mit den **resultierenden** Werten (Patch + aktueller Zustand) |
 | `tailMs` | Integer | 200–5.000, Vielfaches von 50 | – |
 | `diagnostic` | Boolean | – | – |
-| `idleGlow` | Boolean | – | Bereitschaftsglimmen im Smart-Modus |
+| `idleGlow` | Boolean | – | Bereitschaftsglimmen im Smart-Modus: ganzer Ring pulsiert sehr langsam (seit FW 0.11.0, vorher eine LED); `led.glowLevel` meldet den Pegel |
 | `thresholdPct` | Integer | 150–4.000, Vielfaches von 10 | Auslöseschwelle des LIS2DW12 in Prozent der Ruhe (Standard 400 = 4 ×; seit FW 0.5.1, vorher 150–800, Standard 200); beim SW-420 ohne Wirkung. Die Web-App bietet 30 Stufen mit je ca. 10 % Abstand an |
 | `sensorAxes` | String | `vertical`, `all` | `vertical`: nur senkrecht zur Lage (rauschärmer), `all`: Betrag aller drei Achsen. Ein Wechsel misst die Ruhe neu |
 

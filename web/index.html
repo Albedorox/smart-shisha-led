@@ -411,7 +411,7 @@ nav.tabs [aria-current=page]{color:var(--accent)}
   </div>
   <div class="field-err" id="colErr"></div>
   <div class="row" style="margin-top:8px"><input type="color" id="colPick" aria-label="Farbwähler"><span class="muted small">Farbwähler öffnen</span></div>
-  <label class="switch"><span>Bereitschaftsglimmen<br><span class="small muted">eine LED leuchtet schwach, wenn kein Zug läuft</span></span><input type="checkbox" id="glow"></label>
+  <label class="switch"><span>Bereitschaftsglimmen<br><span class="small muted">der ganze Ring leuchtet schwach und pulsiert ganz langsam, wenn kein Zug läuft</span></span><input type="checkbox" id="glow"></label>
   <h2>Farbgrenzen</h2>
   <a class="link" href="#/farbverlauf"><span id="limitsTxt">Gelb ab – · Rot ab –</span></a>
   <div class="btns"><button class="btn danger" type="button" id="resetLight">Beleuchtung auf Standard</button></div>
@@ -953,10 +953,9 @@ function paintRing(svg, led) {
   const vis = 0.3 + 0.7 * led.effectiveBrightness / 255;  // auf dem Display sichtbar halten
   const cols = [];
   for (let i = 0; i < 24; i++) {
-    const on = led.on && (!led.glow || i === 0);
-    cols.push(on ? (led.glow ? {r: 0, g: 255, b: 0} : led) : null);
+    cols.push(led.on ? (led.glow ? {r: 0, g: 255, b: 0} : led) : null);
   }
-  paintDots(svg, cols, led.glow ? 0.35 : vis);
+  paintDots(svg, cols, led.glow ? 0.1 + 0.02 * led.glowLevel : vis);
 }
 // Regenbogen wie der Rekord-Effekt der Firmware (led_effects.cpp)
 function wheel(p) {
@@ -1546,7 +1545,7 @@ function renderLicht() {
   show("briLimited", led.limited);
   show("briZero", +$("briR").value === 0);
   if (!editing($("glow"))) $("glow").checked = c.idleGlow;
-  set("ledTxt", led.effect === "ambient" ? `${fx[2]} · wirksam ${led.effectiveBrightness}/255` : led.on ? `${hex(led.r, led.g, led.b)} · wirksam ${led.effectiveBrightness}/255` : "dunkel");
+  set("ledTxt", led.effect === "ambient" ? `${fx[2]} · wirksam ${led.effectiveBrightness}/255` : led.glow && led.on ? "Bereitschaftsglimmen" : led.on ? `${hex(led.r, led.g, led.b)} · wirksam ${led.effectiveBrightness}/255` : "dunkel");
   set("limitsTxt", `Gelb ab ${sec1(c.yellowMs)} · Rot ab ${sec1(c.redMs)} – anpassen`);
 }
 const COLOR_FX = EFFECTS.filter(e => e[3]).map(e => e[2]).join(", ").replace(/, (?=[^,]*$)/, " und ");

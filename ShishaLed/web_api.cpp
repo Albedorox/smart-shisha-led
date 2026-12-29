@@ -274,6 +274,7 @@ void handleStatus() {
   led["limited"] = f.limited;
   led["on"] = !(f.pixel == Rgb{0, 0, 0});
   led["glow"] = f.glow;
+  if (f.glow) led["glowLevel"] = (f.glowQ8 * 10 + 128) / 256 / 10.0;  // Pegel 0 … 24 für die Vorschau
   const Effect fxNow = ctx->fx.current(now);
   led["effect"] = fxNow != Effect::None ? effectName(fxNow) : ctx->duelOnRing ? "duel" : ctx->rouOnRing ? "roulette"
                   : ctx->voteOnRing ? "vote" : ctx->feelOnRing ? "feel" : ctx->ambOnRing ? "ambient" : "none";
