@@ -11,4 +11,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Kernlogik bauen und testen
-        run: make -C test/host
+        run: make -C test/host -j2 run parity

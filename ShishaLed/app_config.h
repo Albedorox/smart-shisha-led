@@ -6,7 +6,7 @@
 
 namespace app {
 
-constexpr const char* FW_VERSION  = "0.10.0";
+constexpr const char* FW_VERSION  = "0.11.0";
 constexpr const char* DEVICE_NAME = "Smart Shisha LED-Untersetzer";
 constexpr const char* AP_SSID     = "ShishaLed";  // offenes WLAN (Nutzer 2026-10-25, statt 06: Shisha-LED-Control)
 // Optionales WLAN-Passwort (WPA2). Leer = offenes Netz wie entschieden; sonst 8 bis 63 Zeichen,
@@ -68,7 +68,12 @@ constexpr uint8_t  AP_MAX_CLIENTS     = 8;
 constexpr uint16_t LED_COUNT            = 24;
 constexpr uint16_t LED_MA_PER_CHANNEL   = 20;    // Annahme, nach M-05 anpassen
 constexpr uint16_t LED_CURRENT_LIMIT_MA = 500;
-constexpr uint8_t  IDLE_GLOW_LEVEL      = 2;     // Bereitschaftsglimmen, eine LED (D-30)
+// Bereitschaftsglimmen (D-30, Nutzer 2026-12-29: ganzer Ring atmet kaum merklich statt einer LED)
+constexpr uint32_t GLOW_PERIOD_MS       = 16000; // einmal heller und wieder dunkler
+constexpr uint32_t GLOW_FADE_IN_MS      = 3000;  // nach einem Zug weich aus dem Dunkeln
+constexpr uint8_t  GLOW_PEAK_DIV        = 5;     // hellster Punkt = Helligkeit / 5 (64 → 12,8 von 255) …
+constexpr uint8_t  GLOW_PEAK_MIN        = 4;     // … aber mindestens 4 und höchstens 24; dunkelster Punkt = Hälfte
+constexpr uint8_t  GLOW_PEAK_MAX        = 24;
 constexpr uint32_t LED_FRAME_MS         = 20;    // höchstens 50 Hz
 constexpr uint32_t FADE_MS              = 1000;  // fest (D-10)
 constexpr uint32_t BOOT_FX_MS           = 1600;  // Startanimation: grüner Komet, 1,5 Runden
@@ -180,6 +185,7 @@ constexpr uint8_t  DEFAULT_BRIGHTNESS = 64;
 constexpr uint8_t  DEFAULT_STEADY_R   = 255;     // Warmweiß (D-07)
 constexpr uint8_t  DEFAULT_STEADY_G   = 160;
 constexpr uint8_t  DEFAULT_STEADY_B   = 60;
+constexpr uint8_t  DEFAULT_EFFECT_SPEED = 50;   // Tempo der Effekte 1 … 100, 50 = normal
 constexpr bool     DEFAULT_IDLE_GLOW  = true;    // D-30
 constexpr uint16_t DEFAULT_THRESHOLD_PCT = 400;  // Schwelle = 4,0 × Ruhepegel (Feldtest 2026-12-12: normaler Zug 9–12 ×, starker 18–25 ×)
 constexpr bool     DEFAULT_ALL_AXES      = false; // nur senkrecht (Blasen drücken senkrecht)
@@ -188,6 +194,7 @@ constexpr int32_t YELLOW_MIN = 500,  YELLOW_MAX = 30000, YELLOW_STEP = 100;
 constexpr int32_t RED_MIN    = 600,  RED_MAX    = 60000, RED_STEP    = 100;
 constexpr int32_t RED_GAP    = 100;              // redMs >= yellowMs + RED_GAP
 constexpr int32_t TAIL_MIN   = 200,  TAIL_MAX   = 5000,  TAIL_STEP   = 50;
+constexpr int32_t EFFECT_SPEED_MIN = 1, EFFECT_SPEED_MAX = 100;
 constexpr int32_t THRESHOLD_MIN = 150, THRESHOLD_MAX = 4000, THRESHOLD_STEP = 10;  // Prozent des Ruhepegels
 
 }  // namespace app

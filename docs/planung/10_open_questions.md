@@ -58,7 +58,7 @@ Erledigt am 2026-10-24: Lichtführung (D-01), SolidCraft-Verfügbarkeit (D-16), 
 | D-27 | Mindestdauer für Ranglisteneinträge | keine · 1,5 s | **keine** | Firmware |
 | D-28 | Phase B | ganz · in Stufen | **in Stufen** (11) | alles |
 | D-29 | Keep-Alive Powerbank | keiner · Lichtpuls · Pulslast | **ENTSCHIEDEN: Stufe 1**, keine Zusatzteile, keine Messung; Firmware hält eine Erweiterung vor | Hardware, Firmware |
-| D-30 | Bereitschaftsglimmen | aus · eine LED sehr schwach | **ENTSCHIEDEN: ja, abschaltbar** (Config `idleGlow`, Standard an) | Firmware, UI |
+| D-30 | Bereitschaftsglimmen | aus · eine LED sehr schwach | **ENTSCHIEDEN: ja, abschaltbar** (Config `idleGlow`, Standard an); 2026-12-29 geändert: ganzer Ring pulsiert kaum merklich statt einer LED | Firmware, UI |
 | D-31 | Außendurchmesser | 125 mm · ≈ Glas-Ø | **ENTSCHIEDEN: 125 mm** | CAD |
 
 ## 4. Annahmen

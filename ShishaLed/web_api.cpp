@@ -45,6 +45,7 @@ const char* modeName(Mode m) {
   switch (m) {
     case Mode::Smart: return "smart";
     case Mode::Steady: return "steady";
+    case Mode::Effect: return "effect";
     case Mode::Off: return "off";
   }
   return "smart";
@@ -70,6 +71,8 @@ void fillConfig(JsonObject o) {
   sc["r"] = c.steadyColor.r;
   sc["g"] = c.steadyColor.g;
   sc["b"] = c.steadyColor.b;
+  o["effect"] = ambientName(c.effect);
+  o["effectSpeed"] = c.effectSpeed;
   o["diagnostic"] = c.diagnostic;
   o["idleGlow"] = c.idleGlow;
   o["thresholdPct"] = c.thresholdPct;
@@ -185,6 +188,7 @@ const char* rangeMessage(ConfigField f) {
     case ConfigField::RedMs: return "Zeit bis Rot: 0,6 bis 60,0 s in Schritten von 0,1 s.";
     case ConfigField::TailMs: return "Nachlaufzeit: 0,20 bis 5,00 s in Schritten von 0,05 s.";
     case ConfigField::ThresholdPct: return "Schwelle: 150 bis 4000 % des Ruhepegels in Schritten von 10 %.";
+    case ConfigField::EffectSpeed: return "Tempo zwischen 1 und 100 eingeben.";
     default: return "Wert außerhalb des Bereichs.";
   }
 }
@@ -270,9 +274,11 @@ void handleStatus() {
   led["limited"] = f.limited;
   led["on"] = !(f.pixel == Rgb{0, 0, 0});
   led["glow"] = f.glow;
+  if (f.glow) led["glowLevel"] = (f.glowQ8 * 10 + 128) / 256 / 10.0;  // Pegel 0 … 24 für die Vorschau
   const Effect fxNow = ctx->fx.current(now);
   led["effect"] = fxNow != Effect::None ? effectName(fxNow) : ctx->duelOnRing ? "duel" : ctx->rouOnRing ? "roulette"
-                  : ctx->voteOnRing ? "vote" : ctx->feelOnRing ? "feel" : "none";
+                  : ctx->voteOnRing ? "vote" : ctx->feelOnRing ? "feel" : ctx->ambOnRing ? "ambient" : "none";
+  if (ctx->ambOnRing) led["t"] = ctx->amb.time();  // Effektzeit, damit die Vorschau im Takt bleibt
 
   fillConfig(doc["config"].to<JsonObject>());
   doc["configVersion"] = ctx->cfg.version();
@@ -443,8 +449,17 @@ void handleConfig() {
       p.hasMode = true;
       if (!strcmp(m, "smart")) p.mode = Mode::Smart;
       else if (!strcmp(m, "steady")) p.mode = Mode::Steady;
+      else if (!strcmp(m, "effect")) p.mode = Mode::Effect;
       else if (!strcmp(m, "off")) p.mode = Mode::Off;
-      else return sendError(400, "out_of_range", "Modus muss smart, steady oder off sein.", "mode");
+      else return sendError(400, "out_of_range", "Modus muss smart, steady, effect oder off sein.", "mode");
+    } else if (!strcmp(k, "effect")) {
+      const char* e = v.is<const char*>() ? v.as<const char*>() : nullptr;
+      if (!e) return sendError(400, "invalid_type", "Text erwartet.", k);
+      if (!ambientFromName(e, &p.effect)) return sendError(400, "out_of_range", "Unbekannter Effekt.", k);
+      p.hasEffect = true;
+    } else if (!strcmp(k, "effectSpeed")) {
+      if (!readInt(v, k, &p.effectSpeed)) return;
+      p.hasEffectSpeed = true;
     } else if (!strcmp(k, "brightness")) {
       if (!readInt(v, k, &p.brightness)) return;
       p.hasBrightness = true;

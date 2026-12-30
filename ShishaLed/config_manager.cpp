@@ -39,6 +39,9 @@ ApplyResult ConfigManager::apply(const ConfigPatch& p) {
       !(inRange(p.thresholdPct, THRESHOLD_MIN, THRESHOLD_MAX) && onGrid(p.thresholdPct, THRESHOLD_STEP))) {
     return fail(ConfigError::OutOfRange, ConfigField::ThresholdPct);
   }
+  if (p.hasEffectSpeed && !inRange(p.effectSpeed, EFFECT_SPEED_MIN, EFFECT_SPEED_MAX)) {
+    return fail(ConfigError::OutOfRange, ConfigField::EffectSpeed);
+  }
 
   // Kombination mit den resultierenden Werten
   const int32_t yellow = p.hasYellowMs ? p.yellowMs : cfg_.yellowMs;
@@ -58,6 +61,8 @@ ApplyResult ConfigManager::apply(const ConfigPatch& p) {
   if (p.hasIdleGlow) next.idleGlow = p.idleGlow;
   if (p.hasThresholdPct) next.thresholdPct = (uint16_t)p.thresholdPct;
   if (p.hasAllAxes) next.allAxes = p.allAxes;
+  if (p.hasEffect) next.effect = p.effect;
+  if (p.hasEffectSpeed) next.effectSpeed = (uint8_t)p.effectSpeed;
   cfg_ = next;
   version_++;
   return ApplyResult();
@@ -71,6 +76,8 @@ void ConfigManager::reset(ResetScope scope) {
       cfg_.brightness = d.brightness;
       cfg_.steadyColor = d.steadyColor;
       cfg_.idleGlow = d.idleGlow;
+      cfg_.effect = d.effect;
+      cfg_.effectSpeed = d.effectSpeed;
       break;
     case ResetScope::Gradient:
       cfg_.yellowMs = d.yellowMs;
@@ -101,6 +108,8 @@ const char* configFieldName(ConfigField f) {
     case ConfigField::IdleGlow: return "idleGlow";
     case ConfigField::ThresholdPct: return "thresholdPct";
     case ConfigField::SensorAxes: return "sensorAxes";
+    case ConfigField::Effect: return "effect";
+    case ConfigField::EffectSpeed: return "effectSpeed";
     case ConfigField::None: break;
   }
   return "";

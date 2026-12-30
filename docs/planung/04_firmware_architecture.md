@@ -223,6 +223,7 @@ Zeitbudget: Ein HTTP-Request (Status-JSON ≈ 0,8 KB) muss in < 10 ms bearbeitet
 | Smart | nein | ja (`elapsed(now, pullEnd) < 1000`) | `lastPullColor × fadeFactor` | `fade` |
 | Smart | nein | nein | aus | `idle` |
 | Steady | egal | – | `steadyColor` | `pull` wenn Zug aktiv, sonst `idle` |
+| Effekte (ab FW 0.11.0) | egal | – | Bild aus `ambient_fx.cpp` (zehn Effekte, Tempo `effectSpeed`), Spiele haben Vorrang | `pull` wenn Zug aktiv, sonst `idle` |
 | Off | egal | – | aus | `pull` wenn Zug aktiv, sonst `idle` |
 
 - Wechsel zu Smart während eines aktiven Zuges zeigt sofort die zur bisherigen Dauer passende Farbe.
@@ -266,7 +267,7 @@ Die Werte sind logische Farben vor der Helligkeitsskalierung. Eine Gammakorrektu
 
 - Neuberechnung in jedem Durchlauf; Übertragung an die LEDs nur bei geänderten Werten und höchstens alle 20 ms (50 Hz). Übertragungsdauer 24 LEDs ≈ 0,75 ms.
 - Optional (D-29/CR-02): Keep-Alive für Powerbanks als Teil des LedController (Lichtpuls) bzw. eigenes Mini-Modul `keep_alive` (Pulslast an GPIO 5); Periode und Pulsdauer als Konstanten in `app_config.h`; nicht blockierend über `millis()`.
-- Optional (D-30): Bereitschaftsglimmen im Smart-Ruhezustand (z. B. eine LED mit Helligkeit 2), abschaltbar.
+- Optional (D-30): Bereitschaftsglimmen im Smart-Ruhezustand, abschaltbar. Seit FW 0.11.0 atmet der ganze Ring grün in 16 s zwischen 1/10 und 1/5 der eingestellten Helligkeit; die LEDs wechseln nacheinander in die nächste Stufe, damit kein Ruck zu sehen ist.
 - Beim Start werden die LEDs explizit gelöscht (WS2812B können nach dem Einschalten zufällige Farben zeigen).
 
 ### 6.6 Effekte (FW 0.5.0, `led_effects.cpp`)

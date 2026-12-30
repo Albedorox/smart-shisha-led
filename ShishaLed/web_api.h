@@ -4,6 +4,7 @@
 
 #include <stdint.h>
 
+#include "ambient_fx.h"
 #include "config_manager.h"
 #include "duel.h"
 #include "feel.h"
@@ -30,6 +31,8 @@ struct WebContext {
   const bool&     voteOnRing; // Wer würde eher? zeigt gerade auf dem Ring (led.effect = "vote")
   Feel&           feel;
   const bool&     feelOnRing; // Bauchgefühl zeigt gerade auf dem Ring (led.effect = "feel")
+  const AmbientFx& amb;
+  const bool&     ambOnRing;  // Modus „Effekte“ zeigt gerade auf dem Ring (led.effect = "ambient")
 };
 
 void webBegin(WebContext* ctx);
