@@ -22,9 +22,10 @@ Eine Platine statt drei Modulen. Sie ersetzt den ESP32-C3 SuperMini, das USB-C-B
 
 ![Lage der Platine in T2](v1/bilder/einbaulage.png)
 
-1. Die Platine sitzt am Platz des USB-C-Breakouts. Zwei **Blechschrauben 2,5 × 4** gehen in die vorhandenen Sockel (H1, H2).
-2. Unter die beiden inneren Löcher (H3, H4) kommt je ein Distanzring **T4** (1,5 mm hoch), mit doppelseitigem Klebeband fixiert. Dort keine Metallschrauben verwenden, die Antenne ist nah.
-3. Ringkabel in J2 stecken. Gebraucht wird ein Kabel mit **JST-PH-Stecker, 3-polig, 2,0 mm**, Litze mindestens AWG 26.
+1. Unter die beiden inneren Löcher (H3, H4) je einen Distanzring **T4** (1,5 mm hoch) mit doppelseitigem Klebeband kleben. Dort keine Metallschrauben verwenden, die Antenne ist nah.
+2. Die Platine etwa 2 mm zur Mitte versetzt in T2 legen und dann **nach außen schieben**, bis die USB-Buchse in der Wandöffnung sitzt. Die Platinenkante rutscht dabei in die Tasche der Wand.
+3. Zwei **Blechschrauben 2,5 × 4** in die vorhandenen Sockel drehen (H1, H2). Es sind dieselben Schrauben, die heute das Breakout halten. Zur Wand ist nur Platz für einen Kopf bis etwa Ø 3,9 mm. Ein größerer Kopf muss an der Wandseite etwas abgefeilt werden, genau wie beim Breakout.
+4. Ringkabel in J2 stecken. Gebraucht wird ein Kabel mit **JST-PH-Stecker, 3-polig, 2,0 mm**, Litze AWG 24 (damit ist der Stecker [für 2 A ausgelegt](https://cdn.sparkfun.com/assets/0/e/f/7/2/ePH.pdf)).
 
 | J2 | Signal | Ring |
 |---|---|---|
@@ -132,12 +133,12 @@ Neue Anschlüsse gegenüber dem SuperMini: IO5 schaltet den Ring (ohne Firmware-
 |---|---|
 | Schaltplanprüfung (ERC, KiCad 10) | 0 Fehler, 0 Warnungen |
 | Layoutprüfung (DRC) mit Abgleich gegen den Schaltplan | 0 Fehler, 0 Warnungen, 0 offene Verbindungen |
-| Einbau gegen T1 v6 und T2 v7 (STL) | keine Kollision, 1,0 mm Luft nach oben, 0,4 mm zur Wand |
+| Einbau gegen T1 v6 und T2 v7 (STL) | keine Kollision, auch nicht beim Einschieben. 1,0 mm Luft nach oben, 0,4 mm zur Wand |
 | Gerber mit einem zweiten Programm gelesen | Kupfer, Bohrungen und Umriss passen zusammen |
 | Echte Platine | **noch nicht gebaut** |
 | Empfindlichkeit des Sensors in der Unterschale | **offen**, siehe Sensortest |
 | USB-Stecker | Die Buchse sitzt 1 mm hinter der Außenwand. Bei Steckern mit sehr dickem Gehäuse am Prototyp ausprobieren |
-| Höhe der Ringbuchse J2 | angenommen 5,5 mm, 1,4 mm Luft. Vor der Bestellung im [JST-Datenblatt](https://www.mouser.com/datasheet/2/813/ePH-2487508.pdf) gegenprüfen |
+| Höhe der Ringbuchse J2 | 5,5 mm laut [JLCPCB-Teileseite](https://jlcpcb.com/partdetail/C265101), 1,4 mm Luft nach oben |
 
 **Für einen Verkauf:** Das zugelassene Modul spart die teure Funkprüfung des Senders. Das fertige Gerät braucht trotzdem eine eigene EMV-Messung, technische Unterlagen und die CE-Erklärung. Auf der Platine steht deshalb noch kein CE-Zeichen.
 
