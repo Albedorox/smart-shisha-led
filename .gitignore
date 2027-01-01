@@ -1,2 +1,5 @@
 test/host/host_tests
 test/host/ambient_dump
+pcb/**/*.kicad_prl
+pcb/**/fp-info-cache
+pcb/**/__pycache__/

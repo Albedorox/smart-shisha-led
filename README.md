@@ -15,6 +15,7 @@
 | `test/emulator/` | echte Firmware als PC-Programm, um die Web-App ohne Untersetzer zu testen |
 | `test/b0_hardware/` | Testsketches für die Hardware-Verifikation (B0) |
 | `cad/` | SolidCraft-Modell, Parameter, Ansichten, STL |
+| `pcb/` | Eigene Platine (Entwurf v1.0, noch nicht gefertigt): Schaltplan, Layout, Fertigungsdaten für JLCPCB, Bestellanleitung |
 
 Einstieg: [`docs/planung/00_README.md`](docs/planung/00_README.md).
 
